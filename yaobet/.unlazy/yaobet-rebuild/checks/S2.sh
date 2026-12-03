@@ -4,9 +4,10 @@
 LEAF=S2; PORT=3121
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-has S2-utility-label 'aria-label="Tiện ích"' src/components/layout/Header.tsx
-has S2-category-nav 'Danh mục trò chơi' src/components/layout/Header.tsx
-has S2-main-nav 'Điều hướng chính' src/components/layout/BottomTabBar.tsx
-present S2-files src/components/layout/Header.tsx src/components/layout/MemberMenu.tsx src/components/layout/NotificationBell.tsx src/components/layout/BottomTabBar.tsx src/components/layout/CategorySheet.tsx
+absent S2-utility-label src/components/layout/Header.tsx
+absent S2-category-nav src/components/layout/Header.tsx
+absent S2-main-nav src/components/layout/BottomTabBar.tsx
+absent S2-files src/components/layout/Header.tsx src/components/layout/NotificationBell.tsx src/components/layout/BottomTabBar.tsx src/components/layout/CategorySheet.tsx
+present S2-files-member src/components/layout/MemberMenu.tsx
 
 finish

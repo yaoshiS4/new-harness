@@ -3,8 +3,8 @@
  * ----------------------------------------------------------------------------
  * A Server Component: it fetches the promo fixtures server-side (truthful, no
  * hardcoded %) and passes them to the band components. The page mounts inside
- * the shared shell (root layout's <AppShell>) — header + category nav + bottom
- * tab bar — so it needs no chrome of its own. Wide canvas (NOT the member rail).
+ * the shared shell (root layout's <AppShell>) — the home header, footer and tab
+ * bar — so it needs no chrome of its own. Wide canvas (NOT the member rail).
  *
  * Bands: PromoHero (featured + real Countdown) → PromoGrid (category-filterable
  * card grid, image SLOTS, real-or-static countdowns, honest empty states). The
@@ -27,8 +27,10 @@ export default async function PromotionsPage() {
     <div className="promo-khuyen-mai-page">
       <PromoHero promos={promos} />
 
-      <section className="promo-khuyen-mai-grid-section" aria-label={vi.nav.promo}>
-        <h2 className="promo-khuyen-mai-heading promo-type-h2">Tất cả khuyến mãi</h2>
+      <section className="hp-section" aria-label={vi.nav.promo}>
+        <div className="hp-head">
+          <h2 className="hp-head-title">Tất cả khuyến mãi</h2>
+        </div>
         <PromoGrid promos={promos} />
       </section>
     </div>

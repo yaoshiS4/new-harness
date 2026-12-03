@@ -16,12 +16,14 @@
  *   3. No sticky <thead> (a 72px collapsing header would slide under it); no
  *      zebra (rows separate on a --border hairline). Head cells sit on --surface-3,
  *      so their muted ink is --fg-muted-raised.
+ * The frame is the home Card (one panel); body cells sit on its --surface.
  * The Pager AND TableFoot sit INSIDE the frame but OUTSIDE the Scroller — they
  * never scroll sideways. The freshness stamp lives in TableFoot, inside the crop
  * region, so any crop of the table self-dates.
  * ==========================================================================*/
 
 import type { CategoryRate } from "@/lib/mock";
+import { Card } from "@/ui/Card/Card";
 import { Scroller } from "@/ui/Scroller/Scroller";
 import { t, vi } from "@/lib/i18n";
 import { RateCell } from "./RateCell";
@@ -64,7 +66,7 @@ export function RateTable({
 }) {
   return (
     <>
-    <div className="[border:1px_solid_var(--border)] rounded-card [background:var(--canvas)] overflow-hidden">
+    <Card variant="promo">
       <Scroller
         freezeFirstColumn
         snap={false}
@@ -97,11 +99,11 @@ export function RateTable({
                 <th scope="row" className="sticky left-[0] z-(--z-content) flex flex-col items-start gap-space-1 py-space-3 px-space-4 [background:var(--surface-2)] [border-right:1px_solid_var(--border)] [border-bottom:1px_solid_var(--border)] text-text-hi font-brand-font-body font-weight-semi text-t-sm text-left align-top whitespace-normal wrap-anywhere [@media(max-width:900px)]:py-space-2 [@media(max-width:900px)]:px-space-3 [tr:last-child>&]:[border-bottom:none] min-[1024px]:[tr:hover>&]:[background:var(--surface-hover)]">
                   <span className="wrap-anywhere">{row.name}</span>
                 </th>
-                <td className="py-space-3 px-space-4 [border-bottom:1px_solid_var(--border)] whitespace-nowrap text-t-sm text-left align-top [@media(max-width:900px)]:py-space-2 [@media(max-width:900px)]:px-space-3 [background:var(--canvas)] [tr:last-child>&]:[border-bottom:none] min-[1024px]:[tr:hover>&]:[background:var(--surface-hover)] text-text" data-numeric>
+                <td className="py-space-3 px-space-4 [border-bottom:1px_solid_var(--border)] whitespace-nowrap text-t-sm text-left align-top [@media(max-width:900px)]:py-space-2 [@media(max-width:900px)]:px-space-3 [background:var(--surface)] [tr:last-child>&]:[border-bottom:none] min-[1024px]:[tr:hover>&]:[background:var(--surface-hover)] text-text" data-numeric>
                   <RateCell rate={row.rate} />
                 </td>
-                <td className="py-space-3 px-space-4 [border-bottom:1px_solid_var(--border)] whitespace-nowrap text-t-sm text-left align-top [@media(max-width:900px)]:py-space-2 [@media(max-width:900px)]:px-space-3 [background:var(--canvas)] [tr:last-child>&]:[border-bottom:none] min-[1024px]:[tr:hover>&]:[background:var(--surface-hover)] text-text-mid min-[1024px]:[tr:hover>&]:text-fg-muted-raised">{row.category}</td>
-                <td className="py-space-3 px-space-4 [border-bottom:1px_solid_var(--border)] whitespace-nowrap text-t-sm text-left align-top [@media(max-width:900px)]:py-space-2 [@media(max-width:900px)]:px-space-3 [background:var(--canvas)] [tr:last-child>&]:[border-bottom:none] min-[1024px]:[tr:hover>&]:[background:var(--surface-hover)] text-text-mid min-[1024px]:[tr:hover>&]:text-fg-muted-raised">{row.provider}</td>
+                <td className="py-space-3 px-space-4 [border-bottom:1px_solid_var(--border)] whitespace-nowrap text-t-sm text-left align-top [@media(max-width:900px)]:py-space-2 [@media(max-width:900px)]:px-space-3 [background:var(--surface)] [tr:last-child>&]:[border-bottom:none] min-[1024px]:[tr:hover>&]:[background:var(--surface-hover)] text-text-mid min-[1024px]:[tr:hover>&]:text-fg-muted-raised">{row.category}</td>
+                <td className="py-space-3 px-space-4 [border-bottom:1px_solid_var(--border)] whitespace-nowrap text-t-sm text-left align-top [@media(max-width:900px)]:py-space-2 [@media(max-width:900px)]:px-space-3 [background:var(--surface)] [tr:last-child>&]:[border-bottom:none] min-[1024px]:[tr:hover>&]:[background:var(--surface-hover)] text-text-mid min-[1024px]:[tr:hover>&]:text-fg-muted-raised">{row.provider}</td>
               </tr>
             ))}
           </tbody>
@@ -113,7 +115,7 @@ export function RateTable({
       <Pager page={page} pageCount={pageCount} onPage={onPage} />
 
       <TableFoot stampDate={stampDate} version={version} />
-    </div>
+    </Card>
 
     {/* legend UNDER the table — explains the one non-standard marker: a bare 0%
         (playable, counts nothing toward valid turnover). */}

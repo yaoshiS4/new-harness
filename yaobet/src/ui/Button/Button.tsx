@@ -1,7 +1,7 @@
 /* ============================================================================
  * Button — every actionable button. Variants gold / primary (the gold
  * primary with the sheen) / ghost (the quiet ivory action) / danger (the
- * register CTA, reading --brand-cta-accent) / destructive (the --error
+ * register accent, reading --brand-cta-accent) / destructive (the --error
  * outline). ≥--tap-min (44px) enforced; bottom-bar callers pass
  * size="bar" for ≥48px. Loading is single-flight: blocks re-submit + shows a
  * spinner. Reads --brand-* / semantic vars only.

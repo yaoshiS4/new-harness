@@ -6,7 +6,7 @@
  * same scripts can be pointed at an older tree.
  *
  * CLI (used by the .sh wrappers; each prints "OK <id>" or "Fail: <id> | Expected: <A> | Got: <B>" lines):
- *   node css-lib.mjs themecolor <value>   layout themeColor = built --canvas = DS bg.page
+ *   node css-lib.mjs themecolor <value>   layout themeColor = built --canvas = built --hm-bg-page (D-S6)
  *   node css-lib.mjs tier                 the --wg-* tier rule over src/ (definition files)
  *   node css-lib.mjs newhex               colours on lines added since BASE_REF in the definition files
  *   node css-lib.mjs mirror               genplan.py mirrors of every pins.txt check row
@@ -425,9 +425,11 @@ function cliThemeColor(val) {
   const m = scopeMap(built.rules, SCOPE.base);
   const r = tryResolve("--canvas", m, loaderMap(built.rules));
   if (r.error) return fail("themecolor-canvas", "--canvas resolves in the built CSS", r.error);
-  const page = dsValue("semantic.color.bg.page");
+  /* D-S6: the browser bar takes the home page primitive --hm-bg-page, not the Wine-Gold DS bg.page. */
+  const page = tryResolve("--hm-bg-page", m, loaderMap(built.rules));
+  if (page.error) return fail("themecolor-page-primitive", "--hm-bg-page resolves in the built CSS", page.error);
   canon(val) === canon(r.value) ? ok("themecolor-built") : fail("themecolor-built", `themeColor = built --canvas ${r.value}`, val);
-  canon(val) === canon(page) ? ok("themecolor-page-primitive") : fail("themecolor-page-primitive", `themeColor = DS bg.page ${page}`, val);
+  canon(val) === canon(page.value) ? ok("themecolor-page-primitive") : fail("themecolor-page-primitive", `themeColor = home page primitive --hm-bg-page ${page.value}`, val);
 }
 
 const COMPONENT_34 = /^--(card-bg|button-secondary-text|control-checked-[\w-]+|input-[\w-]+|tab-text-[\w-]+|odds-(up|down)|vip-bg|vip-header-bg|(modal|toast|tooltip)-(border|meta)|feedback-bg-paused)$/;
@@ -484,10 +486,19 @@ function colourSet(text) {
 }
 function cliNewhex() {
   const allowed = new Set();
+  /* DS JSON + BASE_REF colours only: overlay literals never lift a home colour out of hm-only. */
+  const dsBase = new Set();
   for (const f of ["design-tokens.all.json", "overlay.proposal.json"]) {
-    for (const c of colourSet(readFileSync(path.join(WG, f), "utf8"))) allowed.add(c);
+    for (const c of colourSet(readFileSync(path.join(WG, f), "utf8"))) { allowed.add(c); if (f === "design-tokens.all.json") dsBase.add(c); }
   }
-  for (const d of DEFS) for (const c of colourSet(baseFile(d))) allowed.add(c);
+  for (const d of DEFS) for (const c of colourSet(baseFile(d))) { allowed.add(c); dsBase.add(c); }
+  /* Home palette: allowed only where a --hm-* primitive is declared. */
+  const hmOnly = new Set();
+  const hmFile = path.join(DS_DIR, "hm-allow.txt");
+  if (existsSync(hmFile)) {
+    const hex = readFileSync(hmFile, "utf8").split("\n").map((s) => s.trim()).filter((s) => /^#[0-9a-fA-F]{3,8}$/.test(s));
+    for (const c of colourSet(hex.join("\n"))) if (!dsBase.has(c)) { hmOnly.add(c); allowed.add(c); }
+  }
   allowed.size > 0 ? ok("newhex-union") : fail("newhex-union", "a non-empty colour union", "0");
   const diff = git(["diff", "-U0", "--no-color", BASE_REF, "--", ...DEFS], TARGET);
   let file = "", nline = 0, added = 0;
@@ -501,7 +512,10 @@ function cliNewhex() {
       for (const m of l.slice(1).matchAll(re)) {
         const c = parseColour(m[0]);
         if (!c) { fail(`newhex ${file}:${nline}`, "a parsable colour", m[0]); continue; }
-        allowed.has(fmtC(c)) ? ok(`newhex ${file}:${nline}`) : fail(`newhex ${file}:${nline}`, "a DS, overlay or 635a4dc colour", m[0]);
+        const k = fmtC(c);
+        if (!allowed.has(k)) fail(`newhex ${file}:${nline}`, "a DS, overlay or 635a4dc colour", m[0]);
+        else if (hmOnly.has(k) && !/^\s*--hm-[\w-]+\s*:/.test(l.slice(1))) fail(`newhex ${file}:${nline}`, "a home palette colour only on a --hm-* declaration", m[0]);
+        else ok(`newhex ${file}:${nline}`);
       }
       nline++;
     }
@@ -512,6 +526,7 @@ function cliNewhex() {
 /* Pin rows -> genplan.py mirror range and the key-literal extractor for the new check line(s). */
 const MIRRORS = {
   ".unlazy/yaobet-rebuild/checks/F1.sh:7": [[450, 450], (t) => [t.match(/\beq\s+(\d+)/)?.[1]]],
+  ".unlazy/yaobet-rebuild/checks/F1.sh:7-8": [[450, 451], (t) => [...t.matchAll(/\b(?:eq|ge)\s+(\d+)/g)].map((m) => m[1])],
   ".unlazy/yaobet-rebuild/checks/F1.sh:12": [[455, 455], (t) => [t.match(/\beq\s+(\d+)/)?.[1]]],
   ".unlazy/yaobet-rebuild/checks/built-css.sh:9": [[932, 932], (t) => [t.match(/"(--canvas:[^"]*)"/)?.[1]]],
   ".unlazy/yaobet-rebuild/checks/built-css.sh:13": [[922, 928], (t) => t.match(/\b[0-9a-f]{64}\b/g) || [undefined]],

@@ -1,30 +1,8 @@
-/* Collection area partial: the rules kept as selectors. The plate wings, the
- * whole pack stage sheet, the card-art keyframes and the ceremony's data-beat /
- * data-ready states. Everything else on /bo-suu-tap is written as utilities in
- * the components. */
-
-/* ══ collection: the section plate ═════════════════════════════════════════ */
-
-/* ============================================================================
- * Yaobet — BỘ SƯU TẬP · "Tủ Kính".
- * Zone 1 = chance, Zone 2 = contract. Semantic tokens only.
- * ==========================================================================*/
-
-/* The two wings STAY gradients, and that is the ruling rather than an oversight:
-   the system bans gradients on buttons and cards and explicitly permits "subtle
-   directional gradients for background decoration". A 2px rule that fades into
-   the page is decoration by definition — it is not a control, it has no hit
-   area, and a solid gold bar either side of the heading is heavier than the
-   plate it frames. Re-pointed to the brand hairline so it follows the palette. */
-.collection-collection-plate-wing {
-  height: 2px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, transparent, var(--brand-accent-hairline));
-}
-
-.collection-collection-plate .collection-collection-plate-wing:last-child {
-  background: linear-gradient(90deg, var(--brand-accent-hairline), transparent);
-}
+/* Collection area partial: the rules kept as selectors. The pack stage sheet,
+ * the card-art keyframes and the ceremony's data-beat / data-ready states.
+ * Everything else on /bo-suu-tap is written as utilities in the components,
+ * on the home section, panel and control patterns.
+ * Zone 1 = chance, Zone 2 = contract. Semantic tokens only. */
 
 /* set name and dialog title use the h4 type role */
 .collection-heading-h4 {
@@ -50,14 +28,13 @@
  * Big, lit, animated. No money figure exists on this surface by construction.
  * ==========================================================================*/
 
+/* The stage is one home panel: the Card frame clips the drawn stadium to the
+   page column, so nothing breaks out of the chrome's container. */
 .collection-pack-stage {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  /* full-bleed: break out of the page gutter so the stage owns the screen */
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  padding: var(--space-3) var(--gutter) var(--space-5);
+  padding: var(--space-3) var(--space-4) var(--space-5);
   display: grid;
   justify-items: center;
   gap: var(--space-2);
@@ -82,15 +59,10 @@
   color: var(--text-hi);
 }
 
-/* ── the terms button ───────────────────────────────────────────────────────
-   Sits in the sky, above the stands and clear of both the packs on the floor
-   and the CTA. An OPAQUE chip, not a bare glyph: the backdrop behind it runs
-   from a dark sky gradient to a bright floodlight ellipse, so a translucent
-   treatment fails contrast at one of the two ends. */
-
-/* The reference cluster: history + terms, paired top-right. Positioning moved
-   to the wrapper so the two buttons stay a unit and the stage keeps exactly one
-   piece of chrome rather than two floating chips. */
+/* ── the reference cluster ──────────────────────────────────────────────────
+   History + terms, paired top-right in the sky, clear of the packs on the
+   floor and the CTA. They are the home icon buttons, whose drawn disc carries
+   its own scrim over the backdrop. */
 .collection-pack-chrome {
   position: absolute;
   top: var(--space-3);
@@ -99,42 +71,6 @@
   gap: var(--space-2);
   z-index: 2;
 }
-
-/* FLAT: a square-cornered control, not a pill. Pills are reserved for tags and
-   badges now; a control that is round for decoration reads as a chip. The gold
-   hairline is what separates it from the sky behind it — there is no shadow to
-   do that job. */
-.collection-pack-info {
-  width: var(--tap-min);
-  height: var(--tap-min);
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--brand-accent-hairline);
-  background: var(--surface);
-  color: var(--text-hi);
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease-standard),
-    background-color var(--dur-fast) var(--ease-standard),
-    border-color var(--dur-fast) var(--ease-standard),
-    color var(--dur-fast) var(--ease-standard);
-}
-
-/* Icons inside a hovered control step up 1.10 while the control steps 1.05 —
-   the group-hover idiom, applied identically to every icon-bearing control. */
-.collection-pack-info svg { transition: transform var(--dur-fast) var(--ease-standard); }
-
-.collection-pack-info:hover {
-  background: var(--surface-hover);
-  border-color: var(--brand-accent);
-  transform: scale(1.05);
-}
-
-.collection-pack-info:hover svg { transform: scale(1.1); }
-
-.collection-pack-info:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-
 
 
 /* ── the floor ──────────────────────────────────────────────────────────── */
@@ -271,64 +207,37 @@
 
 .collection-pack-turns strong { color: var(--brand-accent-fg); font-variant-numeric: tabular-nums; }
 
-/* THE `MỞ` CTA — flat.
-   Was a 180° gold gradient plus a coloured drop-shadow plus an infinite
-   shadow-pulse. All three are gone: gradients are permitted only as background
-   decoration, and the system has no shadows at all, so a pulse built out of
-   `box-shadow` has nothing left to animate. The button is now a SOLID accent
-   plate whose hover is a COLOUR SHIFT (`--brand-accent` → `--brand-accent-2`)
-   plus the uniform 1.05 scale every button in this feature gets. */
+/* THE `MỞ` CTA — the shared outlined ghost button, at the stage's width and
+   in the game's display type. It sits on the control scrim in every state so
+   the label keeps its contrast over the stadium art; the edge, focus and
+   label colours are the button's own. */
+.collection-pack-cta,
+.collection-pack-cta:disabled {
+  background: var(--home-control-scrim);
+}
 .collection-pack-cta {
   width: min(300px, 82%);
-  min-height: 60px;
-  border-radius: var(--radius-lg);
-  border: 0;
-  background: var(--brand-accent);
-  color: var(--brand-on-accent);
   font-size: var(--t-h2);
   font-weight: var(--weight-bold);
   letter-spacing: 0.06em;
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease-standard),
-    background-color var(--dur-fast) var(--ease-standard),
-    color var(--dur-fast) var(--ease-standard);
 }
-
-.collection-pack-cta:hover:not(:disabled) {
-  background: var(--brand-accent-2);
-  transform: scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+  .collection-pack-cta:hover:not(:disabled) {
+    background: var(--home-control-scrim);
+  }
 }
-
-.collection-pack-cta:disabled {
-  background: var(--surface-disabled);
-  color: var(--text-dim);
-  cursor: not-allowed;
-}
-
-.collection-pack-cta:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 
 /* ── reduced motion: keep the state changes, drop the theatre ───────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .collection-pack-pack, .collection-pack-sheen, .collection-pack-cta, .collection-pack-prize { animation: none; }
+  .collection-pack-pack, .collection-pack-sheen, .collection-pack-prize { animation: none; }
   .collection-pack-tear { animation: none; opacity: 0; }
-  .collection-pack-pack, .collection-pack-info, .collection-pack-info svg, .collection-pack-cta { transition: none; }
-
-  /* The hover scale is not merely un-animated here, it is ABSENT. Snapping a
-     control 5% larger with a zero-length transition is the same jolt the query
-     was set to avoid; the hover still answers, in colour. */
-  .collection-pack-cta:hover:not(:disabled),
-  .collection-pack-info:hover,
-  .collection-pack-info:hover svg { transform: none; }
+  .collection-pack-pack { transition: none; }
 }
 
 /* desktop: more room, so the packs can be bigger still */
 @media (min-width: 900px) {
-  .collection-pack-stage > *:not(.collection-pack-stadium):not(.collection-pack-info) { max-width: 780px; }
-  /* keep the button on the content column's right edge, not the viewport's —
-     the stage is full-bleed, the column is not */
-  .collection-pack-info { right: max(var(--space-3), calc(50% - 390px)); }
+  .collection-pack-stage > *:not(.collection-pack-stadium):not(.collection-pack-chrome) { max-width: 780px; }
   .collection-pack-stage { min-height: 560px; }
   .collection-pack-floor { min-height: 372px; }
   .collection-pack-pack-slot { width: 84px; }

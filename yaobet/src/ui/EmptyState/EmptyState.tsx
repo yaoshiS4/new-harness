@@ -34,7 +34,7 @@ export function EmptyState({
     variant === "filtered" ? "Không có kết quả" : "Chưa có dữ liệu";
   return (
     <div className={["ui-empty", className].filter(Boolean).join(" ")} role="status">
-      <Icon name={icon} size={40} className="ui-empty-icon" />
+      <Icon name={icon} size={24} className="ui-empty-icon" />
       <p className="ui-empty-title">{title ?? defaultTitle}</p>
       {message && <p className="ui-empty-message">{message}</p>}
       {onReset && (

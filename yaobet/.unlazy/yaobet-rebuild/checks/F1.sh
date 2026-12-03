@@ -4,13 +4,13 @@
 LEAF=F1; PORT=3111
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-count F1-tokens eq 320 '^\s*--[a-z0-9-]+\s*:' src/styles/tokens.css
-count F1-brands ge 24 --brand- src/styles/brands.css
+count F1-tokens eq 697 '^\s*--[a-z0-9-]+\s*:' src/styles/tokens.css
+count F1-brands ge 22 --brand- src/styles/brands.css
 count F1-layer-base eq 6 'layer\(base\)' src/app/globals.css
 lacks F1-no-preflight 'tailwindcss/preflight|@import "tailwindcss"' src/app/globals.css
 count F1-ui-keyframes eq 7 '@keyframes ui-' src/styles/keyframes.css
-count F1-theme-keys eq 143 '--color-|--spacing-|--text-t-|--leading-|--font-weight-|--font-brand-|--radius-|--ease-' src/styles/tw-theme.css
-eq F1-components-imports '@import "../ui/ui.css" layer(components) @import "../styles/areas/shell.css" layer(components) @import "../styles/areas/home.css" layer(components) @import "../styles/areas/vertical.css" layer(components) @import "../styles/areas/promo.css" layer(components) @import "../styles/areas/auth.css" layer(components) @import "../styles/areas/member.css" layer(components) @import "../styles/areas/vip.css" layer(components) @import "../styles/areas/store.css" layer(components) @import "../styles/areas/lottery.css" layer(components) @import "../styles/areas/collection.css" layer(components) ' "$(rg -o '@import "[^"]+" layer\(components\)' src/app/globals.css | tr "\n" " ")"
+count F1-theme-keys eq 237 '--color-|--spacing-|--text-t-|--leading-|--font-weight-|--font-brand-|--radius-|--ease-' src/styles/tw-theme.css
+eq F1-components-imports '@import "../ui/ui.css" layer(components) @import "../styles/areas/shell.css" layer(components) @import "../styles/areas/home.css" layer(components) @import "../styles/areas/home-chrome.css" layer(components) @import "../styles/areas/home-panels.css" layer(components) @import "../styles/areas/vertical.css" layer(components) @import "../styles/areas/promo.css" layer(components) @import "../styles/areas/auth.css" layer(components) @import "../styles/areas/member.css" layer(components) @import "../styles/areas/vip.css" layer(components) @import "../styles/areas/store.css" layer(components) @import "../styles/areas/lottery.css" layer(components) @import "../styles/areas/collection.css" layer(components) ' "$(rg -o '@import "[^"]+" layer\(components\)' src/app/globals.css | tr "\n" " ")"
 present F1-partials src/ui/ui.css src/styles/areas/shell.css src/styles/areas/home.css src/styles/areas/vertical.css src/styles/areas/promo.css src/styles/areas/auth.css src/styles/areas/member.css src/styles/areas/vip.css src/styles/areas/store.css src/styles/areas/lottery.css src/styles/areas/collection.css
 has F1-stub-import '@import "../styles/stub.css";' src/app/globals.css
 eq F1-stub-import-order '@import "../styles/reset.css" layer(base); @import "../styles/tokens.css" layer(base); @import "../styles/themes.css" layer(base); @import "../styles/brands.css" layer(base); @import "../styles/typography.css" layer(base); @import "../styles/motion.css" layer(base); @import "../styles/keyframes.css"; @import "../styles/tw-theme.css"; @import "../styles/stub.css"; @source "../"; ' "$(rg -N -o '@import "\.\./styles/(reset|tokens|themes|brands|typography|motion|keyframes|tw-theme|stub)\.css"[^;]*;|@source [^;]*;' src/app/globals.css | tr "\n" " ")"

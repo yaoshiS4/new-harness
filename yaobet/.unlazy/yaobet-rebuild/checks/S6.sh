@@ -4,24 +4,37 @@
 LEAF=S6; PORT=3126
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-lacks S6-no-search-params searchParams src/app/page.tsx
-has S6-loading-copy 'Đang tải trang chủ' src/app/loading.tsx
-absent S6-no-root-error-files src/app/not-found.tsx src/app/error.tsx src/app/global-error.tsx
+has S6-switches-prod-guard 'if (process.env.NODE_ENV === "production") return { live: true };' 'src/app/(home)/page.tsx'
+has S6-loading-copy 'loadingSr: "Đang tải…"' src/lib/home/copy.ts
+present S6-loading-route 'src/app/(home)/loading.tsx'
+has S6-loading-route-state 'const LOADING = { status: "loading" } as const;' 'src/app/(home)/loading.tsx'
+has S6-skeleton-sr-copy '<span className="sr-only">{HOME_COPY.state.loadingSr}</span>' src/components/home/primitives/states.tsx
+absent S6-no-root-error-files src/app/error.tsx src/app/global-error.tsx
+present S6-root-not-found src/app/not-found.tsx
 absent S6-dead-bands src/components/home/AuthCluster.tsx src/components/home/PromoChips.tsx src/components/home/LiveGamesBand.tsx src/components/home/JackpotTicker.tsx src/components/home/LiveMatchCard.tsx src/components/home/VipAisle.tsx src/components/home/PartnerBand.tsx src/components/home/HomeFooter.tsx
 lacks S6-barrel-no-dead '^export .*\b(AuthCluster|PromoChips|LiveGamesBand|JackpotTicker|LiveMatchCard|VipAisle|PartnerBand|HomeFooter)\b' src/components/home/index.ts
-serve dev "$PORT" / '/?v=casino'
+serve dev "$PORT" / '/?v=casino' '/?force=error' '/?density=compact'
 code S6-home-200 / 200
 code S6-v-200 '/?v=casino' 200
 same_main S6-v-same-main / '/?v=casino'
 html S6-ssr-1 / 'Khuyến mãi nổi bật'
-html S6-ssr-2 / 'Chọn khuyến mãi'
-html S6-ssr-3 / 'Tất cả'
-html S6-ssr-4 / 'PG Soft'
-html S6-ssr-5 / 'Baccarat Kim Cương'
+html S6-ssr-2 / 'Chọn trang trình chiếu'
+html S6-ssr-3 / 'Nhà cung cấp livestream'
+html S6-ssr-4 / 'SABA Sports'
+html S6-ssr-5 / 'Vòng quay vàng'
 html S6-ssr-6 / 'Thể thao'
-html S6-ssr-7 / 'Kèo bóng đá trực tiếp'
+html S6-ssr-7 / 'Trận đấu nổi bật'
 html S6-ssr-8 / 'TRỰC TIẾP'
-html S6-ssr-9 / 'Cược ngay'
-html S6-ssr-10 / 'href="/?v=sports&amp;m=sm-live-1"'
+html S6-ssr-9 / 'aria-label="Vào trận '
+html S6-ssr-10 / ', tỷ lệ '
+# The home page reads searchParams for development switches only; a production build ignores them.
+html S6-force-error-dev '/?force=error' 'data-state="error"'
+html S6-density-compact-dev '/?density=compact' 'data-density="compact"'
+npm run build > /tmp/yb-build-S6.log 2>&1 && ok || fail S6-build "npm run build exit 0" "see /tmp/yb-build-S6.log"
+serve start "$PORT" / '/?force=error' '/?density=compact'
+nohtml S6-force-ignored-prod '/?force=error' 'data-state="error"'
+nohtml S6-density-ignored-prod '/?density=compact' 'data-density="compact"'
+html S6-force-ignored-prod-cards '/?force=error' 'aria-label="Chơi ngay '
+_skip || eq S6-force-same-cards-prod "$(page_count / 'aria-label="Chơi ngay ')" "$(page_count '/?force=error' 'aria-label="Chơi ngay ')"
 
 finish

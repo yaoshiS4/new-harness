@@ -42,12 +42,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Status pills: feedback foreground on its own tint. */
-.lottery-status-open {
-  background: var(--status-locked-bg);
-  color: var(--status-locked-text);
-}
-
 /* ---- OutcomeFrame ---- */
 
 .lottery-outcome-frame-frame {

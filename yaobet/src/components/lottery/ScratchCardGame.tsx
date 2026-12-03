@@ -402,11 +402,11 @@ function ScratchCardBody({ titleId, onClose, onPlay, onSettled }: BodyProps) {
         )}
 
         <div className="flex flex-wrap gap-gap-sm mt-space-4">
-          <Button variant="ghost" size="md" onClick={onClose}>
+          <Button variant="ghost" size="md" className="hp-btn-ghost" onClick={onClose}>
             Đóng
           </Button>
           {settled && (
-            <Button variant="ghost" size="md" onClick={() => deal(forced)}>
+            <Button variant="ghost" size="md" className="hp-btn-ghost" onClick={() => deal(forced)}>
               Mở thẻ mới
             </Button>
           )}

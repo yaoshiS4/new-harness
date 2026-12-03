@@ -49,6 +49,8 @@
 @import "../ui/ui.css" layer(components);
 @import "../styles/areas/shell.css" layer(components);
 @import "../styles/areas/home.css" layer(components);
+@import "../styles/areas/home-chrome.css" layer(components);
+@import "../styles/areas/home-panels.css" layer(components);
 @import "../styles/areas/vertical.css" layer(components);
 @import "../styles/areas/promo.css" layer(components);
 @import "../styles/areas/auth.css" layer(components);

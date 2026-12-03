@@ -11,6 +11,7 @@
 
 "use client";
 
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Envelope, ReferralKpi } from "@/lib/types";
 import { vi } from "@/lib/i18n";
@@ -42,6 +43,18 @@ function StatHead({ icon, label }: { icon: IconName; label: string }) {
   );
 }
 
+/* The band is a home section: its head above, one panel below. */
+function Band({ children }: { children: ReactNode }) {
+  return (
+    <section className="hp-section" aria-label={t.kpiPanelTitle}>
+      <div className="hp-head">
+        <h2 className="hp-head-title">{t.kpiPanelTitle}</h2>
+      </div>
+      {children}
+    </section>
+  );
+}
+
 export function ReferralKpiHeader({ kpi }: ReferralKpiHeaderProps) {
   const router = useRouter();
 
@@ -50,29 +63,29 @@ export function ReferralKpiHeader({ kpi }: ReferralKpiHeaderProps) {
 
   if (kpi.status === "error") {
     return (
-      <Card variant="default" className="flex flex-col p-card-pad">
-        <h2 className="promo-type-h2 text-text-hi mb-space-5">{t.kpiPanelTitle}</h2>
+      <Band>
         <ErrorState
           title="Không tải được số liệu giới thiệu"
           onRetry={() => router.refresh()}
         />
-      </Card>
+      </Band>
     );
   }
 
   if (kpi.status === "loading") {
     return (
-      <Card variant="default" className="@container flex flex-col p-card-pad">
-        <h2 className="promo-type-h2 text-text-hi mb-space-5">{t.kpiPanelTitle}</h2>
-        <div className="grid grid-cols-[1fr_1fr] @max-[33rem]:grid-cols-[minmax(0,1fr)] gap-y-space-5 gap-x-space-4">
-          {STAT_META.map((m) => (
-            <div key={m.label} className="flex flex-col gap-space-1 min-w-[0]">
-              <StatHead icon={m.icon} label={m.label} />
-              <Skeleton width="8ch" height="1.6em" />
-            </div>
-          ))}
-        </div>
-      </Card>
+      <Band>
+        <Card variant="default" className="@container flex flex-col flex-[1_1_auto] p-card-pad">
+          <div className="grid grid-cols-[1fr_1fr] @max-[33rem]:grid-cols-[minmax(0,1fr)] gap-y-space-5 gap-x-space-4">
+            {STAT_META.map((m) => (
+              <div key={m.label} className="flex flex-col gap-space-1 min-w-[0]">
+                <StatHead icon={m.icon} label={m.label} />
+                <Skeleton width="8ch" height="1.6em" />
+              </div>
+            ))}
+          </div>
+        </Card>
+      </Band>
     );
   }
 
@@ -84,23 +97,24 @@ export function ReferralKpiHeader({ kpi }: ReferralKpiHeaderProps) {
     kpi.value.forecastTomorrow,
   ];
   return (
-    <Card variant="default" className="@container flex flex-col p-card-pad">
-      <h2 className="promo-type-h2 text-text-hi mb-space-5">{t.kpiPanelTitle}</h2>
-      <div className="grid grid-cols-[1fr_1fr] @max-[33rem]:grid-cols-[minmax(0,1fr)] gap-y-space-5 gap-x-space-4">
-        {/* #1 — a COUNT (valid new referrals), rendered as a plain number, NOT ₫ */}
-        <div className="flex flex-col gap-space-1 min-w-[0]">
-          <StatHead icon={STAT_META[0].icon} label={STAT_META[0].label} />
-          <span className="promo-type-num-lg text-text-hi">
-            {formatCount(kpi.value.effectiveInvites)}
-          </span>
-        </div>
-        {money.map((v, i) => (
-          <div key={STAT_META[i + 1].label} className="flex flex-col gap-space-1 min-w-[0]">
-            <StatHead icon={STAT_META[i + 1].icon} label={STAT_META[i + 1].label} />
-            <MoneyValue value={v} kind="balance" size="num-lg" className="text-text-hi" />
+    <Band>
+      <Card variant="default" className="@container flex flex-col flex-[1_1_auto] p-card-pad">
+        <div className="grid grid-cols-[1fr_1fr] @max-[33rem]:grid-cols-[minmax(0,1fr)] gap-y-space-5 gap-x-space-4">
+          {/* #1 — a COUNT (valid new referrals), rendered as a plain number, NOT ₫ */}
+          <div className="flex flex-col gap-space-1 min-w-[0]">
+            <StatHead icon={STAT_META[0].icon} label={STAT_META[0].label} />
+            <span className="promo-type-num-lg text-text-hi">
+              {formatCount(kpi.value.effectiveInvites)}
+            </span>
           </div>
-        ))}
-      </div>
-    </Card>
+          {money.map((v, i) => (
+            <div key={STAT_META[i + 1].label} className="flex flex-col gap-space-1 min-w-[0]">
+              <StatHead icon={STAT_META[i + 1].icon} label={STAT_META[i + 1].label} />
+              <MoneyValue value={v} kind="balance" size="num-lg" className="text-text-hi" />
+            </div>
+          ))}
+        </div>
+      </Card>
+    </Band>
   );
 }

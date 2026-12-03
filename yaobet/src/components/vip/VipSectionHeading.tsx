@@ -1,10 +1,12 @@
-/* Luxury VIP — small-caps section heading in the h3 type role. */
+/* VIP section heading: the home section head (display-face h2). */
 import type { ReactNode } from "react";
 
-export function VipSectionHeading({ children }: { children: ReactNode }) {
+export function VipSectionHeading({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <h2 className="vip-type-h3 [font-variant-caps:small-caps] tracking-[0.06em] text-vip-gold-mid m-[0]">
-      {children}
-    </h2>
+    <div className="hp-head">
+      <h2 id={id} className="hp-head-title">
+        {children}
+      </h2>
+    </div>
   );
 }

@@ -10,6 +10,7 @@
  *   - selected tier BELOW current tier → plain.
  * Guest (currentTierIndex === null) → plain, bare "CẤP n" headers, no highlight.
  * ==========================================================================*/
+import { Card, Icon } from "@/ui";
 import {
   fmtCash,
   fmtGift,
@@ -66,77 +67,79 @@ export function LevelTable({
   const isDimmed = (level: number) => isAboveCurrent || isLockedAhead(level);
 
   return (
-    <div className="overflow-x-auto rounded-vip-radius-table border border-vip-hairline [background:var(--vip-panel-bg)] [-webkit-overflow-scrolling:touch]">
-      <table className="[border-collapse:separate] [border-spacing:0] table-fixed w-full min-w-[900px] font-brand-font-num tabular-nums">
-        <thead>
-          <tr>
-            <th
-              className="py-space-3 px-space-4 max-900:px-space-3 text-left border-b-2 border-b-vip-hairline border-l border-l-transparent border-r border-r-vip-hairline whitespace-nowrap text-vip-text-muted [background:var(--vip-inner-bg)] text-t-sm sticky left-[0] top-[0] z-(--z-sticky) w-[200px] font-brand-font-body font-weight-semi"
-              scope="col"
-            />
-            {LEVELS.map((level) => (
+    <Card variant="promo">
+      <div className="overflow-x-auto [-webkit-overflow-scrolling:touch]">
+        <table className="[border-collapse:separate] [border-spacing:0] table-fixed w-full min-w-[900px] font-brand-font-num tabular-nums">
+          <thead>
+            <tr>
               <th
-                key={level}
+                className="py-space-3 px-space-4 max-900:px-space-3 text-left border-b-2 border-b-border border-l border-l-transparent border-r border-r-border whitespace-nowrap text-fg-muted-raised [background:var(--surface-3)] text-t-sm sticky left-[0] top-[0] z-(--z-sticky) w-[200px] font-brand-font-body font-weight-semi"
                 scope="col"
-                className={
-                  isSpotlight(level)
-                    ? "py-space-3 px-space-4 max-900:px-space-3 text-center border-l border-r whitespace-nowrap text-t-sm sticky top-[0] z-(--z-sticky) text-vip-text-muted border-b-2 font-weight-bold border-l-[color-mix(in_srgb,var(--vip-gold-mid)_55%,transparent)] border-r-[color-mix(in_srgb,var(--vip-gold-mid)_55%,transparent)] border-b-vip-gold-mid [background:color-mix(in_srgb,var(--vip-gold-mid)_16%,var(--vip-inner-bg))]"
-                    : "py-space-3 px-space-4 max-900:px-space-3 text-center border-l border-r whitespace-nowrap text-t-sm sticky top-[0] z-(--z-sticky) text-vip-text-muted border-b-2 font-weight-semi border-l-transparent border-r-transparent border-b-vip-hairline [background:var(--vip-inner-bg)]"
-                }
-              >
-                <span
-                  className={
-                    isSpotlight(level)
-                      ? "block font-brand-font-body text-t-micro tracking-[0.14em] uppercase leading-[1] text-[color-mix(in_srgb,var(--vip-gold-mid)_75%,transparent)]"
-                      : isDimmed(level)
-                        ? "block font-brand-font-body text-t-micro tracking-[0.14em] uppercase leading-[1] text-vip-text-disabled"
-                        : "block font-brand-font-body text-t-micro tracking-[0.14em] uppercase leading-[1] text-vip-text-faint"
-                  }
-                >{copy.levelWord}</span>
-                <span
-                  className={
-                    isSpotlight(level)
-                      ? "block mt-[2px] vip-type-h4 text-vip-gold-end"
-                      : isDimmed(level)
-                        ? "block mt-[2px] vip-type-h4 text-vip-text-disabled"
-                        : "block mt-[2px] vip-type-h4 text-vip-text-primary"
-                  }
-                >{level}</span>
-                {isLockedAhead(level) && (
-                  <span className="block mt-[2px] text-t-micro leading-[1] opacity-[0.7]" aria-hidden="true">
-                    &#128274;
-                  </span>
-                )}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.key}>
-              <th scope="row" className="py-space-3 px-space-4 max-900:py-space-2 max-900:px-space-3 text-left border-b border-b-vip-hairline border-l border-l-transparent border-r border-r-vip-hairline whitespace-nowrap text-vip-text-primary [background:var(--vip-panel-alt)] text-t-sm sticky left-[0] z-(--z-content) w-[200px] font-brand-font-body font-weight-semi [tbody_tr:last-child_&]:[border-bottom:none]">
-                {row.label}
-              </th>
+              />
               {LEVELS.map((level) => (
-                <td
+                <th
                   key={level}
+                  scope="col"
                   className={
-                    isSpotlight(level) && row.money
-                      ? "py-space-3 px-space-4 max-900:py-space-2 max-900:px-space-3 text-center border-b border-b-vip-hairline border-l border-r whitespace-nowrap text-t-sm [tbody_tr:last-child_&]:[border-bottom:none] border-l-[color-mix(in_srgb,var(--vip-gold-mid)_45%,transparent)] border-r-[color-mix(in_srgb,var(--vip-gold-mid)_45%,transparent)] text-vip-text-primary font-weight-bold [background:color-mix(in_srgb,var(--vip-gold-mid)_12%,var(--vip-panel-bg))]"
-                      : isSpotlight(level)
-                      ? "py-space-3 px-space-4 max-900:py-space-2 max-900:px-space-3 text-center border-b border-b-vip-hairline border-l border-r whitespace-nowrap text-t-sm [tbody_tr:last-child_&]:[border-bottom:none] border-l-[color-mix(in_srgb,var(--vip-gold-mid)_45%,transparent)] border-r-[color-mix(in_srgb,var(--vip-gold-mid)_45%,transparent)] text-vip-gold-mid font-weight-bold [background:color-mix(in_srgb,var(--vip-gold-mid)_12%,var(--vip-panel-bg))]"
-                      : isDimmed(level)
-                        ? "py-space-3 px-space-4 max-900:py-space-2 max-900:px-space-3 text-center border-b border-b-vip-hairline border-l border-r whitespace-nowrap text-t-sm [tbody_tr:last-child_&]:[border-bottom:none] border-l-transparent border-r-transparent text-vip-text-disabled [background:var(--vip-panel-bg)]"
-                        : "py-space-3 px-space-4 max-900:py-space-2 max-900:px-space-3 text-center border-b border-b-vip-hairline border-l border-r whitespace-nowrap text-t-sm [tbody_tr:last-child_&]:[border-bottom:none] border-l-transparent border-r-transparent text-vip-text-secondary [background:var(--vip-panel-bg)]"
+                    isSpotlight(level)
+                      ? "py-space-3 px-space-4 max-900:px-space-3 text-center border-l border-r whitespace-nowrap text-t-sm sticky top-[0] z-(--z-sticky) text-fg-muted-raised border-b-2 font-weight-bold border-l-[color-mix(in_srgb,var(--brand-accent)_55%,transparent)] border-r-[color-mix(in_srgb,var(--brand-accent)_55%,transparent)] border-b-brand-accent [background:color-mix(in_srgb,var(--brand-accent)_16%,var(--surface-3))]"
+                      : "py-space-3 px-space-4 max-900:px-space-3 text-center border-l border-r whitespace-nowrap text-t-sm sticky top-[0] z-(--z-sticky) text-fg-muted-raised border-b-2 font-weight-semi border-l-transparent border-r-transparent border-b-border [background:var(--surface-3)]"
                   }
                 >
-                  {row.cell(level)}
-                </td>
+                  <span
+                    className={
+                      isSpotlight(level)
+                        ? "block font-brand-font-body text-t-micro tracking-[0.14em] uppercase leading-[1] text-brand-accent-fg"
+                        : isDimmed(level)
+                          ? "block font-brand-font-body text-t-micro tracking-[0.14em] uppercase leading-[1] text-text-dim"
+                          : "block font-brand-font-body text-t-micro tracking-[0.14em] uppercase leading-[1] text-fg-muted-raised"
+                    }
+                  >{copy.levelWord}</span>
+                  <span
+                    className={
+                      isSpotlight(level)
+                        ? "block mt-[2px] vip-type-h4 text-brand-accent-fg"
+                        : isDimmed(level)
+                          ? "block mt-[2px] vip-type-h4 text-text-dim"
+                          : "block mt-[2px] vip-type-h4 text-text-hi"
+                    }
+                  >{level}</span>
+                  {isLockedAhead(level) && (
+                    <span className="block mt-[2px] text-t-micro leading-[1] opacity-[0.7]" aria-hidden="true">
+                      <Icon name="lock" />
+                    </span>
+                  )}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <th scope="row" className="py-space-3 px-space-4 max-900:py-space-2 max-900:px-space-3 text-left border-b border-b-border border-l border-l-transparent border-r border-r-border whitespace-nowrap text-text-hi [background:var(--surface-2)] text-t-sm sticky left-[0] z-(--z-content) w-[200px] font-brand-font-body font-weight-semi [tbody_tr:last-child_&]:[border-bottom:none]">
+                  {row.label}
+                </th>
+                {LEVELS.map((level) => (
+                  <td
+                    key={level}
+                    className={
+                      isSpotlight(level) && row.money
+                        ? "py-space-3 px-space-4 max-900:py-space-2 max-900:px-space-3 text-center border-b border-b-border border-l border-r whitespace-nowrap text-t-sm [tbody_tr:last-child_&]:[border-bottom:none] border-l-[color-mix(in_srgb,var(--brand-accent)_45%,transparent)] border-r-[color-mix(in_srgb,var(--brand-accent)_45%,transparent)] text-text-hi font-weight-bold [background:color-mix(in_srgb,var(--brand-accent)_12%,var(--surface))]"
+                        : isSpotlight(level)
+                        ? "py-space-3 px-space-4 max-900:py-space-2 max-900:px-space-3 text-center border-b border-b-border border-l border-r whitespace-nowrap text-t-sm [tbody_tr:last-child_&]:[border-bottom:none] border-l-[color-mix(in_srgb,var(--brand-accent)_45%,transparent)] border-r-[color-mix(in_srgb,var(--brand-accent)_45%,transparent)] text-brand-accent-fg font-weight-bold [background:color-mix(in_srgb,var(--brand-accent)_12%,var(--surface))]"
+                        : isDimmed(level)
+                          ? "py-space-3 px-space-4 max-900:py-space-2 max-900:px-space-3 text-center border-b border-b-border border-l border-r whitespace-nowrap text-t-sm [tbody_tr:last-child_&]:[border-bottom:none] border-l-transparent border-r-transparent text-text-dim [background:var(--surface)]"
+                          : "py-space-3 px-space-4 max-900:py-space-2 max-900:px-space-3 text-center border-b border-b-border border-l border-r whitespace-nowrap text-t-sm [tbody_tr:last-child_&]:[border-bottom:none] border-l-transparent border-r-transparent text-text [background:var(--surface)]"
+                    }
+                  >
+                    {row.cell(level)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
   );
 }

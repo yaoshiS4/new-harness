@@ -91,11 +91,15 @@ Ruled by the PM. The sa proposals are accepted unless a line below says otherwis
 
 ## PM ruling PR-40: unknown vertical and unknown promo id answer a streamed soft 404 (2026-11-05)
 
+> Superseded 2026-12-03 by owner decision D-S18 (`docs/sitewide-reskin/DECISIONS.md`): unknown routes answer a real 404 and the four redirect pages a real 307.
+
 | Ruling | Decision | Evidence |
 |---|---|---|
 | PR-40 | Under D1 the rebuild matches the original: `/foo` and `/khuyen-mai/pr9` answer **200** with `<meta name="robots" content="noindex">`, not 404. The root `src/app/loading.tsx` streams the shell before `notFound()` runs, so Next keeps 200. Checks assert 200 plus the noindex meta on the not-found URLs and its absence on a valid page (`/casino`, `/khuyen-mai/pr1`). The `[vertical]` not-found copy "Không tìm thấy hạng mục" is not in the server HTML of the original either; S7 asserts it in `src/app/[vertical]/not-found.tsx`, and the rendered page is covered by the shot gates. The S8 marker "This page could not be found." is dropped: it is in every page's body, valid or not. Amends review shell-home SH-29, :381, :387 and GATES A4. A real 404 status goes to FIX-LIST (soft 404). Hot-fix HF3 carries it (PR-36; its lease covers `scripts/verify-routes.mjs`, `genplan.py` and the regenerated outputs). | devops measurement of the original (Next 16.2.9) in a scratch copy: dev and `next start` both give 200 for `/khuyen-mai/pr9` and `/foo`, with the noindex meta only on those two; `/khuyen-mai/pr1` and `/casino` give 200 without it; "Không tìm thấy hạng mục" has 0 matches in any server body. The rebuild (Next 16.4.5) gives the same 200 in the S7 and S8 worktrees, also with `[vertical]/loading.tsx` moved aside. |
 
 ## PM ruling PR-41: the four redirect pages answer a streamed client redirect (2026-11-06)
+
+> Superseded 2026-12-03 by owner decision D-S18 (`docs/sitewide-reskin/DECISIONS.md`): unknown routes answer a real 404 and the four redirect pages a real 307.
 
 | Ruling | Decision | Evidence |
 |---|---|---|

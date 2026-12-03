@@ -20,14 +20,6 @@
   letter-spacing: 0;
 }
 
-.store-type-h4 {
-  font-family: var(--type-h4-family);
-  font-size: var(--type-h4-size);
-  line-height: var(--type-h4-leading);
-  font-weight: var(--type-h4-weight);
-  letter-spacing: 0;
-}
-
 .store-type-num-lg {
   font-family: var(--type-num-lg-family);
   font-size: var(--type-num-lg-size);
@@ -83,27 +75,38 @@
   color: var(--loss);
 }
 
-/* ---- Accordion list ---------------------------------------------------- */
+/* ---- Accordion list ----------------------------------------------------
+ * Spaced rows inside the one terms Card; the open row takes a faint gold
+ * film. */
 .store-terms-item {
-  border-radius: var(--radius-md);
-  background: var(--surface-3);
-  border: 1px solid transparent;
-  transition: border-color var(--dur-fast) var(--ease-standard);
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+/* The ring sits inside the row, rounded like the card, so the card's
+ * overflow clip never cuts it. */
+.store-terms-trigger:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-card);
 }
 
 .store-terms-item[data-open="true"] {
-  border-color: var(--brand-accent-hairline);
+  background: color-mix(in srgb, var(--brand-accent) 8%, var(--card-bg));
 }
 
 /* hover = a colour shift, not a lift. No scale: these are full-width accordion
  * rows, and every row answers identically whether open or closed. */
-.store-terms-item:hover {
-  border-color: var(--brand-accent-hairline);
+@media (hover: hover) and (pointer: fine) {
+  .store-terms-item:hover {
+    background: var(--surface-hover);
+  }
+  .store-terms-item[data-open="true"]:hover {
+    background: color-mix(in srgb, var(--brand-accent) 8%, var(--card-bg));
+  }
 }
 
 .store-terms-chevron {
   flex: none;
-  color: var(--fg-muted-raised); /* the rows sit on --surface-3 */
+  color: var(--text-mid);
   transition: transform var(--dur-fast) var(--ease-standard);
 }
 

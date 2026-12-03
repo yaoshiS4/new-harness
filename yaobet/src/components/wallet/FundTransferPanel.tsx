@@ -22,7 +22,8 @@ import type { MoneyValue as MoneyVal, ProductWallet } from "@/lib/types";
 import { vi } from "@/lib/i18n";
 import { useRequireAuth } from "@/lib/auth";
 import { formatVnd } from "@/lib/format";
-import { Card, Button, Icon, MoneyValue, EmptyState } from "@/ui";
+import { Button, Icon, MoneyValue, EmptyState } from "@/ui";
+import { WalletSection } from "./WalletSection";
 
 export interface FundTransferPanelProps {
   /** main-wallet available balance (server figure). Null = unknown. */
@@ -85,22 +86,20 @@ export function FundTransferPanel({ available, products }: FundTransferPanelProp
 
   if (!allowed) {
     return (
-      <Card variant="default" className="flex flex-col gap-space-4 p-space-4">
-        <h2 className="text-t-h3 text-text-hi font-weight-semi">{vi.wallet.transfer}</h2>
+      <WalletSection title={vi.wallet.transfer}>
         <div className="flex flex-col items-start gap-space-3">
           <p className="text-t-sm text-text-mid">{vi.auth.login} để chuyển quỹ.</p>
-          <Button variant="primary" size="md" onClick={() => promptAuth()}>
+          <Button variant="ghost" size="md" className="hp-btn-ghost" onClick={() => promptAuth()}>
             {vi.auth.login}
           </Button>
         </div>
-      </Card>
+      </WalletSection>
     );
   }
 
   if (phase === "pending") {
     return (
-      <Card variant="default" className="flex flex-col gap-space-4 p-space-4">
-        <h2 className="text-t-h3 text-text-hi font-weight-semi">{vi.wallet.transfer}</h2>
+      <WalletSection title={vi.wallet.transfer}>
         <div className="flex flex-col items-center text-center gap-space-3 py-space-5 px-space-3" role="status">
           <span className="inline-flex items-center justify-center w-[56px] h-[56px] rounded-pill [background:var(--surface-3)] text-text" aria-hidden="true">
             <Icon name="history" size={28} />
@@ -114,14 +113,12 @@ export function FundTransferPanel({ available, products }: FundTransferPanelProp
             Quay lại
           </Button>
         </div>
-      </Card>
+      </WalletSection>
     );
   }
 
   return (
-    <Card variant="default" className="flex flex-col gap-space-4 p-space-4">
-      <h2 className="text-t-h3 text-text-hi font-weight-semi">{vi.wallet.transfer}</h2>
-
+    <WalletSection title={vi.wallet.transfer}>
       {products.length === 0 ? (
         <EmptyState
           icon="wallet"
@@ -152,7 +149,7 @@ export function FundTransferPanel({ available, products }: FundTransferPanelProp
 
             <button
               type="button"
-              className="self-center inline-flex items-center justify-center w-[40px] h-[40px] rounded-pill [background:var(--surface-3)] border border-border text-brand-accent-fg cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:border-brand-accent hover:[transform:scale(1.05)] motion-reduce:[transform:none] motion-reduce:hover:[transform:none] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 min-[768px]:mb-space-2"
+              className="hp-icon-btn self-center min-[768px]:self-end"
               onClick={swap}
               aria-label="Đổi chiều chuyển"
             >
@@ -226,6 +223,6 @@ export function FundTransferPanel({ available, products }: FundTransferPanelProp
           </div>
         </>
       )}
-    </Card>
+    </WalletSection>
   );
 }

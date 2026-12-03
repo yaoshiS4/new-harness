@@ -53,8 +53,10 @@ export function PromoDetail({ promo }: PromoDetailProps) {
         </div>
       </Card>
 
-      <section className="promo-detail-section" aria-label="Nội dung khuyến mãi">
-        <h2 className="promo-detail-section-title promo-type-h4">Thông tin chương trình</h2>
+      <section className="hp-section" aria-label="Nội dung khuyến mãi">
+        <div className="hp-head">
+          <h2 className="hp-head-title">Thông tin chương trình</h2>
+        </div>
         <p className="promo-detail-body">
           Tham gia chương trình {promo.title.toLowerCase()} của Yaobet. Điều kiện,
           mức thưởng và thời gian áp dụng được công bố minh bạch theo điều khoản
@@ -62,8 +64,10 @@ export function PromoDetail({ promo }: PromoDetailProps) {
         </p>
       </section>
 
-      <section className="promo-detail-section" aria-label="Điều khoản">
-        <h2 className="promo-detail-section-title promo-type-h4">Điều khoản & điều kiện</h2>
+      <section className="hp-section" aria-label="Điều khoản">
+        <div className="hp-head">
+          <h2 className="hp-head-title">Điều khoản & điều kiện</h2>
+        </div>
         <ul className="promo-detail-terms">
           <li>Chỉ áp dụng cho thành viên đủ 18 tuổi trở lên.</li>
           <li>Mỗi thành viên được tham gia theo quy định của chương trình.</li>
@@ -72,6 +76,8 @@ export function PromoDetail({ promo }: PromoDetailProps) {
         </ul>
       </section>
 
+      {/* in the flow at the end of the article, below the first fold: the
+          one filled gold action of the view, clear of the tab bar */}
       <div className="promo-detail-cta">
         <Button variant="gold" size="lg" fullWidth onClick={onJoin}>
           {allowed ? "Tham gia ngay" : `${vi.auth.login} để tham gia`}

@@ -4,21 +4,22 @@
  * .memberMenu, profile.html). A client island: reads the mock session (useAuth)
  * and the active route (usePathname) for menu highlighting.
  *
- * Composition (top → bottom) — the signature premium member stack:
- *   1. PROFILE CARD — identity + membership progress (.user_info_box):
+ * Composition (top → bottom) — ONE flat Card, blocks split by hairlines:
+ *   1. PROFILE  — identity + membership progress (.user_info_box):
  *                     · identity     — avatar initial · displayName · tier
- *                       ribbon Badge · verified/activation status chip ·
- *                       copyable ID chip · "Nhận huy hiệu" link (→ /vip)
+ *                       Badge · verified check overlay ·
+ *                       copyable ID · "Nhận huy hiệu" link (→ /vip)
  *                     · progress bar — membership track (header anchor):
- *                       groove + brand-accent fill + glowing dot + next-tier
- *                       pill + caption. Envelope-gated (live only).
- *   2. WALLET CARD  — its OWN card (NOT fused into the profile): the
- *                     "Ví của tôi" title + near-white balance + Nạp/Rút.
- *   3. ACTION CARDS — 2-up style cards: Cửa hàng điểm (→ /cua-hang) ·
- *                     Trung tâm nhiệm vụ (→ /hoan-tra).
- *   4. ICON GRID  — 12 tiles, 3-col × 4-row (.menu_box reconciled to real
- *                   routes). Tin nhắn carries a red unread dot; Bảo mật is a
- *                   persistent gold-active tile when user.verified.
+ *                       groove + brand-accent fill + dot + next-tier Badge +
+ *                       caption. Envelope-gated (live only).
+ *   2. WALLET   — the "Ví của tôi" title + the balance (MoneyValue; skeleton /
+ *                 error / absent states, never a fallback figure) + Nạp/Rút as
+ *                 outlined ghosts (the header "Nạp" is the one gold fill).
+ *   3. ACTIONS  — 2 plain rows split by a hairline: Cửa hàng điểm
+ *                 (→ /cua-hang) · Trung tâm nhiệm vụ (→ /hoan-tra).
+ *   4. ICON GRID  — 12 unframed links, 3-col × 4-row (.menu_box reconciled
+ *                   to real routes). Tin nhắn carries a red unread dot; Bảo
+ *                   mật stays gold (text and icon) when user.verified.
  *   5. LOGOUT ROW — <LogoutButton/> full-width, OUTSIDE the grid.
  *
  * Truthful-only (§F): a guest sees an honest login prompt (no fabricated
@@ -33,7 +34,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth, useRequireAuth } from "@/lib/auth";
 import { vi } from "@/lib/i18n";
@@ -44,7 +45,15 @@ import type {
   LiveMoney,
   VipProgress,
 } from "@/lib/types";
-import { Button, Icon, type IconName } from "@/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Icon,
+  MoneyValue,
+  Skeleton,
+  type IconName,
+} from "@/ui";
 import { LogoutButton } from "./LogoutButton";
 
 export interface MemberSidebarProps {
@@ -82,6 +91,22 @@ const MENU: MenuItem[] = [
   { id: "tutorial", label: vi.member.tutorial, icon: "info", href: "/tro-giup" },
   { id: "honor", label: vi.member.honor, icon: "trophy", href: "/cau-lac-bo" },
 ];
+
+/* The rail: stacks above the content at 375; from 992 a fixed-width column
+ * that sticks just under the shared sticky header. */
+const RAIL =
+  "w-full min-w-[0] min-[992px]:w-rail-w min-[992px]:sticky min-[992px]:top-[calc(var(--home-header-sticky-h)+var(--space-4))]";
+
+/* One block inside the rail card: a hairline above every block but the first. */
+const BLOCK = "flex flex-col border-t border-t-border pt-space-4 first:border-t-0 first:pt-[0]";
+
+/* Nạp / Rút: the outlined ghost of the home page, on a link. */
+const WALLET_ACTION = "ui-btn ui-btn-ghost ui-btn-sm hp-btn-ghost no-underline";
+
+/* The two action rows: plain list rows inside the rail card, split by a
+ * hairline (no fill or frame of their own at rest). */
+const ACTION_ROW =
+  "flex items-center gap-space-3 min-h-tap-min py-space-2 px-space-2 -mx-space-2 border-t border-t-border first:border-t-0 text-text-hi no-underline [transition:background_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2";
 
 /* ----------------------------------------------------------------------------
  * ProgressBar — the membership track inside the hero (header anchor).
@@ -121,7 +146,7 @@ function ProgressBar({ progress }: { progress: Envelope<VipProgress> }) {
             <span className="absolute inset-y-[0] left-[0] h-[4px] rounded-sm bg-progress-fill [background-image:var(--progress-fill-grad)]" style={{ width: "100%" }} />
             <span className="absolute top-[50%] w-[6px] h-[6px] rounded-pill [background:var(--progress-dot)] [transform:translate(-50%,-50%)] motion-safe:animate-[pulseDot_1.6s_var(--ease-standard)_infinite_alternate]" style={{ left: "100%" }} aria-hidden="true" />
           </div>
-          <span className="inline-flex items-center py-[3px] pr-space-2 pl-[11px] [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,6px_50%)] [background:color-mix(in_srgb,var(--brand-accent)_14%,var(--surface-3))] text-progress-tag-text text-t-micro font-weight-semi leading-lh-tight whitespace-nowrap">{currentTierName}</span>
+          <Badge tone="gold" variant="subtle" className="flex-[0_0_auto] whitespace-nowrap">{currentTierName}</Badge>
         </div>
       </div>
     );
@@ -147,7 +172,7 @@ function ProgressBar({ progress }: { progress: Envelope<VipProgress> }) {
           <span className="absolute inset-y-[0] left-[0] h-[4px] rounded-sm bg-progress-fill [background-image:var(--progress-fill-grad)]" style={{ width: `${pct}%` }} />
           <span className="absolute top-[50%] w-[6px] h-[6px] rounded-pill [background:var(--progress-dot)] [transform:translate(-50%,-50%)] motion-safe:animate-[pulseDot_1.6s_var(--ease-standard)_infinite_alternate]" style={{ left: `${pct}%` }} aria-hidden="true" />
         </div>
-        <span className="inline-flex items-center py-[3px] pr-space-2 pl-[11px] [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,6px_50%)] [background:color-mix(in_srgb,var(--brand-accent)_14%,var(--surface-3))] text-progress-tag-text text-t-micro font-weight-semi leading-lh-tight whitespace-nowrap">{nextTierName}</span>
+        <Badge tone="gold" variant="subtle" className="flex-[0_0_auto] whitespace-nowrap">{nextTierName}</Badge>
       </div>
       <p className="text-t-micro leading-lh-tight text-text-mid">
         {vi.account.progressPrefix} {formatVnd(remaining)} {vi.account.progressSuffix}{" "}
@@ -161,6 +186,7 @@ export function MemberSidebar({ balance, summary, progress }: MemberSidebarProps
   const { user } = useAuth();
   const { allowed, promptAuth } = useRequireAuth();
   const pathname = usePathname();
+  const router = useRouter();
   const [copied, setCopied] = useState(false);
   const [hash, setHash] = useState("");
 
@@ -176,8 +202,8 @@ export function MemberSidebar({ balance, summary, progress }: MemberSidebarProps
   /* ---- guest: honest prompt, no fabricated identity/balance/progress ---- */
   if (!allowed || !user) {
     return (
-      <aside className="flex flex-col gap-space-4 w-full min-w-[0] min-[992px]:w-rail-w min-[992px]:sticky min-[992px]:top-[calc(var(--header-h)+var(--nav-h)+var(--space-4))]" aria-label={vi.nav.account}>
-        <div className="flex flex-col items-center gap-space-3 p-card-pad [background:var(--surface)] border border-border rounded-card text-center">
+      <aside className={RAIL} aria-label={vi.nav.account}>
+        <Card variant="default" className="flex flex-col items-center gap-space-3 text-center">
           <span className="w-[44px] h-[44px] grid place-items-center rounded-pill [background:var(--surface-3)] [border:1px_solid_var(--brand-accent-hairline)] text-brand-accent-fg" aria-hidden="true">
             <Icon name="user" size={28} />
           </span>
@@ -185,10 +211,10 @@ export function MemberSidebar({ balance, summary, progress }: MemberSidebarProps
           <p className="text-t-sm text-text-mid leading-lh-body">
             {vi.auth.login} để xem tài khoản của bạn.
           </p>
-          <Button variant="primary" size="md" fullWidth onClick={() => promptAuth()}>
+          <Button variant="ghost" size="md" fullWidth className="hp-btn-ghost" onClick={() => promptAuth()}>
             {vi.auth.login}
           </Button>
-        </div>
+        </Card>
       </aside>
     );
   }
@@ -206,187 +232,197 @@ export function MemberSidebar({ balance, summary, progress }: MemberSidebarProps
   const tierLabel = user.vipLevel === 0 ? vi.account.newMember : user.vipTierName;
 
   return (
-    <aside className="flex flex-col gap-space-4 w-full min-w-[0] min-[992px]:w-rail-w min-[992px]:sticky min-[992px]:top-[calc(var(--header-h)+var(--nav-h)+var(--space-4))]" aria-label={vi.nav.account}>
-      {/* 1. PROFILE CARD — identity + membership progress (.user_info_box).
-       *  Wallet is a SEPARATE card (below), not fused here. */}
-      <section className="relative isolate overflow-hidden flex flex-col gap-space-4 p-card-pad-sm [background:var(--header-card-grad)] border border-brand-accent-hairline rounded-card">
-        {/* corner sheen — the ice-white upper-right glow */}
-        <span className="absolute inset-[0] -z-1 pointer-events-none [background:var(--card-sheen-grad)]" aria-hidden="true" />
+    <aside className={RAIL} aria-label={vi.nav.account}>
+      <Card variant="default" className="flex flex-col gap-space-4">
+        {/* 1. PROFILE — identity + membership progress (.user_info_box). */}
+        <section className={`${BLOCK} gap-space-3`}>
+          {/* top-right corner — "Nhận huy hiệu" on its OWN row (never the name
+           *  line). The link is a 44px hit box; it rides up into the card
+           *  padding so the row stays compact. */}
+          <div className="flex justify-end">
+            <Link href="/vip" className="inline-flex items-center gap-space-1 min-h-tap-min -mt-space-3 -mr-space-2 px-space-2 rounded-pill text-brand-accent-fg text-t-micro font-weight-semi no-underline whitespace-nowrap [transition:background_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--brand-accent-hairline)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2">
+              <Icon name="trophy" size={14} />
+              <span>{vi.account.getBadge}</span>
+              <Icon name="chevronRight" size={14} />
+            </Link>
+          </div>
 
-        {/* top-right corner — "Nhận huy hiệu" on its OWN row (never the name
-         *  line: the medal link sits in the card's top-right corner). */}
-        <div className="flex justify-end">
-          <Link href="/vip" className="inline-flex items-center gap-space-1 m-[calc(var(--space-1)*-1)_calc(var(--space-1)*-1)_0_0] py-space-1 px-space-2 rounded-pill text-brand-accent-fg text-t-micro font-weight-semi no-underline whitespace-nowrap [transition:background_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--brand-accent-hairline)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2">
-            <Icon name="trophy" size={14} />
-            <span>{vi.account.getBadge}</span>
-            <Icon name="chevronRight" size={14} />
-          </Link>
-        </div>
-
-        {/* identity — avatar (with a verified check overlay) + name·tier on one
-         *  line + plain-text ID (no chip), per .user_info. */}
-        <div className="flex items-center gap-space-3 min-w-[0]">
-          <span className="relative flex-[0_0_auto]">
-            <span className="w-[44px] h-[44px] grid place-items-center rounded-pill [background:var(--surface-3)] [border:1px_solid_var(--brand-accent-hairline)] text-brand-accent-fg" aria-hidden="true">
-              <span className="text-t-h3 font-weight-bold font-brand-font-num">
-                {user.displayName.trim().charAt(0).toUpperCase() || "Y"}
+          {/* identity — avatar (with a verified check overlay) + name·tier on one
+           *  line + plain-text ID (no chip), per .user_info. */}
+          <div className="flex items-center gap-space-3 min-w-[0]">
+            <span className="relative flex-[0_0_auto]">
+              <span className="w-[44px] h-[44px] grid place-items-center rounded-pill [background:var(--surface-3)] [border:1px_solid_var(--brand-accent-hairline)] text-brand-accent-fg" aria-hidden="true">
+                <span className="text-t-h3 font-weight-bold font-brand-font-num">
+                  {user.displayName.trim().charAt(0).toUpperCase() || "Y"}
+                </span>
               </span>
+              {user.verified && (
+                <span
+                  className="absolute right-[-2px] bottom-[-2px] grid place-items-center w-[18px] h-[18px] rounded-pill [background:var(--green)] text-brand-on-accent [border:2px_solid_var(--surface)]"
+                  title={vi.account.statusVerified}
+                >
+                  <Icon name="check" size={11} />
+                </span>
+              )}
             </span>
-            {user.verified && (
-              <span
-                className="absolute right-[-2px] bottom-[-2px] grid place-items-center w-[18px] h-[18px] rounded-pill [background:var(--green)] text-brand-on-accent [border:2px_solid_var(--surface)]"
-                title={vi.account.statusVerified}
-              >
-                <Icon name="check" size={11} />
-              </span>
-            )}
-          </span>
 
-          <div className="flex flex-col gap-space-1 min-w-[0]">
-            <div className="flex items-center gap-space-2 min-w-[0]">
-              <span className="min-w-[0] text-t-body font-weight-semi text-text-hi overflow-hidden text-ellipsis whitespace-nowrap">{user.displayName}</span>
-              <span className="flex-[0_0_auto] inline-flex items-center py-[2px] pr-space-2 pl-[11px] [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,6px_50%)] [background:var(--brand-accent)] text-brand-on-accent text-t-micro font-weight-bold leading-lh-tight tracking-[0.01em] whitespace-nowrap">{tierLabel}</span>
+            <div className="flex flex-col gap-space-1 min-w-[0]">
+              <div className="flex items-center gap-space-2 min-w-[0]">
+                <span className="min-w-[0] text-t-body font-weight-semi text-text-hi overflow-hidden text-ellipsis whitespace-nowrap">{user.displayName}</span>
+                <Badge tone="gold" variant="subtle" className="flex-[0_0_auto] whitespace-nowrap">{tierLabel}</Badge>
+              </div>
+
+              {/* the ID copy control: a 44px hit box around the 14px line,
+               *  pulled into the gap so the visible rhythm is unchanged. */}
+              <button type="button" className="relative inline-flex items-center gap-space-1 min-h-tap-min -my-space-2 p-[0] [border:0] [background:none] text-text-mid text-t-sm cursor-pointer w-max max-w-full whitespace-nowrap [transition:color_var(--dur-fast)_var(--ease-standard)] hover:text-brand-accent-fg" onClick={copyId}>
+                <span className="text-text-dim">ID</span>
+                <span className="font-brand-font-num text-text tracking-[0.02em]">{user.memberId}</span>
+                <Icon name="copy" size={13} />
+                {copied && <span className="absolute left-[0] bottom-[calc(100%+6px)] py-[2px] px-space-2 [background:var(--shell)] border border-brand-accent-hairline rounded-sm text-brand-accent-fg whitespace-nowrap text-t-micro">Đã sao chép</span>}
+              </button>
             </div>
+          </div>
 
-            <button type="button" className="relative inline-flex items-center gap-space-1 p-[0] [border:0] [background:none] text-text-mid text-t-sm cursor-pointer w-max max-w-full whitespace-nowrap [transition:color_var(--dur-fast)_var(--ease-standard)] hover:text-brand-accent-fg" onClick={copyId}>
-              <span className="text-text-dim">ID</span>
-              <span className="font-brand-font-num text-text tracking-[0.02em]">{user.memberId}</span>
-              <Icon name="copy" size={13} />
-              {copied && <span className="absolute left-[0] bottom-[calc(100%+6px)] py-[2px] px-space-2 [background:var(--shell)] border border-brand-accent-hairline rounded-sm text-brand-accent-fg whitespace-nowrap text-t-micro">Đã sao chép</span>}
-            </button>
+          {/* membership progress (envelope-gated) */}
+          <ProgressBar progress={progress} />
+        </section>
+
+        {/* 2. WALLET — title + balance + Nạp/Rút. */}
+        <section className={`${BLOCK} gap-space-2`}>
+          <span className="text-t-sm font-weight-semi text-text-hi">{vi.member.wallet}</span>
+          {balance.status === "live" ? (
+            <MoneyValue value={balance.value} kind="balance" size="num-lg" freshnessMs={balance.freshnessMs} className="text-text-hi" />
+          ) : balance.status === "loading" ? (
+            <Skeleton width="11ch" height="1.2em" className="inline-block" />
+          ) : balance.status === "error" ? (
+            /* unframed inside the rail card: plain title + retry, no panel */
+            <div className="flex flex-wrap items-center justify-between gap-space-2" role="alert">
+              <p className="text-t-body text-text-mid">Không tải được số dư</p>
+              <Button variant="ghost" size="sm" className="hp-btn-ghost" onClick={() => router.refresh()}>
+                {vi.state.retry}
+              </Button>
+            </div>
+          ) : (
+            <p className="text-t-body text-text-mid">Tạm chưa có số dư.</p>
+          )}
+          {/* shortcuts: deep-link to /vi-tien and select the matching WalletTabs
+           * tab via #hash — never a second set of action buttons. */}
+          <div className="grid grid-cols-[1fr_1fr] gap-gap-sm mt-space-1">
+            <Link href="/vi-tien#deposit" className={WALLET_ACTION}>
+              <span className="ui-btn-label">{vi.wallet.deposit}</span>
+            </Link>
+            <Link href="/vi-tien#withdraw" className={WALLET_ACTION}>
+              <span className="ui-btn-label">{vi.wallet.withdraw}</span>
+            </Link>
+          </div>
+        </section>
+
+        {/* 3. ACTIONS — Cửa hàng điểm · Trung tâm nhiệm vụ ---------------- */}
+        <div className={BLOCK}>
+          <div className="flex flex-col">
+            <Link href="/cua-hang" className={ACTION_ROW}>
+              <span className="flex flex-[0_0_auto] items-center text-brand-accent-fg">
+                <Icon name="gift" size={18} className="text-brand-accent-fg" />
+              </span>
+              <span className="flex-[1_1_auto] min-w-[0] text-t-sm font-weight-semi text-text-hi leading-lh-tight">{vi.account.pointsStore}</span>
+              <span className="flex flex-col items-end gap-[2px] text-right">
+                <span className="text-t-micro text-text-mid">{vi.account.myPoints}</span>
+                <span className="text-t-body font-weight-bold font-brand-font-num text-text-hi">{formatCount(summary.points)}</span>
+              </span>
+            </Link>
+
+            <Link href="/hoan-tra" className={ACTION_ROW}>
+              <span className="flex flex-[0_0_auto] items-center text-brand-accent-fg">
+                <Icon name="cashback" size={18} className="text-brand-accent-fg" />
+              </span>
+              <span className="flex-[1_1_auto] min-w-[0] text-t-sm font-weight-semi text-text-hi leading-lh-tight">{vi.account.taskCenter}</span>
+              <span className="flex flex-col items-end gap-[2px] text-right">
+                <span className="text-t-micro text-text-mid">{vi.account.waitingUnlock}</span>
+                <span className="text-t-body font-weight-bold font-brand-font-num text-text-hi">0</span>
+              </span>
+            </Link>
           </div>
         </div>
 
-        {/* membership progress (envelope-gated) */}
-        <ProgressBar progress={progress} />
-      </section>
+        {/* 4. ICON GRID — 12 unframed links (.menu_box) ------------- */}
+        <nav className={BLOCK} aria-label={vi.nav.account}>
+          <ul className="grid grid-cols-[repeat(3,1fr)] gap-gap-sm m-[0] p-[0] list-none">
+            {MENU.map((m) => {
+              const [mPath, mHash = ""] = m.href.split("#");
+              const isSection = mPath === "/tai-khoan" && mHash !== "";
+              const onAccount = pathname === "/tai-khoan";
 
-      {/* 2. WALLET CARD — its OWN card, separate from the profile (keeps
-       *  .user_info_box and the wallet box distinct). Title + balance + Nạp/Rút. */}
-      <section className="relative isolate overflow-hidden flex flex-col gap-space-2 p-card-pad-sm [background:var(--surface)] border border-border rounded-card">
-        <span className="absolute inset-[0] -z-1 pointer-events-none [background:var(--wallet-sheen-grad)]" aria-hidden="true" />
-        <span className="text-t-sm font-weight-semi text-text-hi">{vi.member.wallet}</span>
-        <span className="text-t-balance leading-[1.1] font-weight-bold font-brand-font-num text-balance-text">
-          {balance.status === "live"
-            ? formatVnd(balance.value)
-            : vi.wallet.zeroBalance}
-        </span>
-        {/* shortcuts: deep-link to /vi-tien and select the matching WalletTabs
-         * tab via #hash — never a second set of action buttons. */}
-        <div className="relative grid grid-cols-[1fr_1fr] gap-gap-sm mt-space-1">
-          <Link href="/vi-tien#deposit" className="inline-flex items-center justify-center gap-space-1 min-h-tap-min rounded-md text-t-sm font-weight-semi no-underline [transition:transform_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transform:none] motion-reduce:hover:[transform:none] [background:var(--brand-accent-grad)] text-brand-on-accent hover:[background:var(--brand-accent-2)]">
-            <Icon name="deposit" size={16} />
-            <span>{vi.wallet.deposit}</span>
-          </Link>
-          <Link href="/vi-tien#withdraw" className="inline-flex items-center justify-center gap-space-1 min-h-tap-min rounded-md text-t-sm font-weight-semi no-underline [transition:transform_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transform:none] motion-reduce:hover:[transform:none] [background:var(--surface-3)] text-text border border-border hover:[background:var(--surface-hover)] hover:text-brand-accent-fg hover:border-brand-accent">
-            <Icon name="wallet" size={16} />
-            <span>{vi.wallet.withdraw}</span>
-          </Link>
+              let active: boolean;
+              if (isSection && onAccount) {
+                active = mHash === hash;
+              } else {
+                active = m.href === pathname;
+              }
+
+              /* Bảo mật stays gold (text and icon) when the member is verified,
+               * independent of the current route. No fill, radius or border at
+               * rest. The current route reads gold too, keeps the soft hover
+               * fill and gets a gold bar along its bottom edge (as the header's
+               * current tab), so it is not marked by colour alone. */
+              const lit = m.id === "security" && user.verified;
+
+              const className = `relative w-full h-[86px] flex flex-col items-center justify-center gap-space-2 text-t-micro text-center no-underline cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard)] hover:text-tab-text-active hover:rounded-lg hover:[background:var(--surface-hover)] hover:[transform:scale(1.02)] active:rounded-lg active:[background:var(--surface-hover)] focus-visible:rounded-lg focus-visible:[background:var(--surface-hover)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transform:none] motion-reduce:hover:[transform:none] ${
+                active
+                  ? "text-tab-text-active rounded-lg [background:var(--surface-hover)] [box-shadow:inset_0_-2px_0_var(--brand-accent)]"
+                  : lit
+                    ? "text-tab-text-active"
+                    : "text-tab-text-rest"
+              }`;
+
+              const showUnread =
+                m.id === "messages" && user.unreadMessages !== undefined && user.unreadMessages > 0;
+
+              /* In-page section switch while already on /tai-khoan: use a native
+               * anchor. next/link does a soft history.pushState for same-page hash
+               * targets and never fires `hashchange`, so the content column + tile
+               * highlight (both hash-driven islands) would stay stuck. A native
+               * <a href="#…"> mutates the hash through the browser, which DOES fire
+               * hashchange. Path-changing tiles keep next/link. */
+              const inner = (
+                <>
+                  <span className="relative inline-flex">
+                    <Icon name={m.icon} size={24} className="w-[24px] h-[24px]" />
+                    {showUnread && <span className="absolute top-[-2px] right-[-4px] w-[8px] h-[8px] rounded-pill [background:var(--loss)] border [border-color:var(--card-bg)]" aria-hidden="true" />}
+                  </span>
+                  <span className="font-weight-semi leading-lh-tight">{m.label}</span>
+                </>
+              );
+
+              return (
+                <li key={m.id}>
+                  {isSection && onAccount ? (
+                    <a
+                      href={`#${mHash}`}
+                      className={className}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    <Link
+                      href={m.href}
+                      className={className}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      {inner}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {/* 5. LOGOUT ROW — full-width, OUTSIDE the grid ----------------- */}
+        <div className={BLOCK}>
+          <LogoutButton />
         </div>
-      </section>
-
-      {/* 3. ACTION CARDS — Cửa hàng điểm · Trung tâm nhiệm vụ ---------- */}
-      <div className="grid grid-cols-[1fr_1fr] gap-gap-sm">
-        <Link href="/cua-hang" className="relative isolate overflow-hidden flex flex-col gap-space-2 min-h-tap-min p-card-pad-sm [background:var(--surface)] border border-border rounded-card no-underline [transition:transform_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard)] hover:border-brand-accent hover:[background:var(--surface-hover)] hover:[transform:scale(1.02)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transform:none] motion-reduce:hover:[transform:none]">
-          <span className="absolute inset-[0] -z-1 pointer-events-none [background:var(--card-sheen-grad)]" aria-hidden="true" />
-          <span className="flex items-center justify-between text-brand-accent-fg">
-            <Icon name="gift" size={18} className="text-brand-accent-fg" />
-            <Icon name="info" size={14} className="text-text-dim" />
-          </span>
-          <span className="text-t-sm font-weight-semi text-text-hi leading-lh-tight">{vi.account.pointsStore}</span>
-          <span className="flex flex-col gap-[2px]">
-            <span className="text-t-micro text-text-mid">{vi.account.myPoints}</span>
-            <span className="text-t-body font-weight-bold font-brand-font-num text-text-hi">{formatCount(summary.points)}</span>
-          </span>
-        </Link>
-
-        <Link href="/hoan-tra" className="relative isolate overflow-hidden flex flex-col gap-space-2 min-h-tap-min p-card-pad-sm [background:var(--surface)] border border-border rounded-card no-underline [transition:transform_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard)] hover:border-brand-accent hover:[background:var(--surface-hover)] hover:[transform:scale(1.02)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transform:none] motion-reduce:hover:[transform:none]">
-          <span className="absolute inset-[0] -z-1 pointer-events-none [background:var(--card-sheen-grad)]" aria-hidden="true" />
-          <span className="flex items-center justify-between text-brand-accent-fg">
-            <Icon name="cashback" size={18} className="text-brand-accent-fg" />
-          </span>
-          <span className="text-t-sm font-weight-semi text-text-hi leading-lh-tight">{vi.account.taskCenter}</span>
-          <span className="flex flex-col gap-[2px]">
-            <span className="text-t-micro text-text-mid">{vi.account.waitingUnlock}</span>
-            <span className="text-t-body font-weight-bold font-brand-font-num text-text-hi">0</span>
-          </span>
-        </Link>
-      </div>
-
-      {/* 4. ICON GRID — 12 tiles (.menu_box) ----------------------- */}
-      <nav className="p-card-pad-sm [background:var(--surface)] border border-border rounded-card" aria-label={vi.nav.account}>
-        <ul className="grid grid-cols-[repeat(3,1fr)] gap-gap-sm m-[0] p-[0] list-none">
-          {MENU.map((m) => {
-            const [mPath, mHash = ""] = m.href.split("#");
-            const isSection = mPath === "/tai-khoan" && mHash !== "";
-            const onAccount = pathname === "/tai-khoan";
-
-            let active: boolean;
-            if (isSection && onAccount) {
-              active = mHash === hash;
-            } else {
-              active = m.href === pathname;
-            }
-
-            /* Bảo mật is persistently gold-active when the member is verified
-             * (the lit shield tile), independent of the current route. */
-            const lit = m.id === "security" && user.verified;
-
-            const className = `relative w-full h-[86px] flex flex-col items-center justify-center gap-space-2 rounded-lg border text-t-micro text-center no-underline cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard)] hover:text-tab-text-active hover:[background:var(--surface-hover)] hover:border-brand-accent-hairline hover:[transform:scale(1.02)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transform:none] motion-reduce:hover:[transform:none] ${
-              lit
-                ? "text-tab-text-active [background:color-mix(in_srgb,var(--brand-accent)_8%,var(--surface))] border-brand-accent-hairline"
-                : active
-                  ? "text-tab-text-active [background:var(--surface-hover)] border-transparent"
-                  : "text-tab-text-rest [background:var(--tile)] border-transparent"
-            }`;
-
-            const showUnread = m.id === "messages" && user.unreadMessages > 0;
-
-            /* In-page section switch while already on /tai-khoan: use a native
-             * anchor. next/link does a soft history.pushState for same-page hash
-             * targets and never fires `hashchange`, so the content column + tile
-             * highlight (both hash-driven islands) would stay stuck. A native
-             * <a href="#…"> mutates the hash through the browser, which DOES fire
-             * hashchange. Path-changing tiles keep next/link. */
-            const inner = (
-              <>
-                <span className="relative inline-flex">
-                  <Icon name={m.icon} size={24} className="w-[24px] h-[24px]" />
-                  {showUnread && <span className="absolute top-[-2px] right-[-4px] w-[8px] h-[8px] rounded-pill [background:var(--loss)] border border-tile" aria-hidden="true" />}
-                </span>
-                <span className="font-weight-semi leading-lh-tight">{m.label}</span>
-              </>
-            );
-
-            return (
-              <li key={m.id}>
-                {isSection && onAccount ? (
-                  <a
-                    href={`#${mHash}`}
-                    className={className}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    {inner}
-                  </a>
-                ) : (
-                  <Link
-                    href={m.href}
-                    className={className}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    {inner}
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {/* 5. LOGOUT ROW — full-width, OUTSIDE the grid ----------------- */}
-      <div className="block">
-        <LogoutButton />
-      </div>
+      </Card>
     </aside>
   );
 }

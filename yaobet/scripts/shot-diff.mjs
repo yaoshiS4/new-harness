@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* shot-diff: compare a captured screenshot set against the reference set.
  *
- * Usage:  node scripts/shot-diff.mjs --ref <dir> --got <dir> --masks <json> --justify <json>
+ * Usage:  node scripts/shot-diff.mjs --ref <dir> --got <dir> --masks <json> --justify <json> [--exclude <globs>]
  *         node scripts/shot-diff.mjs --self-test
  *
  * JPEGs are decoded in headless Chromium. Per pair: size equality, the % of
@@ -9,7 +9,13 @@
  * the mask boxes recorded in the manifests (`<dir>/manifest.json`, `masks`).
  * Prints `SHOTS OK 72/72` only when there are 72 reference files, none missing,
  * no unjustified size mismatch, and every pair is under `max_outside_mask_pct` or
- * justified. A size mismatch passes only when that pair has a justify row. */
+ * justified. A size mismatch passes only when that pair has a justify row.
+ *
+ * `--exclude` takes a comma list of file-name globs (`*` and `?`; the `.jpg` may
+ * be left off). A reference file that matches is left out of the comparison and
+ * printed as `<file>: excluded`, and the total drops by one for each: 72
+ * reference files with 4 excluded end in `SHOTS OK 68/68`. A glob that matches
+ * no reference file fails the run. */
 
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -67,7 +73,16 @@ function justifiedSet(file) {
   return set;
 }
 
-export async function run({ ref, got, masks, justify }, browser) {
+/* `--exclude` globs as one test on a file name; null when the flag is absent. */
+function excluder(spec) {
+  if (spec === undefined) return null;
+  const globs = spec.split(",").map((g) => g.trim()).filter(Boolean);
+  const res = globs.map((g) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$"));
+  const hit = (f, re) => re.test(f) || re.test(f.replace(/\.jpg$/, ""));
+  return { globs, matches: (f) => res.some((re) => hit(f, re)), unused: (files) => globs.filter((_, i) => !files.some((f) => hit(f, res[i]))) };
+}
+
+export async function run({ ref, got, masks, justify, exclude }, browser) {
   const lines = [];
   for (const [flag, p] of [["--ref", ref], ["--got", got], ["--masks", masks], ["--justify", justify]]) {
     if (!p || !existsSync(p)) return { code: 1, lines: [`shot-diff: ${flag} ${p ?? "(missing)"} not found`] };
@@ -77,6 +92,19 @@ export async function run({ ref, got, masks, justify }, browser) {
   const maxPct = Number(cfg.max_outside_mask_pct ?? 0.5);
   const okList = justifiedSet(justify);
   const refFiles = readdirSync(ref).filter((f) => f.endsWith(".jpg")).sort();
+  const skip = excluder(exclude);
+  let excluded = 0;
+  let badGlobs = 0;
+  if (skip) {
+    if (skip.globs.length === 0) {
+      badGlobs++;
+      lines.push("Fail: --exclude | Expected: at least one glob | Got: empty");
+    }
+    for (const g of skip.unused(refFiles)) {
+      badGlobs++;
+      lines.push(`Fail: --exclude ${g} | Expected: a reference file that matches | Got: none`);
+    }
+  }
   const boxRef = manifestMasks(ref);
   const boxGot = manifestMasks(got);
   const page = await browser.newPage();
@@ -86,6 +114,11 @@ export async function run({ ref, got, masks, justify }, browser) {
   let pass = 0;
   try {
     for (const f of refFiles) {
+      if (skip && skip.matches(f)) {
+        excluded++;
+        lines.push(`${f}: excluded`);
+        continue;
+      }
       const g = path.join(got, f);
       if (!existsSync(g)) {
         missing++;
@@ -124,11 +157,13 @@ export async function run({ ref, got, masks, justify }, browser) {
   } finally {
     await page.close();
   }
-  if (refFiles.length === EXPECTED && missing === 0 && sizeBad === 0 && over === 0 && pass === EXPECTED) {
-    lines.push(`SHOTS OK ${pass}/${EXPECTED}`);
+  const expected = EXPECTED - excluded;
+  if (refFiles.length === EXPECTED && missing === 0 && sizeBad === 0 && over === 0 && badGlobs === 0 && expected > 0 && pass === expected) {
+    lines.push(`SHOTS OK ${pass}/${expected}`);
     return { code: 0, lines };
   }
-  lines.push(`SHOTS FAILED ${pass}/${EXPECTED} (reference files ${refFiles.length}, missing ${missing}, size mismatches ${sizeBad}, over threshold ${over})`);
+  const left = skip ? `, excluded ${excluded}` : "";
+  lines.push(`SHOTS FAILED ${pass}/${expected} (reference files ${refFiles.length}, missing ${missing}, size mismatches ${sizeBad}, over threshold ${over}${left})`);
   return { code: 1, lines };
 }
 
@@ -212,12 +247,23 @@ async function selfTest(browser) {
         return d;
       })(),
     ],
+    ["excluding the changed file passes with one fewer", await cloneWith("ex-changed", perturbed), noJustify, 0, ref, names[3], [`SHOTS OK ${EXPECTED - 1}/${EXPECTED - 1}`, `${names[3]}: excluded`]],
+    ["excluding another file leaves the change failing", await cloneWith("ex-other", perturbed), noJustify, 1, ref, names[5], [`${names[5]}: excluded`, `Fail: ${names[3]} | Expected: outside masks < 0.5% | Got: `]],
+    ["an excluded file is not reported as compared", await cloneWith("ex-same"), noJustify, 0, ref, names[7], [`SHOTS OK ${EXPECTED - 1}/${EXPECTED - 1}`], `${names[7]}: size`],
+    ["a glob and a comma list exclude four", await cloneWith("ex-glob", perturbed), noJustify, 0, ref, "*-seed0?, m375-tiered-seed10.jpg", [`SHOTS OK ${EXPECTED - 11}/${EXPECTED - 11}`, `${names[3]}: excluded`, `${names[10]}: excluded`]],
+    ["an excluded missing capture passes", await cloneWith("ex-missing", async (d) => rmSync(path.join(d, names[0]))), noJustify, 0, ref, names[0].replace(/\.jpg$/, ""), [`SHOTS OK ${EXPECTED - 1}/${EXPECTED - 1}`]],
+    ["a glob that matches nothing fails", await cloneWith("ex-typo"), noJustify, 1, ref, "*-home.jpg", ["Fail: --exclude *-home.jpg | Expected: a reference file that matches | Got: none"]],
+    ["excluding every file fails", await cloneWith("ex-all"), noJustify, 1, ref, "*", [`SHOTS FAILED 0/0`]],
   ];
   await page.close();
   let ok = 0;
-  for (const [label, got, just, want, refDir] of cases) {
-    const r = await run({ ref: refDir, got, masks: masksFile, justify: just }, browser);
-    const pass = r.code === want && (want === 1 || r.lines.at(-1) === `SHOTS OK ${EXPECTED}/${EXPECTED}`);
+  for (const [label, got, just, want, refDir, exclude, has, lacks] of cases) {
+    const r = await run({ ref: refDir, got, masks: masksFile, justify: just, exclude }, browser);
+    const found = (text) => r.lines.some((l) => l.startsWith(text));
+    const pass =
+      r.code === want &&
+      (has ? has.every(found) && !(lacks && found(lacks)) : want === 1 || r.lines.at(-1) === `SHOTS OK ${EXPECTED}/${EXPECTED}`) &&
+      (exclude !== undefined || !r.lines.some((l) => l.includes("exclude")));
     if (pass) ok++;
     console.log(`  seed ${label}: ${pass ? "ok" : "UNEXPECTED " + r.lines.at(-1)}`);
   }
@@ -235,7 +281,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--self-test") o.selfTest = true;
-    else if (["--ref", "--got", "--masks", "--justify"].includes(a)) {
+    else if (["--ref", "--got", "--masks", "--justify", "--exclude"].includes(a)) {
       const v = argv[++i];
       if (v === undefined || v.startsWith("--")) throw new Error(`${a} needs a value`);
       o[a.slice(2)] = v;

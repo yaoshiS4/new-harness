@@ -28,7 +28,7 @@ import { useCallback, useState } from "react";
  * around them are this strip's job, which is why they slot straight into a
  * value cell below. */
 import { SCRATCH_ODDS } from "@/lib/mock/lottery";
-import { Button } from "@/ui/Button/Button";
+import { Badge, Button, Card } from "@/ui";
 import { ScratchCardStage } from "./ScratchCardGame";
 
 /* ---------------------------------------------------------------------------
@@ -75,8 +75,8 @@ export function LotteryRoot() {
   const onPlay = useCallback(() => setPlaying(true), []);
 
   return (
-    <main className="pt-space-3 px-gutter pb-[calc(var(--bottombar-h)+var(--space-6))] max-w-[760px] my-[0] mx-auto text-text">
-      <header className="mb-space-4">
+    <div className="flex flex-col gap-home-section-gap w-full min-w-[0] max-w-[760px] my-[0] mx-auto text-text">
+      <header>
         <h1 className="lottery-type-h1 mt-[0] mx-[0] mb-space-2 text-text-hi">Vé số</h1>
         <p className="m-[0] max-w-[52ch] text-t-body leading-lh-body text-text-mid">
           Vé bạn giữ trong tay và tự mở. Mua một tấm, mở ra, biết kết quả ngay —
@@ -87,28 +87,30 @@ export function LotteryRoot() {
       <ul className="list-none m-[0] p-[0] grid grid-cols-[repeat(2,minmax(0,1fr))] gap-space-3 [@media(max-width:640px)]:grid-cols-[minmax(0,1fr)]">
         {/* ── the live type · the anchor of the page ─────────────────────── */}
         <li className="col-[1/-1] flex min-w-[0]">
-          <article className="flex-[1_1_auto] min-w-[0] flex items-start gap-space-4 p-space-4 [border:1px_solid_var(--brand-accent-hairline)] rounded-card bg-surface-2 [transition:transform_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard)] hover:[transform:scale(1.02)] hover:border-brand-accent [@media(max-width:640px)]:flex-col [@media(max-width:640px)]:items-stretch motion-reduce:[transform:none] motion-reduce:hover:[transform:none] motion-reduce:[transition:none]">
-            <div className="flex-[0_0_auto] flex items-center justify-center w-[88px] h-[72px] rounded-md [border:1px_solid_var(--brand-accent-hairline)] bg-tint text-brand-accent [@media(max-width:640px)]:w-full" aria-hidden="true">
+          {/* One Card; the play control is the outlined ghost, so the header
+              keeps the one filled gold action in the first fold. */}
+          <Card variant="default" className="flex-[1_1_auto] min-w-[0] flex items-start gap-space-4 [@media(max-width:640px)]:flex-col [@media(max-width:640px)]:items-stretch">
+            <div className="flex-[0_0_auto] flex items-center justify-center w-[88px] h-[72px] rounded-md bg-tint text-brand-accent [@media(max-width:640px)]:w-full" aria-hidden="true">
               <ScratchTicketArt />
             </div>
             <div className="flex-[1_1_auto] min-w-[0] grid gap-space-2 justify-items-start">
-              <p className="lottery-status-open m-[0] py-[2px] px-space-2 rounded-pill text-t-micro font-weight-bold tracking-[0.06em] uppercase">Đang mở</p>
+              <Badge tone="gold">Đang mở</Badge>
               <h2 className="lottery-type-h2 m-[0] text-text-hi">Vé số cào</h2>
               <p className="m-[0] max-w-[46ch] text-t-sm leading-lh-body text-text-mid">
                 Cào lớp phủ bằng chính tay bạn. Kết quả hiện ra ngay trên vé,
                 không chờ kỳ mở thưởng.
               </p>
               <Button
-                variant="primary"
+                variant="ghost"
                 size="sm"
-                className="mt-space-1 px-space-5 [@media(max-width:640px)]:w-full"
+                className="hp-btn-ghost mt-space-1 px-space-5 [@media(max-width:640px)]:w-full"
                 onClick={onPlay}
                 aria-expanded={playing}
               >
                 Cào ngay
               </Button>
             </div>
-          </article>
+          </Card>
         </li>
 
         {/* ── declared, not yet open ─────────────────────────────────────── */}
@@ -118,7 +120,7 @@ export function LotteryRoot() {
                 work later, so it announces itself as unavailable rather than
                 as decoration, and it stays out of the tab order meanwhile. */}
             <button type="button" className="flex-[1_1_auto] min-w-[0] grid gap-space-1 justify-items-start text-left p-space-3 [border:1px_solid_var(--border)] rounded-card bg-surface-disabled cursor-not-allowed focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2" disabled aria-disabled="true">
-              <span className="py-[2px] px-space-2 rounded-pill [border:1px_solid_var(--border)] bg-status-paused-bg text-status-paused-fg text-t-micro font-weight-semi tracking-[0.06em]">Sắp ra mắt</span>
+              <Badge tone="neutral">Sắp ra mắt</Badge>
               <span className="text-t-h3 font-weight-semi text-text-mid">{type.name}</span>
               <span className="text-t-sm leading-lh-body text-text-dim">{type.blurb}</span>
             </button>
@@ -147,43 +149,47 @@ export function LotteryRoot() {
           player never gets told anywhere else: every prize level costs the
           house the same, so no level is the cheap one the system quietly
           steers toward. */}
-      <section className="mt-space-5 p-space-4 [border:1px_solid_var(--border)] rounded-card bg-surface" aria-labelledby="veso-odds">
-        <h2 id="veso-odds" className="mt-[0] mx-[0] mb-space-3 text-t-sm font-weight-bold tracking-[0.06em] uppercase text-text-hi">
-          Tỷ lệ công bố
-        </h2>
-        <dl className="m-[0] grid grid-cols-[repeat(3,minmax(0,1fr))] gap-space-3 [@media(max-width:640px)]:grid-cols-[minmax(0,1fr)]">
-          <div className="min-w-[0] grid gap-space-1 pl-space-3 [border-left:1px_solid_var(--brand-accent-hairline)]">
-            <dt className="text-t-micro font-weight-semi tracking-[0.06em] uppercase text-text-dim">Tỷ lệ trúng</dt>
-            <dd className="m-[0] grid gap-[2px] min-w-[0]">
-              <span className="lottery-type-num-md text-brand-accent-fg [overflow-wrap:break-word]">{SCRATCH_ODDS.hitRate}</span>
-              <span className="text-t-micro leading-lh-body text-text-mid">số vé có thưởng trên tổng số vé phát hành</span>
-            </dd>
-          </div>
-          <div className="min-w-[0] grid gap-space-1 pl-space-3 [border-left:1px_solid_var(--brand-accent-hairline)]">
-            <dt className="text-t-micro font-weight-semi tracking-[0.06em] uppercase text-text-dim">Giải cao nhất</dt>
-            <dd className="m-[0] grid gap-[2px] min-w-[0]">
-              <span className="lottery-type-num-md text-brand-accent-fg [overflow-wrap:break-word]">{SCRATCH_ODDS.topPrize}</span>
-              <span className="text-t-micro leading-lh-body text-text-mid">cơ hội chạm mức thưởng lớn nhất của bậc thang</span>
-            </dd>
-          </div>
-          <div className="min-w-[0] grid gap-space-1 pl-space-3 [border-left:1px_solid_var(--brand-accent-hairline)]">
-            <dt className="text-t-micro font-weight-semi tracking-[0.06em] uppercase text-text-dim">Mỗi bậc giải</dt>
-            <dd className="m-[0] grid gap-[2px] min-w-[0]">
-              <span className="lottery-type-num-md text-text-hi [overflow-wrap:break-word]">{SCRATCH_ODDS.rungCost}</span>
-              <span className="text-t-micro leading-lh-body text-text-mid">
-                mọi bậc đều tốn của nhà cái đúng số tiền này — không bậc nào rẻ hơn để hệ
-                thống ưu tiên
-              </span>
-            </dd>
-          </div>
-        </dl>
-        <p className="mt-space-3 mx-[0] mb-[0] pt-space-2 [border-top:1px_dashed_var(--border)] text-t-micro leading-lh-body text-text-dim">
-          Tỷ lệ được công bố trước và không thay đổi trong lúc bạn chơi. Đây là
-          bản demo — số liệu hiển thị là dữ liệu mẫu, chưa phải điều khoản công
-          bố chính thức.
-        </p>
+      <section className="hp-section" aria-labelledby="veso-odds">
+        <div className="hp-head">
+          <h2 id="veso-odds" className="hp-head-title">
+            Tỷ lệ công bố
+          </h2>
+        </div>
+        <Card variant="default">
+          <dl className="m-[0] grid grid-cols-[repeat(3,minmax(0,1fr))] gap-space-3 [@media(max-width:640px)]:grid-cols-[minmax(0,1fr)]">
+            <div className="min-w-[0] grid gap-space-1 pl-space-3 [border-left:1px_solid_var(--brand-accent-hairline)]">
+              <dt className="text-t-micro font-weight-semi tracking-[0.06em] uppercase text-text-dim">Tỷ lệ trúng</dt>
+              <dd className="m-[0] grid gap-[2px] min-w-[0]">
+                <span className="lottery-type-num-md text-brand-accent-fg [overflow-wrap:break-word]">{SCRATCH_ODDS.hitRate}</span>
+                <span className="text-t-micro leading-lh-body text-text-mid">số vé có thưởng trên tổng số vé phát hành</span>
+              </dd>
+            </div>
+            <div className="min-w-[0] grid gap-space-1 pl-space-3 [border-left:1px_solid_var(--brand-accent-hairline)]">
+              <dt className="text-t-micro font-weight-semi tracking-[0.06em] uppercase text-text-dim">Giải cao nhất</dt>
+              <dd className="m-[0] grid gap-[2px] min-w-[0]">
+                <span className="lottery-type-num-md text-brand-accent-fg [overflow-wrap:break-word]">{SCRATCH_ODDS.topPrize}</span>
+                <span className="text-t-micro leading-lh-body text-text-mid">cơ hội chạm mức thưởng lớn nhất của bậc thang</span>
+              </dd>
+            </div>
+            <div className="min-w-[0] grid gap-space-1 pl-space-3 [border-left:1px_solid_var(--brand-accent-hairline)]">
+              <dt className="text-t-micro font-weight-semi tracking-[0.06em] uppercase text-text-dim">Mỗi bậc giải</dt>
+              <dd className="m-[0] grid gap-[2px] min-w-[0]">
+                <span className="lottery-type-num-md text-text-hi [overflow-wrap:break-word]">{SCRATCH_ODDS.rungCost}</span>
+                <span className="text-t-micro leading-lh-body text-text-mid">
+                  mọi bậc đều tốn của nhà cái đúng số tiền này — không bậc nào rẻ hơn để hệ
+                  thống ưu tiên
+                </span>
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-space-3 mx-[0] mb-[0] pt-space-2 [border-top:1px_dashed_var(--border)] text-t-micro leading-lh-body text-text-dim">
+            Tỷ lệ được công bố trước và không thay đổi trong lúc bạn chơi. Đây là
+            bản demo — số liệu hiển thị là dữ liệu mẫu, chưa phải điều khoản công
+            bố chính thức.
+          </p>
+        </Card>
       </section>
-    </main>
+    </div>
   );
 }
 

@@ -51,10 +51,10 @@ export default async function ReferralPage() {
   const hasCommissions = commissions.length > 0;
 
   return (
-    <div className="flex flex-col gap-space-5 min-w-[0]">
+    <div className="flex flex-col gap-home-section-gap min-w-[0]">
       {/* TOP ROW — reward overview (left) + referral method/QR (right) side
           by side, equal height; stacks on mobile. */}
-      <div className="grid grid-cols-[1fr] gap-space-5 *:min-w-[0] min-[880px]:grid-cols-[1.1fr_1fr]">
+      <div className="grid grid-cols-[1fr] gap-home-section-gap *:min-w-[0] min-[880px]:grid-cols-[1.1fr_1fr]">
         {/* reward overview — 4 KPIs (2×2), real-or-omitted (§F). KPI near-white. */}
         <ReferralKpiHeader kpi={kpi} />
 

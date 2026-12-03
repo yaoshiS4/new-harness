@@ -5,10 +5,10 @@ LEAF=S3; PORT=3123
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 eq S3-hex-only-qr "" "$(rg -l -g "*.ts" -g "*.tsx" -e "#fff|#171a21" src/components/layout | LC_ALL=C sort | tr "\n" " ")"
-has S3-rail-promo-key yb.rail.promo.dismissed src/components/layout/QuickActionRail.tsx
-has S3-rail-jackpot-key yb.rail.jackpot.dismissed src/components/layout/QuickActionRail.tsx
-hasre S3-appshell-props 'rightRail\?' src/components/layout/AppShell.tsx
-count S3-barrel eq 14 '^export' src/components/layout/index.ts
+absent S3-rail-promo-key src/components/layout/QuickActionRail.tsx
+absent S3-rail-jackpot-key src/components/layout/QuickActionRail.tsx
+lacks S3-appshell-no-right-rail rightRail src/components/layout/AppShell.tsx
+count S3-barrel eq 5 '^export' src/components/layout/index.ts
 lacks S3-barrel-no-qar QuickActionRail src/components/layout/index.ts
 
 finish

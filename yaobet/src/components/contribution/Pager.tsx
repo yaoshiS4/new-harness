@@ -9,6 +9,8 @@
  *   · aria-current="page" on the active page button; a disabled Prev at page 1
  *     and a disabled Next at the last page (unfocusable, unclickable).
  *   · ellipsis (…) collapses long ranges to first · current±1 · last.
+ *   · the home look: Prev / Next are home icon buttons, the active page is
+ *     drawn as the selected home chip (gold edge and gold text).
  *   · pages are NOT deep-linkable (no ?page= URL param) — page state lives in the
  *     island only, which limits scrape-addressability per the decision doc.
  * Renders nothing when there is a single page (or none).
@@ -60,7 +62,7 @@ export function Pager({
     <nav className="flex items-center justify-center flex-wrap gap-space-2 [border-top:1px_solid_var(--border)] p-space-3 min-w-[0]" aria-label={vi.contribution.pagerLabel}>
       <button
         type="button"
-        className="inline-flex items-center justify-center w-tap-min h-tap-min flex-[0_0_auto] [background:var(--surface-2)] [border:1px_solid_var(--border)] rounded-md text-text-hi cursor-pointer [transition:background-color_var(--dur-fast)_var(--ease-standard),transform_var(--dur-fast)_var(--ease-standard)] hover:not-disabled:[background:var(--surface-hover)] hover:not-disabled:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 disabled:[background:var(--surface-disabled)] disabled:text-text-mid disabled:cursor-not-allowed motion-reduce:[transition:none] motion-reduce:hover:not-disabled:[transform:none]"
+        className="hp-icon-btn disabled:cursor-not-allowed"
         onClick={() => onPage(page - 1)}
         disabled={atFirst}
         aria-label={vi.contribution.pagerPrev}
@@ -68,7 +70,7 @@ export function Pager({
         <Icon name="chevronLeft" aria-hidden />
       </button>
 
-      <ol className="flex items-center flex-wrap justify-center gap-space-1 list-none m-[0] p-[0] min-w-[0]">
+      <ol className="flex items-center flex-wrap justify-center gap-space-2 list-none m-[0] p-[0] min-w-[0]">
         {tokens.map((tok, i) =>
           tok === "ellipsis" ? (
             <li key={`gap-${i}`} className="inline-flex items-center justify-center min-w-space-4 h-tap-min text-text-mid text-t-sm" aria-hidden="true">
@@ -78,7 +80,7 @@ export function Pager({
             <li key={tok}>
               <button
                 type="button"
-                className={`inline-flex items-center justify-center min-w-tap-min h-tap-min py-[0] px-space-2 rounded-md font-brand-font-num [font-variant-numeric:tabular-nums] text-t-sm font-weight-semi cursor-pointer [transition:background-color_var(--dur-fast)_var(--ease-standard),transform_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:text-text-hi hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transition:none] motion-reduce:hover:[transform:none] ${tok === page ? "[background:var(--surface-3)] [border:1px_solid_var(--border)] text-text-hi" : "[background:transparent] [border:1px_solid_transparent] text-text-mid"}`}
+                className={`inline-flex items-center justify-center min-w-tap-min h-tap-min py-[0] px-space-2 rounded-pill font-brand-font-num [font-variant-numeric:tabular-nums] text-t-sm font-weight-semi cursor-pointer [transition:border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:text-text-hi focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transition:none] ${tok === page ? "[background:var(--surface-2)] [border:1px_solid_var(--brand-accent)] text-brand-accent-fg hover:text-brand-accent-fg" : "[background:transparent] [border:1px_solid_transparent] text-text-mid hover:border-border"}`}
                 onClick={() => onPage(tok)}
                 aria-label={t(vi.contribution.pagerPage, { n: tok })}
                 aria-current={tok === page ? "page" : undefined}
@@ -92,7 +94,7 @@ export function Pager({
 
       <button
         type="button"
-        className="inline-flex items-center justify-center w-tap-min h-tap-min flex-[0_0_auto] [background:var(--surface-2)] [border:1px_solid_var(--border)] rounded-md text-text-hi cursor-pointer [transition:background-color_var(--dur-fast)_var(--ease-standard),transform_var(--dur-fast)_var(--ease-standard)] hover:not-disabled:[background:var(--surface-hover)] hover:not-disabled:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 disabled:[background:var(--surface-disabled)] disabled:text-text-mid disabled:cursor-not-allowed motion-reduce:[transition:none] motion-reduce:hover:not-disabled:[transform:none]"
+        className="hp-icon-btn disabled:cursor-not-allowed"
         onClick={() => onPage(page + 1)}
         disabled={atLast}
         aria-label={vi.contribution.pagerNext}

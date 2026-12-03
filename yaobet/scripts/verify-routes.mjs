@@ -23,16 +23,18 @@ const REDIRECTS = [
   ["/game-han-che", "/cuoc-hop-le?tab=han-che"],
 ];
 
-/* [url, status, redirect target or null, robots meta marker (optional), meta refresh target (optional)] */
+/* [url, status, redirect target or null, robots meta marker (optional)]
+ * Per the owner's decision, the old routes answer a real 307 to their target, and an
+ * unknown vertical or promo answers a real 404 that still carries the noindex meta. */
 export const INVENTORY = [
   ["/", 200, null],
   ...VERTICALS.map((v) => [`/${v}`, 200, null]),
   ["/khuyen-mai", 200, null],
   ...Array.from({ length: 8 }, (_, i) => [`/khuyen-mai/pr${i + 1}`, 200, null]),
   ...PAGES_200.map((p) => [p, 200, null]),
-  ...REDIRECTS.map(([from, to]) => [from, 200, null, null, to]),
-  ["/foo", 200, null, "noindex"],
-  ["/khuyen-mai/pr9", 200, null, "noindex"],
+  ...REDIRECTS.map(([from, to]) => [from, 307, to]),
+  ["/foo", 404, null, "noindex"],
+  ["/khuyen-mai/pr9", 404, null, "noindex"],
 ];
 
 /* The 26 route patterns of the page files, as `next build` prints them (route groups dropped). */
@@ -70,28 +72,26 @@ function checkBuildLog(file) {
   return PATTERNS.filter((p) => !seen.has(p)).map((p) => `route pattern ${p} absent from the build route table`);
 }
 
-async function probe(base, [url, status, target, marker, refresh]) {
+async function probe(base, [url, status, target, marker]) {
   let res;
   try {
     res = await fetch(base + url, { redirect: "manual", signal: AbortSignal.timeout(180000) });
   } catch (e) {
     return `Fail: ${url} | Expected: ${status} | Got: no response (${e.cause?.code ?? e.message})`;
   }
-  const body = marker || refresh ? await res.text().catch(() => "") : await res.arrayBuffer().catch(() => {});
+  const body = marker ? await res.text().catch(() => "") : await res.arrayBuffer().catch(() => {});
   if (res.status !== status) return `Fail: ${url} | Expected: ${status} | Got: ${res.status}`;
   if (target) {
     const loc = res.headers.get("location") ?? "";
     let got = loc;
     try {
       const u = new URL(loc, base);
-      got = u.pathname + u.search;
+      got = u.origin === new URL(base).origin ? u.pathname + u.search : u.href;
     } catch {}
-    if (got !== target) return `Fail: ${url} | Expected: 307 -> ${target} | Got: 307 -> ${loc || "(none)"}`;
+    if (got !== target) return `Fail: ${url} | Expected: ${status} -> ${target} | Got: ${res.status} -> ${loc || "(none)"}`;
   }
   if (marker && !body.includes(`name="robots" content="${marker}"`))
     return `Fail: ${url} | Expected: body with ${marker} | Got: absent`;
-  if (refresh && !body.includes(`http-equiv="refresh" content="1;url=${refresh}"`))
-    return `Fail: ${url} | Expected: body with refresh to ${refresh} | Got: absent`;
   return null;
 }
 

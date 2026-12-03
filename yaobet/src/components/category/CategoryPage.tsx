@@ -6,8 +6,9 @@
  *
  * A plain composition (no own data fetch) — the route Server Component fetches
  * the typed payload (data.ts) and passes it here, so the truthful-only seam
- * stays at the server boundary. The shared shell (Header + CategoryRail/Sheet +
- * BottomTabBar) is mounted by the ROOT layout; this is only the content column.
+ * stays at the server boundary. The shared chrome (HomeHeader, HomeFooter,
+ * HomeDock, HomeTabBar) is mounted by the ROOT layout; this is only the content
+ * column.
  *
  * The live-odds board is placed ABOVE the grid for odds-bearing verticals
  * (the live match is the headline draw on a sports landing); for all other

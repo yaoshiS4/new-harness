@@ -17,7 +17,8 @@ import type { MoneyValue as MoneyVal } from "@/lib/types";
 import { vi } from "@/lib/i18n";
 import { useRequireAuth } from "@/lib/auth";
 import { formatVnd } from "@/lib/format";
-import { Card, Button, Icon, MoneyValue } from "@/ui";
+import { Button, Icon, MoneyValue } from "@/ui";
+import { WalletSection } from "./WalletSection";
 
 export interface WithdrawPanelProps {
   /** available balance (server figure) — the request ceiling. Null = unknown. */
@@ -55,22 +56,20 @@ export function WithdrawPanel({ available, destination }: WithdrawPanelProps) {
 
   if (!allowed) {
     return (
-      <Card variant="default" className="flex flex-col gap-space-4 p-space-4">
-        <h2 className="text-t-h3 text-text-hi font-weight-semi">{vi.wallet.withdraw}</h2>
+      <WalletSection title={vi.wallet.withdraw}>
         <div className="flex flex-col items-start gap-space-3">
           <p className="text-t-sm text-text-mid">{vi.auth.login} để rút tiền.</p>
-          <Button variant="primary" size="md" onClick={() => promptAuth({ action: "withdraw" })}>
+          <Button variant="ghost" size="md" className="hp-btn-ghost" onClick={() => promptAuth({ action: "withdraw" })}>
             {vi.auth.login}
           </Button>
         </div>
-      </Card>
+      </WalletSection>
     );
   }
 
   if (phase === "pending") {
     return (
-      <Card variant="default" className="flex flex-col gap-space-4 p-space-4">
-        <h2 className="text-t-h3 text-text-hi font-weight-semi">{vi.wallet.withdraw}</h2>
+      <WalletSection title={vi.wallet.withdraw}>
         <div className="flex flex-col items-center text-center gap-space-3 py-space-5 px-space-3" role="status">
           <span className="inline-flex items-center justify-center w-[56px] h-[56px] rounded-pill [background:var(--surface-3)] text-text" aria-hidden="true">
             <Icon name="history" size={28} />
@@ -84,14 +83,12 @@ export function WithdrawPanel({ available, destination }: WithdrawPanelProps) {
             Quay lại
           </Button>
         </div>
-      </Card>
+      </WalletSection>
     );
   }
 
   return (
-    <Card variant="default" className="flex flex-col gap-space-4 p-space-4">
-      <h2 className="text-t-h3 text-text-hi font-weight-semi">{vi.wallet.withdraw}</h2>
-
+    <WalletSection title={vi.wallet.withdraw}>
       <p className="text-t-sm text-text-mid inline-flex gap-space-1 items-baseline">
         Số dư khả dụng:{" "}
         {available ? (
@@ -122,7 +119,7 @@ export function WithdrawPanel({ available, destination }: WithdrawPanelProps) {
         )}
       </div>
 
-      <div className="flex flex-col gap-space-1 p-space-3 [background:var(--surface-2)] rounded-md">
+      <div className="flex flex-col gap-space-1">
         <span className="text-t-micro text-text-mid">Tài khoản nhận</span>
         {destination ? (
           <span className="text-t-body text-text-hi font-weight-semi font-brand-font-num">
@@ -138,6 +135,6 @@ export function WithdrawPanel({ available, destination }: WithdrawPanelProps) {
       <Button variant="primary" size="lg" fullWidth disabled={!canSubmit || !destination} onClick={submit}>
         Yêu cầu rút tiền
       </Button>
-    </Card>
+    </WalletSection>
   );
 }

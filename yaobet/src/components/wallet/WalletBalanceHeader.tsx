@@ -39,22 +39,22 @@ export function WalletBalanceHeader({ balance }: WalletBalanceHeaderProps) {
             <p className="text-t-sm text-text-mid">
               {vi.auth.login} để xem số dư của bạn.
             </p>
-            <Button variant="primary" size="md" onClick={() => promptAuth()}>
+            <Button variant="ghost" size="md" className="hp-btn-ghost" onClick={() => promptAuth()}>
               {vi.auth.login}
             </Button>
           </div>
         ) : balance.status === "loading" ? (
-          // §F2 — Skeleton in the reserved footprint; never a "0" dressed as live
+          // loading — Skeleton in the reserved footprint; never a "0" dressed as live
           <Skeleton width="11ch" height="1.2em" className="inline-block" />
         ) : balance.status === "error" ? (
-          // §F3 — ErrorState + retry; never a stale number as live
+          // error — ErrorState + retry; never a stale number as live
           <ErrorState
             title="Không tải được số dư"
             onRetry={() => router.refresh()}
             className="items-start text-left"
           />
         ) : balance.status === "absent" ? (
-          // §F1 — no real source: honest message, NOT a fabricated figure
+          // absent — no real source: honest message, NOT a fabricated figure
           <p className="text-t-body text-text-mid">Tạm chưa có số dư.</p>
         ) : (
           // live — the real, server-issued figure (stale → "tạm dừng" via Money)

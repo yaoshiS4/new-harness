@@ -9,7 +9,7 @@
  *   translateX        = o*78   translateY = |o|*8   rotate = o*5deg
  *   scale             = max(.55, 1 − |o|*.09)       zIndex = round(40 − |o|*5)
  *   selected (|o|<.5) = full colour + gold BORDER  (no ring, no glow)
- *   back cards        = opacity max(.3, 1 − |o|*.2)
+ *   back cards        = opacity max(.3, 1 − |o|*.2); details shown on the front card only
  *   locked-ahead      = opacity clamped to .42     (member only, unselected)
  *
  * Every card is the same 232×148 box and none has a :hover transform; `scale`
@@ -125,10 +125,10 @@ export function TierDeck({
               key={tier.id}
               type="button"
               className={[
-                "absolute left-[50%] top-[50%] w-[232px] h-[148px] p-space-4 rounded-card border bg-cover bg-center text-vip-page-bg text-left cursor-pointer overflow-hidden [transform-origin:center_center] [transition:border-color_var(--dur-fast)_var(--ease-standard)] [will-change:transform,opacity]",
+                "absolute left-[50%] top-[50%] w-[232px] h-[148px] p-space-4 rounded-card border bg-cover bg-center text-shell text-left cursor-pointer overflow-hidden [transform-origin:center_center] [transition:border-color_var(--dur-fast)_var(--ease-standard)] [will-change:transform,opacity]",
                 isSelected
-                  ? "border-vip-gold-mid"
-                  : "border-[color-mix(in_srgb,var(--vip-page-bg)_55%,transparent)]",
+                  ? "border-brand-accent"
+                  : "border-[color-mix(in_srgb,var(--shell)_55%,transparent)]",
               ]
                 .filter(Boolean)
                 .join(" ")}
@@ -140,18 +140,29 @@ export function TierDeck({
                 onSelect(i);
               }}
             >
-              <span className="absolute right-[-6px] bottom-[-18px] text-[116px] leading-[1] pointer-events-none text-[color-mix(in_srgb,var(--vip-page-bg)_16%,transparent)]" aria-hidden="true">
+              {/* watermark art, not text: inert keeps it out of reading and focus */}
+              <span className="absolute right-[-6px] bottom-[-18px] text-[116px] leading-[1] pointer-events-none text-[color-mix(in_srgb,var(--shell)_16%,transparent)]" aria-hidden="true" inert>
                 ♛
               </span>
               {isCurrent && (
-                <span className="absolute top-space-3 right-space-3 py-[2px] px-space-2 rounded-pill [background:color-mix(in_srgb,var(--vip-page-bg)_82%,transparent)] text-vip-gold-end text-t-micro font-weight-semi tracking-[0.02em]">{copy.youAreHere}</span>
+                <span className="absolute top-space-3 right-space-3 py-[2px] px-space-2 rounded-pill [background:color-mix(in_srgb,var(--shell)_82%,transparent)] text-brand-accent-fg text-t-micro font-weight-semi tracking-[0.02em]">{copy.youAreHere}</span>
               )}
-              <span className="absolute left-space-4 right-space-4 bottom-space-4 flex flex-col gap-[2px]">
+              {/* Only the front card shows its details: under the depth fade the
+                  ink would drop below a readable contrast. The colour face, the
+                  dots and the card's label still name every tier. */}
+              <span
+                className={[
+                  "absolute left-space-4 right-space-4 bottom-space-4 flex flex-col gap-[2px] [transition:opacity_var(--dur-fast)_var(--ease-standard)]",
+                  isSelected ? "" : "opacity-[0]",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
                 <span className="vip-type-h3 tracking-[0.02em]">{copy[tier.nameKey]}</span>
-                <span className="text-t-micro font-weight-semi tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--vip-page-bg)_68%,transparent)]">
+                <span className="text-t-micro font-weight-semi tracking-[0.08em] uppercase text-[color-mix(in_srgb,var(--shell)_68%,transparent)]">
                   {copy.levelWord} 1–10
                 </span>
-                <span className="text-t-sm font-weight-semi text-[color-mix(in_srgb,var(--vip-page-bg)_82%,transparent)]">
+                <span className="text-t-sm font-weight-semi text-[color-mix(in_srgb,var(--shell)_82%,transparent)]">
                   {copy.needWager} {tier.unlock}
                 </span>
               </span>
@@ -160,6 +171,7 @@ export function TierDeck({
         })}
       </div>
 
+      {/* Each dot is a 44 px hit box; the drawn dot inside keeps its 8 px size. */}
       <div className="flex gap-space-2 justify-center items-center" role="tablist" aria-label={copy.allTiers}>
         {tiers.map((tier, i) => {
           const active = i === Math.round(effectiveSelected);
@@ -170,13 +182,18 @@ export function TierDeck({
               role="tab"
               aria-selected={active}
               aria-label={copy[tier.nameKey]}
-              className={
-                active
-                  ? "h-[8px] p-[0] [border:0] rounded-pill cursor-pointer [transition:width_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 w-[22px] [background:var(--vip-gold-mid)]"
-                  : "w-[8px] h-[8px] p-[0] [border:0] rounded-pill cursor-pointer [transition:width_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 [background:color-mix(in_srgb,var(--vip-gold-mid)_26%,transparent)]"
-              }
+              className="group inline-grid place-items-center w-tap-min h-tap-min p-[0] [border:0] [background:transparent] rounded-pill cursor-pointer focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[-2px]"
               onClick={() => onSelect(i)}
-            />
+            >
+              <span
+                aria-hidden
+                className={
+                  active
+                    ? "block h-[8px] w-[22px] rounded-pill [transition:width_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard)] [background:var(--brand-accent)]"
+                    : "block h-[8px] w-[8px] rounded-pill [transition:width_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard)] [background:var(--text-dim)] [.group:hover_&]:[background:var(--text-mid)]"
+                }
+              />
+            </button>
           );
         })}
       </div>

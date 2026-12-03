@@ -3,8 +3,8 @@
  * the reference's 12; crypto/yield/sell-coin dropped). Items: Ví · Hoàn trả · Lịch sử ·
  * Tin nhắn · Giới thiệu · Bảo mật · Đại lý/CLB · Hỗ trợ + Đăng xuất.
  * Tin nhắn carries an unread badge from real data. Opens on click/focus (never
- * hover-only); Esc + outside-click close. Desktop dropdown; AppShell presents
- * it as a sheet on mobile via the BottomTabBar `Tài khoản` tab.
+ * hover-only); Esc + outside-click close. It opens from the avatar in the
+ * home header.
  * ==========================================================================*/
 
 "use client";
@@ -23,11 +23,20 @@ interface MenuItem {
   badge?: number;
 }
 
-export function MemberMenu({ user }: { user: User }) {
+export function MemberMenu({
+  user,
+  triggerLabel = user.displayName,
+}: {
+  user: User;
+  /** accessible name of the avatar button; the member's name unless a page names it */
+  triggerLabel?: string;
+}) {
   const { signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const menuId = useId();
+  const unread = user.unreadMessages;
+  const hasUnread = unread !== undefined && unread > 0;
 
   useEffect(() => {
     if (!open) return;
@@ -49,7 +58,7 @@ export function MemberMenu({ user }: { user: User }) {
     { href: "/vi-tien", label: vi.wallet.title, icon: "wallet" },
     { href: "/hoan-tra", label: vi.member.cashback, icon: "cashback" },
     { href: "/lich-su", label: vi.member.history, icon: "history" },
-    { href: "/tin-nhan", label: vi.member.messages, icon: "message", badge: user.unreadMessages },
+    { href: "/tin-nhan", label: vi.member.messages, icon: "message", badge: hasUnread ? unread : undefined },
     { href: "/gioi-thieu", label: vi.member.referral, icon: "referral" },
     { href: "/bao-mat", label: vi.member.security, icon: "shield" },
     { href: "/cau-lac-bo", label: vi.member.agentClub, icon: "trophy" },
@@ -64,12 +73,12 @@ export function MemberMenu({ user }: { user: User }) {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
-        aria-label={user.displayName}
+        aria-label={triggerLabel}
       >
         <span className="shell-member-menu-avatar" aria-hidden="true">
           <Icon name="user" size={20} />
         </span>
-        {user.unreadMessages > 0 && (
+        {hasUnread && (
           <span className="shell-member-menu-dot" aria-hidden="true" />
         )}
       </button>
@@ -108,7 +117,7 @@ export function MemberMenu({ user }: { user: User }) {
             ))}
             <li>
               <Link
-                href="/"
+                href="/ho-tro"
                 role="menuitem"
                 className="shell-member-menu-item"
                 onClick={() => setOpen(false)}

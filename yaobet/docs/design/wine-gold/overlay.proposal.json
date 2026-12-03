@@ -1,6 +1,6 @@
 {
   "primitive": {
-    "$description": "Yaobet overlay, primitive tier. Exactly one new hex, allowed by D-DS5 (the single exception to D-DS2). Nothing else in this overlay is a literal.",
+    "$description": "Yaobet overlay, primitive tier. One new primitive hex, allowed by D-DS5 (the single exception to D-DS2). The semantic and component tiers also hold home-palette literals, listed in their $description.",
     "color": {
       "red": {
         "300": {
@@ -12,42 +12,47 @@
     }
   },
   "semantic": {
-    "$description": "Yaobet overlay, semantic tier (approved 2026-11-07, D-DS6). Merged over the delivered DS: a path that already exists is re-pointed, a new path is added. Every $value is a {ref} to a token that exists in docs/design/wine-gold/*.json or earlier in this overlay. The only new hex is primitive.color.red.300 (D-DS5). Contrast = WCAG 2 ratio computed from the resolved primitives.",
+    "$description": "Yaobet overlay, semantic tier (approved 2026-11-07, D-DS6). Merged over the delivered DS: a path that already exists is re-pointed, a new path is added. Every $value is a {ref} to a token that exists in docs/design/wine-gold/*.json or earlier in this overlay, except the home-palette literals: the 3 semantic.color.surface.N home surfaces and text.muted-raised, feedback.loss, feedback.paused, feedback.tint.paused and action.secondary.text. New hex: primitive.color.red.300 (D-DS5) plus those home-palette literals (#15171B, #1A1C21, #1C1F24, #C9C3B8, #F0937A, #23262C, #E8D3A4). Contrast = WCAG 2 ratio of the resolved values in the built CSS (page = --canvas #0C0D10).",
     "color": {
       "text": {
         "muted-raised": {
-          "$value": "{primitive.color.neutral.300}",
+          "$value": "#C9C3B8",
           "$type": "color",
-          "$description": "Fixes review defect 1 (High). Muted text on surface.3 (modal, toast, tooltip) and wine surfaces. text.muted (neutral.400) measures 4.11 on surface.3 and 4.25 on wine.panel. neutral.300: 5.83 on surface.3, 6.03 on wine.panel, 6.90 on wine.header, 7.73 on wine.deep, 7.36 on surface.1."
+          "$description": "Fixes review defect 1 (High). Muted text on surface.3 (modal, toast, tooltip) and wine surfaces. text.muted (#A8A296) measures 6.51 on surface.3 and 5.10 on wine.panel. muted-raised (#C9C3B8): 9.43 on surface.3, 7.39 on wine.panel, 11.09 on the header (page canvas, D-DS26), 9.47 on wine.deep, 10.24 on surface.1."
         }
       },
       "feedback": {
         "loss": {
-          "$value": "{primitive.color.red.300}",
+          "$value": "#F0937A",
           "$type": "color",
-          "$description": "Fixes defect 3 (High), D-DS5. Re-points DS feedback.loss (was feedback.danger = red.400: L 0.337 vs win 0.425, 20.8% apart, loss quieter). red.300 L 0.426, 0.2% from green.400, so a loss is exactly as loud as a win. Contrast: 7.88 page, 7.17 surface.1, 6.47 surface.2, 5.68 surface.3. feedback.danger stays red.400 for validation and destructive actions."
+          "$description": "Fixes defect 3 (High), D-DS5. Re-points DS feedback.loss (was feedback.danger = red.400: L 0.337 vs win 0.425, 20.8% apart, loss quieter). Now the home loss #F0937A: L 0.408 vs win 0.406, 0.4% apart, so a loss is as loud as a win. Contrast: 8.48 page, 7.83 surface.1, 7.43 surface.2, 7.21 surface.3. feedback.danger (#E86C6E) stays for validation and destructive actions."
         },
         "paused": {
-          "$value": "{semantic.color.text.secondary}",
+          "$value": "#C9C3B8",
           "$type": "color",
-          "$description": "Fixes defect 5 (High). The 'tam dung' status foreground, distinct from danger and from loss. neutral.300: 5.66 on feedback.tint.paused, 5.83 on surface.3, 8.08 on page."
+          "$description": "Fixes defect 5 (High). The 'tam dung' status foreground, distinct from danger and from loss. #C9C3B8: 8.65 on feedback.tint.paused, 9.43 on surface.3, 11.09 on page."
         },
         "tint": {
           "paused": {
-            "$value": "{primitive.color.neutral.700}",
+            "$value": "#23262C",
             "$type": "color",
-            "$description": "Fixes defect 5 (High). Paused pill fill. Pill vs page 1.43 (decorative fill; the label carries the state, never the fill alone). Text on it: feedback.paused 5.66."
+            "$description": "Fixes defect 5 (High). Paused pill fill. Pill vs page 1.28 (decorative fill; the label carries the state, never the fill alone). Text on it: feedback.paused 8.65."
           }
         }
       },
       "action": {
         "secondary": {
           "text": {
-            "$value": "{semantic.color.text.accent}",
+            "$value": "#E8D3A4",
             "$type": "color",
-            "$description": "Restores the pruned action.secondary.text (defect 4). gold.300 label on the transparent secondary button: 10.71 page, 9.75 surface.1, 8.80 surface.2, 7.99 wine.panel. Gold as text and line, never a fill (TOKENS.md 4.2)."
+            "$description": "Restores the pruned action.secondary.text (defect 4). Home gold-300 (#E8D3A4) label on the transparent secondary button: 13.22 page, 12.21 surface.1, 11.60 surface.2, 8.81 wine.panel. Gold as text and line, never a fill (TOKENS.md 4.2)."
           }
         }
+      },
+      "surface": {
+        "1": { "$value": "#15171B", "$type": "color", "$description": "Home surface 1, the site default." },
+        "2": { "$value": "#1A1C21", "$type": "color", "$description": "Home surface 2, the site default." },
+        "3": { "$value": "#1C1F24", "$type": "color", "$description": "Home surface 3, the site default." }
       }
     },
     "spacing": {
@@ -164,8 +169,8 @@
       }
     },
     "radius": {
-      "control": { "$value": "{primitive.radius.control}", "$type": "dimension", "$description": "Defect 6: buttons, inputs, chips, tags (4px)." },
-      "surface": { "$value": "{primitive.radius.surface}", "$type": "dimension", "$description": "Defect 6 and 12: cards, sheets, modals, tiles (8px; absorbs the repo's 12px and 16px)." },
+      "control": { "$value": "{primitive.radius.control}", "$type": "dimension", "$description": "Defect 6: 4px. Its only consumer is the VIP control radius (--vip-radius-control); site buttons, inputs, chips and tags take the home radii (MAPPING.md §6, D-S3)." },
+      "surface": { "$value": "{primitive.radius.surface}", "$type": "dimension", "$description": "Defect 6 and 12: 8px. Its only consumers are the VIP table and gem radii; site cards, sheets, modals and tiles take the home radii (MAPPING.md §6, D-S3)." },
       "pill": { "$value": "{primitive.radius.full}", "$type": "dimension", "$description": "Defect 6: pills, avatars, the bottom-bar centre button (999px)." }
     },
     "motion": {
@@ -186,67 +191,67 @@
     },
     "elevation": {
       "level": {
-        "1": { "surface": { "$value": "{semantic.color.surface.1}", "$type": "color", "$description": "Restores pruned elevation.level.1.surface (defect 6): the fill that pairs with level.1.shadow (cards). Card title on it 13.80, meta 7.36." } },
-        "2": { "surface": { "$value": "{semantic.color.surface.2}", "$type": "color", "$description": "Restores elevation.level.2.surface: menus, inputs, odds cells. Primary text 12.45." } },
-        "3": { "surface": { "$value": "{semantic.color.surface.3}", "$type": "color", "$description": "Restores elevation.level.3.surface: modal, toast, tooltip. Primary text 10.93; muted text must use text.muted-raised (5.83)." } }
+        "1": { "surface": { "$value": "{semantic.color.surface.1}", "$type": "color", "$description": "Restores pruned elevation.level.1.surface (defect 6): the fill that pairs with level.1.shadow (cards). Card title on it 15.38, meta 10.24." } },
+        "2": { "surface": { "$value": "{semantic.color.surface.2}", "$type": "color", "$description": "Restores elevation.level.2.surface: menus, inputs, odds cells. Primary text 14.61." } },
+        "3": { "surface": { "$value": "{semantic.color.surface.3}", "$type": "color", "$description": "Restores elevation.level.3.surface: modal, toast, tooltip. Primary text 14.16; muted text uses text.muted-raised (9.43)." } }
       }
     }
   },
   "component": {
-    "$description": "Yaobet overlay, component tier. Each entry resolves to a semantic token. Restores the pruned tokens listed in _removed-orphans.json that Yaobet components consume, and fixes the modal/toast/tooltip edge.",
+    "$description": "Yaobet overlay, component tier. Each entry resolves to a semantic token, except 12 literals from the home palette: card.bg, control.checked.mark, input.text, input.label, input.error.text, tab.text.rest, tab.text.active, odds.up, vip.header.bg and the modal, toast and tooltip borders. Restores the pruned tokens listed in _removed-orphans.json that Yaobet components consume, and fixes the modal/toast/tooltip edge.",
     "color": {
       "card": {
-        "bg": { "$value": "{semantic.color.surface.1}", "$type": "color", "$description": "Defect 4. Card fill one step above page (1.10 vs page: depth comes from the step, card.border hairline 1.30 and level.1 shadow). card.title 13.80, card.meta 7.36 on it." }
+        "bg": { "$value": "#15171B", "$type": "color", "$description": "Defect 4. Card fill one step above page (1.08 vs page: depth comes from the step, card.border hairline 1.30 and level.1 shadow). card.title 15.38, card.meta 10.24 on it." }
       },
       "button": {
         "secondary": {
-          "text": { "$value": "{semantic.color.action.secondary.text}", "$type": "color", "$description": "Defect 4. gold.300 label: 10.71 page, 9.75 surface.1, 8.80 surface.2." }
+          "text": { "$value": "{semantic.color.action.secondary.text}", "$type": "color", "$description": "Defect 4. Home gold-300 label: 13.22 page, 12.21 surface.1, 11.60 surface.2." }
         }
       },
       "control": {
         "checked": {
-          "mark": { "$value": "{semantic.color.text.on-action}", "$type": "color", "$description": "Defects 4 and 9. Checkbox tick, wine.700 on control.checked.bg (gold.500): 7.97. Binding rule for defect 9: checkbox = checked.bg + checked.mark; switch = checked.track (surface.3) + checked.knob (gold.300), knob on track 7.72. The knob never sits on checked.bg (gold.300 on gold.500 is 1.29)." }
+          "mark": { "$value": "#14110A", "$type": "color", "$description": "Defects 4 and 9. Checkbox tick #14110A on control.checked.bg (#D6B97C): 9.95. Binding rule for defect 9: checkbox = checked.bg + checked.mark; switch = checked.track (surface.3) + checked.knob (#E8D3A4), knob on track 11.24. The knob never sits on checked.bg (knob on checked.bg is 1.29)." }
         }
       },
       "input": {
-        "text": { "$value": "{semantic.color.text.primary}", "$type": "color", "$description": "Defect 4. Typed value on input.bg (surface.2): 12.45." },
-        "label": { "$value": "{semantic.color.text.secondary}", "$type": "color", "$description": "Defect 4. Field label: 8.08 page, 7.36 surface.1, 5.83 surface.3 (modal)." },
-        "helper": { "$value": "{semantic.color.text.muted-raised}", "$type": "color", "$description": "Defect 4. Helper text uses muted-raised because inputs also sit in modals: text.muted would be 4.11 on surface.3. neutral.300: 8.08 page, 7.36 surface.1, 5.83 surface.3." },
+        "text": { "$value": "#F2EDE3", "$type": "color", "$description": "Defect 4. Typed value on input.bg (surface.2): 14.61." },
+        "label": { "$value": "#C9C3B8", "$type": "color", "$description": "Defect 4. Field label: 11.09 page, 10.24 surface.1, 9.43 surface.3 (modal)." },
+        "helper": { "$value": "{semantic.color.text.muted-raised}", "$type": "color", "$description": "Defect 4. Helper text uses muted-raised because inputs also sit in modals; text.muted measures 6.51 on surface.3. #C9C3B8: 11.09 page, 10.24 surface.1, 9.43 surface.3." },
         "error": {
-          "text": { "$value": "{semantic.color.feedback.danger}", "$type": "color", "$description": "Defect 4. Validation message, red.400: 6.40 page, 5.83 surface.1, 5.26 surface.2, 4.61 surface.3." }
+          "text": { "$value": "#E86C6E", "$type": "color", "$description": "Defect 4. Validation message #E86C6E: 6.29 page, 5.81 surface.1, 5.52 surface.2, 5.35 surface.3." }
         }
       },
       "tab": {
         "text": {
-          "rest": { "$value": "{semantic.color.text.secondary}", "$type": "color", "$description": "Defect 4. Inactive tab label: 8.08 page, 7.36 surface.1." },
-          "active": { "$value": "{semantic.color.text.accent}", "$type": "color", "$description": "Defect 4. Active tab label in gold (active nav is a TOKENS.md 4.2 gold use): 10.71 page, 9.75 surface.1. Paired with tab.indicator, so state is not colour alone." }
+          "rest": { "$value": "#C9C3B8", "$type": "color", "$description": "Defect 4. Inactive tab label: 11.09 page, 10.24 surface.1." },
+          "active": { "$value": "#E8D3A4", "$type": "color", "$description": "Defect 4. Active tab label in gold (active nav is a TOKENS.md 4.2 gold use): 13.22 page, 12.21 surface.1. Paired with tab.indicator, so state is not colour alone." }
         }
       },
       "odds": {
-        "up": { "$value": "{semantic.color.feedback.win}", "$type": "color", "$description": "Defect 4. Odds rising, green.400: 6.46 on odds.bg (surface.2), 5.67 on odds.selected.bg (surface.3). Pair with an up arrow, never colour alone." },
-        "down": { "$value": "{semantic.color.feedback.loss}", "$type": "color", "$description": "Defect 4. Odds falling, red.300 via the overlay loss: 6.47 on surface.2, 5.68 on surface.3. Pair with a down arrow." }
+        "up": { "$value": "#7FD9B2", "$type": "color", "$description": "Defect 4. Odds rising, home live-300 #7FD9B2: 10.12 on odds.bg (surface.2), 9.81 on odds.selected.bg (surface.3). Pair with an up arrow, never colour alone." },
+        "down": { "$value": "{semantic.color.feedback.loss}", "$type": "color", "$description": "Defect 4. Odds falling, #F0937A via the overlay loss: 7.43 on surface.2, 7.21 on surface.3. Pair with a down arrow." }
       },
       "vip": {
-        "bg": { "$value": "{semantic.color.surface.wine.deep}", "$type": "color", "$description": "Defect 4. VIP card fill wine.700: vip.text 14.49, vip.meta 7.73, vip.title 10.24." },
+        "bg": { "$value": "{semantic.color.surface.wine.deep}", "$type": "color", "$description": "Defect 4. VIP card fill wine.700: vip.text 14.23, vip.meta 9.47, vip.title 11.29." },
         "header": {
-          "bg": { "$value": "{semantic.color.surface.wine.header}", "$type": "color", "$description": "Defect 4. VIP header band wine.600: vip.text 12.94, vip.meta 6.90, vip.title 9.15." }
+          "bg": { "$value": "rgba(12,13,16,.9)", "$type": "color", "$description": "Header band on the page canvas (D-DS26, 2026-11-10, replaces the wine.600 band of defect 4)." }
         }
       },
       "modal": {
-        "border": { "$value": "{semantic.color.border.control}", "$type": "color", "$description": "Fixes defect 2 (High). Re-points DS modal.border (hairline, 1.03 on surface.3). neutral.500 on surface.3: 3.08." },
-        "meta": { "$value": "{semantic.color.text.muted-raised}", "$type": "color", "$description": "Defect 1. Secondary copy inside a modal: 5.83 on surface.3." }
+        "border": { "$value": "#716E6A", "$type": "color", "$description": "Fixes defect 2 (High). Re-points DS modal.border (a hairline on surface.3). #716E6A on surface.3: 3.26." },
+        "meta": { "$value": "{semantic.color.text.muted-raised}", "$type": "color", "$description": "Defect 1. Secondary copy inside a modal: 9.43 on surface.3." }
       },
       "toast": {
-        "border": { "$value": "{semantic.color.border.control}", "$type": "color", "$description": "Defect 2. Toast edge on surface.3: 3.08." },
-        "meta": { "$value": "{semantic.color.text.muted-raised}", "$type": "color", "$description": "Defect 1. Toast secondary line: 5.83." }
+        "border": { "$value": "#716E6A", "$type": "color", "$description": "Defect 2. Toast edge on surface.3: 3.26." },
+        "meta": { "$value": "{semantic.color.text.muted-raised}", "$type": "color", "$description": "Defect 1. Toast secondary line: 9.43." }
       },
       "tooltip": {
-        "border": { "$value": "{semantic.color.border.control}", "$type": "color", "$description": "Defect 2. Tooltip edge on surface.3: 3.08." },
-        "meta": { "$value": "{semantic.color.text.muted-raised}", "$type": "color", "$description": "Defect 1. Tooltip secondary line: 5.83." }
+        "border": { "$value": "#716E6A", "$type": "color", "$description": "Defect 2. Tooltip edge on surface.3: 3.26." },
+        "meta": { "$value": "{semantic.color.text.muted-raised}", "$type": "color", "$description": "Defect 1. Tooltip secondary line: 9.43." }
       },
       "feedback": {
         "bg": {
-          "paused": { "$value": "{semantic.color.feedback.tint.paused}", "$type": "color", "$description": "Defect 5. Paused status block or pill fill (neutral.700); text feedback.paused 5.66." }
+          "paused": { "$value": "{semantic.color.feedback.tint.paused}", "$type": "color", "$description": "Defect 5. Paused status block or pill fill (#23262C); text feedback.paused 8.65." }
         }
       }
     }

@@ -6,7 +6,7 @@ LEAF=built-css; PORT=0
 
 need built-css-build .next/BUILD_ID .next/static || finish
 BC=(rg --no-ignore --hidden -g "*.css")
-"${BC[@]}" -q -F -- "--canvas:var(--wg-color-neutral-900)" .next/static && ok || fail F1-built-canvas "--canvas:var(--wg-color-neutral-900) in .next/static CSS" absent
+"${BC[@]}" -q -F -- "--canvas:var(--hm-bg-page)" .next/static && ok || fail F1-built-canvas "--canvas:var(--hm-bg-page) in .next/static CSS" absent
 eq F1-built-no-spacing-var 0 "$("${BC[@]}" -c --no-filename -e "var\(--spacing\)" .next/static | awk '{t+=$1} END {print t+0}')"
 for n in --brand-accent --brand-accent-2 --canvas --text-hi; do "${BC[@]}" -q -F -- "$n:" .next/static && ok || fail "PR13-$n" "$n: declared in the built CSS" absent; done
 "${BC[@]}" -q -e "U\+1EA0-1EF9" .next/static && ok || fail A7-vietnamese-subset "unicode-range with U+1EA0-1EF9" absent

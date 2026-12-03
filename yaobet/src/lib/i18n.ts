@@ -8,12 +8,8 @@ export const vi = {
   brand: "Yaobet",
 
   nav: {
-    home: "Trang chủ",
     promo: "Khuyến mãi",
-    deposit: "Nạp",
-    wallet: "Ví",
     account: "Tài khoản",
-    categories: "Danh mục",
   },
 
   auth: {
@@ -51,7 +47,6 @@ export const vi = {
     withdraw: "Rút",
     history: "Lịch sử",
     transfer: "Chuyển quỹ",
-    zeroBalance: "Số dư: 0 ₫",
   },
 
   member: {
@@ -151,7 +146,6 @@ export const vi = {
   },
 
   state: {
-    loading: "Đang tải…",
     empty: "Chưa có dữ liệu",
     noResults: "Không có kết quả",
     error: "Đã xảy ra lỗi",
@@ -300,103 +294,18 @@ export const vi = {
     pending: "Đang chờ xác nhận",
   },
 
-  /* Exact header (tier-1 utility cluster + tier-2 category nav). */
-  header: {
-    vip: "VIP",
-    promo: "Khuyến mãi",
-    store: "Cửa hàng",
-    glamor: "Phong cách",
-    club: "CLB",
-    collection: "Bộ sưu tập",
-  },
-
-  /* Notifications — the header bell's PANEL CHROME. The bell is the ONLY
-   * notification surface: /thong-bao and its list are
-   * deleted, so `seeAll` went with the destination it pointed at.
-   *
-   * The four `kind*` labels that used to sit here ("Khuyến mãi", "Nạp tiền",
-   * "Sự kiện", "Hệ thống") are GONE with the legacy four-kind model. The
-   * owner's eight type names live in feed.typeName below. */
+  /* Notifications — the mark-read labels the message center reuses and the
+   * relative-time units. */
   notifications: {
-    title: "Thông báo",
-    open: "Mở thông báo",
-    unreadOne: "1 thông báo chưa đọc",
-    unreadMany: "thông báo chưa đọc",
-    allRead: "Đã đọc tất cả",
     markAllRead: "Đánh dấu đã đọc tất cả",
-    /** Used by the message center (/tin-nhan) only. A NOTIFICATION has no
-     *  per-row mark-read control any more: tapping the row marks it. */
+    /** Used by the message center (/tin-nhan). */
     markRead: "Đánh dấu đã đọc",
-    /** The row's one control. Prefixed onto the notification's own title
-     *  so the accessible name says WHICH notification it removes. Delete is
-     *  permanent and singular — there is deliberately no "xóa tất cả" here. */
-    deleteOne: "Xóa thông báo",
-    empty: "Chưa có thông báo",
-    emptyHint: "Các thông báo mới sẽ xuất hiện tại đây.",
-    /* relative-time units (plain VN) — used by relativeTime() for BOTH the
-     * message center and the bell's row time ("18 phút trước"), which is the
-     * form the owner approved. */
+    /* relative-time units (plain VN) — used by relativeTime() ("18 phút
+     * trước"), which is the form the owner approved. */
     justNow: "Vừa xong",
     minutesAgo: "phút trước",
     hoursAgo: "giờ trước",
     daysAgo: "ngày trước",
-
-    /* ======================================================================
-     * FEED — the eight types' copy. Read by the header
-     * bell, which is the only notification surface.
-     *
-     * ⚠ PLACEHOLDER COPY — AWAITING THE OWNER'S FINAL WORDING.
-     * What is below is plausible plain-VN written ONLY so the screen is
-     * readable in review. None of it is approved copy; all of it is expected to
-     * be replaced wholesale once the owner supplies theirs.
-     *
-     * `{amount}` `{status}` `{name}` `{date}` `{level}` are the value slots.
-     * They are filled from the notification's own data — a component never
-     * invents a value for one.
-     * ==================================================================== */
-    feed: {
-      /** The row's TITLE line — one per type. It is also the leading icon's
-       *  accessible name, and it is what `deleteOne` names so the delete
-       *  control says which notification it removes. */
-      typeName: {
-        deposit: "Nạp tiền",
-        withdrawal: "Rút tiền",
-        rewardPoint: "Thưởng điểm",
-        rewardMoney: "Thưởng tiền",
-        rewardGiftCode: "Mã quà tặng",
-        announcementEvent: "Sự kiện & khuyến mãi",
-        announcementGeneral: "Thông báo chung",
-        profileLevelUp: "Thăng hạng",
-      },
-
-      /** The row's DETAIL line — one short line per type, with value slots.
-       *  `announcementGeneral` is deliberately over-length so the row's
-       *  two-line clamp is visible in review. */
-      content: {
-        deposit: "Yêu cầu nạp {amount} của bạn {status}.",
-        withdrawal: "Yêu cầu rút {amount} của bạn {status}.",
-        rewardPoint: "Bạn vừa nhận {amount} điểm thưởng vào tài khoản.",
-        rewardMoney: "Bạn vừa nhận {amount} tiền thưởng vào ví.",
-        rewardGiftCode: "Bạn vừa nhận mã quà tặng {name}.",
-        announcementEvent: "{name} bắt đầu từ {date}. Xem ngay để tham gia.",
-        announcementGeneral:
-          "Chúng tôi vừa cập nhật một số thông tin dành cho bạn, bao gồm thay đổi về thời gian hỗ trợ và một vài điều chỉnh nhỏ khác trong tài khoản của bạn.",
-        profileLevelUp: "Bạn đã lên hạng {level}. Quyền lợi mới đã được mở.",
-      },
-
-      /** The `{status}` slot — a failed deposit and a rejected
-       *  withdrawal are the SAME two types wearing a different status. */
-      status: {
-        depositSuccess: "đã được cộng vào ví",
-        depositFailed: "không thành công",
-        withdrawApproved: "đã được duyệt",
-        withdrawRejected: "đã bị từ chối",
-        withdrawPending: "đang được xử lý",
-      },
-
-      /** Screen-reader-only label for the unread dot. */
-      unreadMark: "Chưa đọc",
-    },
   },
 
   /* Member message center (/tin-nhan). Reuses notifications.markAllRead +
@@ -494,18 +403,6 @@ export const vi = {
     ctaLogin: "Đăng nhập",
   },
 
-  /* Exact footer — 3-column band + copyright. */
-  footer: {
-    partners: "Đối tác",
-    aboutUs: "Về chúng tôi",
-    brandCol: "Yaobet",
-    appDownload: "Tải ứng dụng",
-    glamor: "Phong cách Yaobet",
-    about: "Giới thiệu",
-    helpCenter: "Trung tâm trợ giúp",
-    copyright: "Bản quyền © 2026 Tập đoàn Yaobet. Mọi quyền được bảo lưu.",
-  },
-
   /* Game-contribution rate table (/cuoc-hop-le). LEGALLY-GATED published-rate
    * copy — every string here is a rate claim under the Vietnamese-counsel gate,
    * so it lives in this one catalog the whole app reads (no component holds a
@@ -544,8 +441,6 @@ export const vi = {
     /** the exact phrase inside `caveats` rendered as an inline link to the
      * Game-hạn-chế tab (/cuoc-hop-le?tab=han-che) */
     fencePromoLinkText: "danh sách game hạn chế trong khuyến mãi",
-    /* footer T&C / reference-surface link label */
-    footerLink: "Tỷ lệ tính cược theo trò chơi",
 
     /* the two-tab strip on /cuoc-hop-le — the rate table + the restricted list
      * now live on ONE page (ContributionTabs). Labels are the tab captions. */
@@ -657,8 +552,6 @@ export const vi = {
       "Với những người chơi đang tham gia một khuyến mãi, sự kiện hoặc dùng mã quà tặng: một số game sẽ bị giới hạn để tránh lạm dụng. Trong thời gian nhận ưu đãi, cược ở các game này không được tính cho điều kiện của ưu đãi (ví dụ điều kiện vòng cược). Xong ưu đãi, bạn chơi lại bình thường.",
     noteLabel: "Lưu ý",
     note: "Danh sách này dùng chung cho các ưu đãi có quy định đó.",
-    /* footer T&C / reference-surface link label (next to the rate-table link) */
-    footerLink: "Game hạn chế khuyến mãi",
     /* a11y — table caption + scroller hint (names the rate column) */
     tableCaption:
       "Danh sách game hạn chế trong khuyến mãi, kèm tỷ lệ cược được tính theo từng trò chơi. Cập nhật {date}, phiên bản {version}.",

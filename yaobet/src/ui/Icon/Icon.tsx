@@ -58,6 +58,8 @@ const ICON_PATHS = {
   chip: <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0-5v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8M8.4 15.6l-2.8 2.8" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />,
   fish: <path d="M16 12c0-3-3-5-7-5-3.5 0-6 1.5-7 5 1 3.5 3.5 5 7 5 4 0 7-2 7-5zm0 0 4-3v6zM6 11.5h.01" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />,
   ticket: <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2H6a2 2 0 0 1-2-2 2 2 0 0 0 0-4 2 2 0 0 1 0-4zm6 0v12" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinejoin="round" strokeDasharray="0.5 3" />,
+  /* storefront under a scalloped awning — the points store */
+  store: <path d="M4 9 5.5 4h13L20 9M4 9v11h16V9M4 9a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0 2.67 2.67 0 0 0 5.33 0M10 20v-5h4v5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />,
   rooster: <path d="M14 6a3 3 0 0 0-3 3c-3 0-5 2-5 5a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4c0-2-1-3-1-3l1-2-3 1c0-2-1-3-2-4zm-3 7h.01M9 21l1-2m4 2 1-2" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />,
   table: <path d="M4 6h16v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zm2 11v3m12-3v3M9 11h.01M15 13h.01" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />,
   fast: <path d="M13 2 4 14h7l-2 8 9-12h-7z" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinejoin="round" />,

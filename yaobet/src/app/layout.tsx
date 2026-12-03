@@ -6,18 +6,17 @@
  * the single global token sheet and wraps the tree in <Providers> (MockAuth +
  * AuthModal).
  *
- * <AppShell> (two-tier Header + CategoryRail/Sheet + BottomTabBar + AuthModal,
- * with Footer/SupportWidget slots owned by their agents) composes BELOW
- * <Providers> so the whole tree sits under one client-context root while the
- * shell itself stays a Server Component that fetches its truthful data (§F).
+ * <AppShell> (the one chrome of every route: header, footer, dock, tab bar,
+ * plus the AuthModal) composes BELOW <Providers> so the whole tree sits under
+ * one client-context root while the shell itself stays a Server Component
+ * that fetches its truthful data.
  * ==========================================================================*/
 
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "./providers";
-import { AppShell, Footer } from "@/components/layout";
-import { QuickActionRail } from "@/components/layout/QuickActionRail";
+import { AppShell } from "@/components/layout";
 
 /* The display face (--brand-font-display -> --font-head) is Playfair Display
  * because it ships a `vietnamese` subset. A latin-only display face drops
@@ -264,7 +263,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   // mobile-first @375 base; the browser chrome takes the page primitive,
   // the value --canvas resolves to.
-  themeColor: "#1C1A17",
+  themeColor: "#0C0D10",
 };
 
 /* localFont's `declarations` names every @font-face with the real family,
@@ -290,8 +289,7 @@ export default function RootLayout({
     >
       <body>
         <Providers>
-          <AppShell footer={<Footer />}>{children}</AppShell>
-          <QuickActionRail />
+          <AppShell>{children}</AppShell>
         </Providers>
       </body>
     </html>

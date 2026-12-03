@@ -1,6 +1,6 @@
 /* ============================================================================
  * WalletTabs — the /vi-tien client orchestrator (§wallet).
- * The balance header stays pinned at the top; below it a card-style tab strip
+ * The balance header stays pinned at the top; below it a flat underline tab strip
  * switches between FOUR focused, single-purpose panels — ONE feature per view:
  *
  *   Nạp tiền   → DepositPanel       (VN rails: Ngân hàng/Momo/ViettelPay/Thẻ cào)
@@ -8,7 +8,7 @@
  *   Lịch sử    → WalletHistory       (equal win/loss DeltaAmount rows + filters)
  *   Chuyển quỹ → FundTransferPanel   (from/to product + amount + honest pending)
  *
- * This card-style strip is the SINGLE control for switching wallet views — the
+ * This strip is the SINGLE control for switching wallet views — the
  * balance header carries no chips of its own, and the member sidebar's
  * Nạp / Rút are plain `/vi-tien#deposit|#withdraw` deep-links that this strip
  * honours (initial tab + live `hashchange`) instead of adding more buttons. One
@@ -94,9 +94,9 @@ export function WalletTabs({
     <div className="flex flex-col gap-space-4 min-w-[0]">
       <WalletBalanceHeader balance={balance} />
 
-      {/* el-tabs--card style strip — gold-active, one focused feature each */}
+      {/* flat underline strip on the canvas — one focused feature each */}
       <div
-        className="flex gap-space-2 p-space-1 [background:var(--surface-2)] border border-border rounded-md overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-space-2 border-b border-b-border overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         role="tablist"
         aria-label="Mục ví tiền"
       >
@@ -111,10 +111,10 @@ export function WalletTabs({
               aria-selected={selected}
               aria-controls={`wallet-panel-${t.id}`}
               tabIndex={selected ? 0 : -1}
-              className={`flex-[1_1_0] inline-flex items-center justify-center gap-space-2 min-h-tap-min py-[0] px-space-3 whitespace-nowrap [border-style:solid] [border-width:0_0_2px] rounded-sm font-brand-font-body text-t-body font-weight-semi cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard)] hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[-2px] motion-reduce:[transform:none] motion-reduce:hover:[transform:none] max-420:px-space-2 max-420:text-t-sm ${selected ? "text-tab-text-active [background:var(--surface-3)] [border-color:currentColor]" : "text-tab-text-rest [background:transparent] [border-color:transparent] hover:text-text-hi hover:[background:var(--surface-hover)]"}`}
+              className={`flex-[1_1_0] inline-flex items-center justify-center gap-space-2 min-h-tap-min py-[0] px-space-3 whitespace-nowrap [border-style:solid] [border-width:0_0_2px] rounded-t-sm font-brand-font-body text-t-body font-weight-semi cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard)] hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[-2px] motion-reduce:[transform:none] motion-reduce:hover:[transform:none] max-420:px-space-2 max-420:text-t-sm ${selected ? "text-tab-text-active [background:var(--surface-3)] [border-color:currentColor]" : "text-tab-text-rest [background:transparent] [border-color:transparent] hover:text-text-hi hover:[background:var(--surface-hover)]"}`}
               onClick={() => setTab(t.id)}
             >
-              <Icon name={t.icon} size={18} />
+              <Icon name={t.icon} size={18} className="max-420:hidden" />
               <span className="min-w-[0]">{t.label}</span>
             </button>
           );

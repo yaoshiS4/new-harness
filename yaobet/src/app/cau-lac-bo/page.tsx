@@ -9,8 +9,10 @@ export const metadata = {
 
 export default function AgentClubPage() {
   return (
-    <div className="stub-page">
-      <h1 className="stub-heading">Câu lạc bộ đại lý</h1>
+    <div className="hp-section stub-page">
+      <div className="hp-head">
+        <h1 className="stub-heading">Câu lạc bộ đại lý</h1>
+      </div>
       <p className="stub-body">Chương trình câu lạc bộ đại lý sẽ sớm ra mắt.</p>
     </div>
   );

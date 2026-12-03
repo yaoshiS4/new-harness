@@ -36,7 +36,9 @@ export function PromoHero({ promos }: PromoHeroProps) {
         ) : (
           <span className="promo-hero-evergreen">Đang diễn ra</span>
         )}
-        <Link href={featured.href} className="promo-hero-cta">
+        {/* the outlined ghost: the header keeps the one filled gold action
+            in the first fold */}
+        <Link href={featured.href} className="ui-btn ui-btn-ghost ui-btn-md hp-btn-ghost no-underline">
           Xem chi tiết <Icon name="chevronRight" size={16} />
         </Link>
       </div>

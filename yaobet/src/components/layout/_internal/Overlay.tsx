@@ -1,7 +1,6 @@
 /* ============================================================================
  * Overlay (shell-local) — the lazy-mounted scrim + panel base the layout/auth
- * overlays compose (AuthModal, CategorySheet) until the shared ui/Sheet +
- * ui/Dialog land. ONE behaviour, two presentations:
+ * overlays compose (AuthModal). ONE behaviour, two presentations:
  *   - presentation="sheet"  → bottom-pinned sheet (mobile; swipe-down + Esc +
  *                             scrim dismiss; safe-area-inset-bottom honoured)
  *   - presentation="dialog" → centred dialog (desktop)

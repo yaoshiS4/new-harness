@@ -95,7 +95,8 @@ export interface User {
   vipLevel: number;
   vipTierName: string;
   verified: boolean;
-  unreadMessages: number;
+  /** unread messages; absent while the count is not known */
+  unreadMessages?: number;
 }
 
 export interface Session {
@@ -411,79 +412,6 @@ export interface Message {
   body: string;
   read: boolean;
   at: string; // ISO
-}
-
-/* ----------------------------------------------------------------------------
- * 7b. NOTIFICATIONS — the owner's model
- * ----------------------------------------------------------------------------
- * ONE model, ONE surface. The header bell IS the notification product —
- * `/thong-bao`, its list and its row are deleted. The bell carries the
- * owner's own inventory, not the legacy four kinds (promo · deposit · event ·
- * system), so that four-kind `Notification` type and its fixture are gone too.
- *
- * COPY IS NOT DATA. A feed item carries its TYPE and its VALUE SLOTS only; the
- * title and the detail line are resolved from vi.notifications.feed by type —
- * the owner writes the final wording later, and a fixture must not be able to
- * smuggle player-facing copy past i18n.
- * --------------------------------------------------------------------------*/
-
-/** The owner's four category names (inventory, left column). Drives the row
- *  icon's TINT — one tint per category, eight glyphs inside it. */
-export type NotificationCategory =
-  | "balance" // Balance Update
-  | "reward" // Reward
-  | "announcement" // Announcement
-  | "profile"; // Profile
-
-/** The eight types. A failed deposit / rejected withdrawal is NOT a
- *  ninth type — it is `deposit`/`withdrawal` carrying a different status
- *  slot. */
-export type NotificationFeedType =
-  | "deposit" // Balance Update
-  | "withdrawal" // Balance Update
-  | "rewardPoint" // Reward
-  | "rewardMoney" // Reward
-  | "rewardGiftCode" // Reward
-  | "announcementEvent" // Announcement — New Event / Promotion / Mini game
-  | "announcementGeneral" // Announcement — General
-  | "profileLevelUp"; // Profile — Level up / Rank up
-
-/** The `{status}` slot. A KEY, not a phrase: the wording lives in
- *  vi.notifications.feed.status so the owner can rewrite all five at once. */
-export type NotificationStatusKey =
-  | "depositSuccess"
-  | "depositFailed"
-  | "withdrawApproved"
-  | "withdrawRejected"
-  | "withdrawPending";
-
-/** The value slots a content line interpolates (inventory, right column). Which
- *  slots a type uses is fixed by the inventory; unused slots are absent. */
-export interface NotificationSlots {
-  /** already display-formatted through lib/format (money or point count) */
-  amount?: string;
-  status?: NotificationStatusKey;
-  name?: string;
-  date?: string;
-  level?: string;
-}
-
-/** One row of the feed. A category ICON, a TITLE and a DETAIL line are
- *  MANDATORY on every type — all three are guaranteed structurally, by the
- *  type→icon and type→copy maps, rather than by a field a fixture could leave
- *  blank. Where the row LEADS is optional (the alternate: it may lead
- *  nowhere, and tapping it still marks it read). */
-export interface NotificationFeedItem {
-  id: string;
-  category: NotificationCategory;
-  type: NotificationFeedType;
-  slots: NotificationSlots;
-  read: boolean;
-  at: string; // ISO, server clock — the list is ordered on this
-  /** Preferred destination for a tap on the row. */
-  ctaHref?: string;
-  /** Fallback destination when there is no `ctaHref`. */
-  url?: string;
 }
 
 /* ----------------------------------------------------------------------------

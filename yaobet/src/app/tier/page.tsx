@@ -35,7 +35,7 @@ export default async function TierPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-space-6 pt-space-4 px-[0] pb-space-8 min-w-[0]">
+    <div className="flex flex-col gap-home-section-gap min-w-[0]">
       <Link href="/vip" className="inline-flex items-center gap-space-1 self-start text-t-sm text-text-mid no-underline min-h-tap-min hover:text-text-hi">
         <Icon name="chevronLeft" size={16} /> {vipCopy.backToVip}
       </Link>
@@ -53,22 +53,22 @@ export default async function TierPage() {
       <CurrentTierCard tiers={tiers} progress={progress} />
 
       {/* the full ladder (non-compact: shows per-tier perk lines) */}
-      <VipSection title={vipCopy.ladderHeading} icon="vip">
+      <VipSection title={vipCopy.ladderHeading}>
         <TierLadder tiers={tiers} />
       </VipSection>
 
       {/* full privilege matrix */}
-      <VipSection title={vipCopy.privilegeHeading} icon="grid">
+      <VipSection title={vipCopy.privilegeHeading}>
         <PrivilegeTable tiers={tiers} />
       </VipSection>
 
       {/* perks */}
-      <VipSection title={vipCopy.perksHeading} icon="gift">
+      <VipSection title={vipCopy.perksHeading}>
         <PerkGallery perks={perks} />
       </VipSection>
 
       {/* rules */}
-      <VipSection title={vipCopy.rulesHeading} icon="info">
+      <VipSection title={vipCopy.rulesHeading}>
         <VipRules />
       </VipSection>
     </div>

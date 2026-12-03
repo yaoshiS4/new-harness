@@ -10,7 +10,7 @@ import { vi } from "@/lib/i18n";
 
 export default function ReferralLoading() {
   return (
-    <div className="flex flex-col gap-space-5 min-w-[0]" aria-busy="true" aria-label="Đang tải giới thiệu">
+    <div className="flex flex-col gap-home-section-gap min-w-[0]" aria-busy="true" aria-label="Đang tải giới thiệu">
       <h1 className="promo-type-h1 text-text-hi">{vi.referral.pageHeading}</h1>
       {/* reward-overview band */}
       <Skeleton shape="block" width="100%" height={120} />

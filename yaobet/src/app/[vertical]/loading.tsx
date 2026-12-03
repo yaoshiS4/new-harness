@@ -14,19 +14,19 @@ export default function VerticalLoading() {
     <div className="vertical-route-page" aria-busy="true" aria-label="Đang tải hạng mục">
       {/* banner */}
       <Skeleton shape="block" width="100%" height={140} />
-      {/* provider tab strip */}
-      <div className="vertical-route-toolbar-skel">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} shape="pill" width={72} height={36} />
-        ))}
-      </div>
-      {/* filter/sort bar */}
-      <Skeleton shape="block" width="100%" height={44} />
-      {/* game grid */}
-      <div className="vertical-route-grid-skel">
-        {Array.from({ length: 12 }).map((_, i) => (
-          <Skeleton key={i} shape="block" width="100%" height={160} />
-        ))}
+      {/* the games section: provider tab strip, filter/sort bar, game grid */}
+      <div className="hp-section">
+        <div className="vertical-route-toolbar-skel">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} shape="pill" width={72} height={36} />
+          ))}
+        </div>
+        <Skeleton shape="block" width="100%" height={44} />
+        <div className="vertical-route-grid-skel">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <Skeleton key={i} shape="block" width="100%" height={160} />
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -4,11 +4,11 @@
 LEAF=S5; PORT=3124
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-count S5-hero-keyframes eq 2 '@keyframes heroSeg(Grid)?\b' src/styles/areas/home.css
+count S5-hero-keyframes eq 2 '@keyframes hs-hero-(copy-in|fill)\b' src/styles/areas/home.css
 hasre S5-cycle '\bcycle\b' src/components/home/DevAuthToggle.tsx
 hasre S5-state-label '\bstateLabel\b' src/components/home/DevAuthToggle.tsx
-has S5-dwell 'DWELL_MS = 6000' src/components/home/HeroBand.tsx
-has S5-swipe 'SWIPE_THRESHOLD = 48' src/components/home/HeroBand.tsx
+has S5-dwell 'HOLD_MS = 6000' src/components/home/sections/hero/HeroSection.tsx
+has S5-swipe 'SWIPE_MIN_PX = 40' src/components/home/sections/hero/HeroSection.tsx
 absent S5-no-home-tsx src/components/home/Home.tsx
 
 finish

@@ -4,11 +4,11 @@
 LEAF=U1; PORT=3117
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-count U1-icon-paths eq 44 '^\s+[a-zA-Z]+: <path' src/ui/Icon/Icon.tsx
+count U1-icon-paths eq 45 '^\s+[a-zA-Z]+: <path' src/ui/Icon/Icon.tsx
 has U1-ui-css-import '@import "../ui/ui.css" layer(components);' src/app/globals.css
 hasre U1-hover-fine '\(hover: ?hover\) and \(pointer: ?fine\)' src/ui/ui.css
 hasre U1-spin 'ui-spin var\(--dur-ambient\) linear infinite' src/ui/ui.css
-hasre U1-color-mix 'color-mix\(in srgb, var\(--brand-accent\) 12%, var\(--surface-2\)\)' src/ui/ui.css
+hasre U1-color-mix 'color-mix\(in srgb, var\(--brand-accent\) 12%, var\(--tile\)\)' src/ui/ui.css
 has U1-money-stale-label 'Giá trị tạm dừng cập nhật' src/ui/MoneyValue/MoneyValue.tsx
 has U1-money-stale 'tạm dừng' src/ui/MoneyValue/MoneyValue.tsx
 has U1-skeleton-label '"Đang tải"' src/ui/Skeleton/Skeleton.tsx src/ui/Skeleton/TileSkeleton.tsx

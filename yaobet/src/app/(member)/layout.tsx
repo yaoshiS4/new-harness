@@ -21,7 +21,8 @@
  * account summary server-side and hands them to the MemberSidebar client island
  * — the truthful seam (the island cannot fabricate a figure it never receives).
  * Mobile-first @375: the rail stacks ABOVE the content; ≥992 it becomes a fixed
- * 304px sticky left column.
+ * 304px sticky left column. Both columns sit on the flat page canvas the chrome
+ * already paints (no backdrop of their own).
  * ==========================================================================*/
 
 import type { ReactNode } from "react";
@@ -45,9 +46,9 @@ export default async function MemberLayout({
   ]);
 
   return (
-    <div className="flex flex-col gap-space-4 min-w-[0] [background:var(--page-bloom)] min-[992px]:flex-row min-[992px]:items-start min-[992px]:gap-gap">
+    <div className="flex flex-col gap-space-4 min-w-[0] min-[992px]:flex-row min-[992px]:items-start min-[992px]:gap-gap">
       <MemberSidebar balance={balance} summary={summary} progress={progress} />
-      <div className="block min-w-[0] [background:var(--member-canvas)] min-[992px]:[flex:1_1_0]">{children}</div>
+      <div className="block min-w-[0] min-[992px]:[flex:1_1_0]">{children}</div>
     </div>
   );
 }

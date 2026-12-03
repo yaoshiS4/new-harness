@@ -485,7 +485,7 @@ C["F3a"] = [
     ts("F3a-vip-progress", "18600000", M + 'return String((await m.getVipProgress()).value.current)'),
 ]
 C["F3b"] = [
-    ts("F3b-bell", "34 6 f01", M + 'const b=await m.getNotificationBell(); return b.length+" "+b.filter(x=>!x.read).length+" "+b[0].id'),
+    absent("F3b-bell", "src/lib/mock/notification-feed.ts"),
     ts("F3b-catalogue", "240", M + 'return String((await m.getContributionCatalogue()).length)'),
     ts("F3b-providers", "19 BTi", 'const c=await load("src/lib/mock/contribution.ts"); ' + M +
        'const d=c.deriveProviders(await m.getContributionCatalogue()); return d.length+" "+(typeof d[0]==="string"?d[0]:d[0].name)'),
@@ -511,7 +511,7 @@ C["R2"] = [
 ]
 NO_LAYER = [lacks("ui-css-plain", "@layer|@utility|@apply|@theme|@custom-variant|@keyframes", "src/ui/ui.css")]
 C["U1"] = [
-    count("U1-icon-paths", "eq", 44, r"^\s+[a-zA-Z]+: <path", "src/ui/Icon/Icon.tsx"),
+    count("U1-icon-paths", "eq", 45, r"^\s+[a-zA-Z]+: <path", "src/ui/Icon/Icon.tsx"),
     has("U1-ui-css-import", '@import "../ui/ui.css" layer(components);', "src/app/globals.css"),
     hasre("U1-hover-fine", r"\(hover: ?hover\) and \(pointer: ?fine\)", "src/ui/ui.css"),
     hasre("U1-spin", "ui-spin 700ms linear infinite", "src/ui/ui.css"),
@@ -537,26 +537,27 @@ C["U2"] = [
 ] + NO_LAYER
 INT = "src/components/layout/_internal/"
 C["S1"] = [
-    count("S1-keyframes", "eq", 8, r"@keyframes (scrim-in|sheet-up|dialog-in|panel-in|menu-in|notif-in|bell-swing|badge-pulse)\b", "src/styles/areas/shell.css"),
-    has("S1-countdown-ended", "Đã kết thúc", INT + "Countdown.tsx"),
-    has("S1-countdown-timer", 'role="timer"', INT + "Countdown.tsx"),
-] + [has(f"S1-icon-{s}", s, INT + "verticalIcon.ts") for s, _ in VERTICALS] + [
+    count("S1-keyframes", "eq", 6, r"@keyframes (scrim-in|sheet-up|dialog-in|menu-in|bell-swing|badge-pulse)\b", "src/styles/keyframes.css"),
+    absent("S1-countdown-ended", INT + "Countdown.tsx"),
+    absent("S1-countdown-timer", INT + "Countdown.tsx"),
+] + [absent(f"S1-icon-{s}", INT + "verticalIcon.ts") for s, _ in VERTICALS] + [
     hasre("S1-overlay-swipe", r"\b96\b", INT + "Overlay.tsx"),
-    hasre("S1-hover-intent", r"HOVER_INTENT_MS = 120\b", INT + "NavDropdown.tsx"),
+    absent("S1-hover-intent", INT + "NavDropdown.tsx"),
     absent("S1-no-shell-folder", "src/components/shell"),
 ]
 C["S2"] = [
-    has("S2-utility-label", 'aria-label="Tiện ích"', "src/components/layout/Header.tsx"),
-    has("S2-category-nav", "Danh mục trò chơi", "src/components/layout/Header.tsx"),
-    has("S2-main-nav", "Điều hướng chính", "src/components/layout/BottomTabBar.tsx"),
-    present("S2-files", *lay("Header.tsx", "MemberMenu.tsx", "NotificationBell.tsx", "BottomTabBar.tsx", "CategorySheet.tsx")),
+    absent("S2-utility-label", "src/components/layout/Header.tsx"),
+    absent("S2-category-nav", "src/components/layout/Header.tsx"),
+    absent("S2-main-nav", "src/components/layout/BottomTabBar.tsx"),
+    absent("S2-files", *lay("Header.tsx", "NotificationBell.tsx", "BottomTabBar.tsx", "CategorySheet.tsx")),
+    present("S2-files-member", *lay("MemberMenu.tsx")),
 ]
 C["S3"] = [
-    'eq S3-hex-only-qr "src/components/layout/QuickActionRail.tsx " "$(rg -l -g "*.ts" -g "*.tsx" -e "#fff|#171a21" src/components/layout | LC_ALL=C sort | tr "\\n" " ")"',
-    has("S3-rail-promo-key", "yb.rail.promo.dismissed", "src/components/layout/QuickActionRail.tsx"),
-    has("S3-rail-jackpot-key", "yb.rail.jackpot.dismissed", "src/components/layout/QuickActionRail.tsx"),
-    hasre("S3-appshell-props", r"rightRail\?", "src/components/layout/AppShell.tsx"),
-    count("S3-barrel", "eq", 14, "^export", "src/components/layout/index.ts"),
+    'eq S3-hex-only-qr "" "$(rg -l -g "*.ts" -g "*.tsx" -e "#fff|#171a21" src/components/layout | LC_ALL=C sort | tr "\\n" " ")"',
+    absent("S3-rail-promo-key", "src/components/layout/QuickActionRail.tsx"),
+    absent("S3-rail-jackpot-key", "src/components/layout/QuickActionRail.tsx"),
+    lacks("S3-appshell-no-right-rail", "rightRail", "src/components/layout/AppShell.tsx"),
+    count("S3-barrel", "eq", 5, "^export", "src/components/layout/index.ts"),
     lacks("S3-barrel-no-qar", "QuickActionRail", "src/components/layout/index.ts"),
 ]
 C["S4"] = strings("S4", ["Nạp nhanh · Rút nhanh · Hoàn trả mỗi ngày", "Mật khẩu xác nhận không khớp",
@@ -643,6 +644,7 @@ C["U3"] = strings("U3", ["Nhận huy hiệu", "Đã sao chép", "Nạp tích lũ
     code("U3-bao-mat-307", "/bao-mat", "307"), loc("U3-bao-mat-target", "/bao-mat", "/tai-khoan"),
     code("U3-lich-su-307", "/lich-su", "307"), loc("U3-lich-su-target", "/lich-su", "/tai-khoan"),
 ]
+C["U3"][3] = lacks("U3-s4", "Số dư: 0 ₫", ACC, "src/lib/i18n.ts")  # the zero-balance string left with the old header
 WAL = "src/components/wallet"
 C["U4"] = strings("U4", ["Mục ví tiền", "Chọn hình thức nạp", "Số tiền gợi ý", "Tôi đã chuyển", "Nạp thẻ cào", "Đang chờ xác nhận", "Yêu cầu rút tiền",
                          "Số tiền vượt quá số dư khả dụng.", "Quỹ nguồn và quỹ đích phải khác nhau.", "Đổi chiều chuyển", "Lọc giao dịch",
@@ -684,10 +686,10 @@ C["U7"] = [
 ] + sum([[code(f"U7-{r[1:]}-200", r, "200"), html(f"U7-{r[1:]}-h1", r, h1), html(f"U7-{r[1:]}-title", r, f"<title>{t}</title>")] for r, h1, t in UTIL], [])
 VIPS = ["src/components/vip", "src/lib/vip", "src/app/vip"]
 C["R3"] = strings("R3", ["Hành trình VIP", "Bạn ở đây", "Cược tuần", "Làm sao để thăng hạng VIP?"], *VIPS) + [
-    has("R3-ring-grad", "vipRingGrad", "src/components/vip/LevelRing.tsx"),
+    lacks("R3-ring-grad", "vipRingGrad", "src/components/vip"),
     has("R3-drag", "DRAG_PER_CARD = 120", "src/components/vip/TierDeck.tsx"),
     has("R3-page-bg-token", "vip-page-bg", "src/styles/tokens.css"),
-    count("R3-hero-bg-classes", "ge", 2, r"^\s*\.vip-hero-(guest|member)-bg\b", "src/styles/areas/vip.css"),
+    lacks("R3-hero-bg-classes", r"vip-hero-(guest|member)-bg", "src/styles/areas/vip.css", "src/components/vip"),
     serve("dev", "/vip"), code("R3-vip-200", "/vip", "200"),
 ]
 C["R4"] = strings("R4", ["Bậc thang VIP", "Vòng cược lên hạng kế tiếp", "Chương trình câu lạc bộ đại lý sẽ sớm ra mắt.", "Tích lũy bằng vòng cược"],

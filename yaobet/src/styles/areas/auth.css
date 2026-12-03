@@ -12,7 +12,7 @@
  *
  * The fill and the edge are both load-bearing. The field sits on the auth
  * form panel's --surface, where the decorative --border hairline alone gives
- * no WCAG 1.4.11 boundary; --line-default is the control edge that clears 3:1.
+ * no WCAG 1.4.11 boundary; --line-default is the control edge, measured 1.65:1 (under 3:1).
  *
  * Focus is a weight change (1px → 2px) in the shared --focus-ring hue, the
  * same indicator every control uses. Padding compensates the extra border
@@ -173,41 +173,20 @@
   margin-bottom: var(--space-4);
 }
 
+/* the dialog title reads the home section title role at the dialog size */
 .auth-modal-title {
+  margin: 0;
+  font-family: var(--home-type-display-family);
   font-size: var(--t-h2);
+  font-weight: var(--home-type-section-weight);
+  line-height: 1.35;
   color: var(--text-hi);
 }
 
+/* the close control is the home icon button (.hp-icon-btn: 44 px hit box,
+ * drawn disc, focus ring); this rule only pulls it to the panel edge. */
 .auth-modal-close-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--tap-min);
-  min-height: var(--tap-min);
   margin-right: calc(var(--space-2) * -1);
-  border: 0;
-  background: transparent;
-  color: var(--text-mid);
-  cursor: pointer;
-  border-radius: var(--radius-md);
-  transition:
-    color var(--dur-fast) var(--ease-standard),
-    transform var(--dur-fast) var(--ease-standard);
-}
-.auth-modal-close-btn svg {
-  transition: transform var(--dur-fast) var(--ease-standard);
-}
-/* uniform hover — button 1.05 / glyph 1.10, identical for every control here */
-.auth-modal-close-btn:hover {
-  color: var(--text-hi);
-  transform: scale(1.05);
-}
-.auth-modal-close-btn:hover svg {
-  transform: scale(1.1);
-}
-.auth-modal-close-btn:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 .auth-modal-form {
@@ -288,15 +267,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-modal-close-btn,
-  .auth-modal-close-btn svg,
   .auth-modal-switch-btn,
   .auth-modal-forgot-link {
     transition: none;
   }
   /* absent, not instant */
-  .auth-modal-close-btn:hover,
-  .auth-modal-close-btn:hover svg,
   .auth-modal-switch-btn:hover,
   .auth-modal-forgot-link:hover {
     transform: none;
@@ -319,8 +294,8 @@
   }
 
   /* BRAND PANEL — a filled column: logo + tagline pinned top, trust bullets
-   *  spread to the bottom so the panel reads as one solid gold-on-dark surface
-   *  with no dead space. */
+   *  spread to the bottom so the panel reads as one solid home surface with
+   *  no dead space. */
   .auth-modal-brand-zone {
     display: flex;
     flex-direction: column;
@@ -332,8 +307,8 @@
     /* A structural panel takes a solid fill, never a gradient. The one
      * gradient in this file is .auth-modal-brand-art, which is decoration,
      * not a panel, card or button. */
-    background: var(--surface-3);
-    border-right: 1px solid var(--brand-accent-hairline);
+    background: var(--surface-2);
+    border-right: 1px solid var(--border);
   }
 
   .auth-modal-brand-top {
@@ -403,7 +378,7 @@
     width: 32px;
     height: 32px;
     flex: none;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--brand-accent) 14%, transparent);
     color: var(--brand-accent);
   }

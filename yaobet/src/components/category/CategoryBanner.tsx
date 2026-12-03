@@ -1,8 +1,8 @@
 /* ============================================================================
  * CategoryBanner — the vertical landing hero (home banner + asset-slot rule).
- * A token-derived gradient SLOT (no reference-site art) carrying the
- * vertical label + a short plain-VN kicker. The banner is static navigation
- * furniture — it hosts no live figure, so it has no loading/error state of its
+ * A home panel (Card) holding a token-derived gradient SLOT (no reference-site
+ * art) under the vertical label + a short plain-VN kicker. The banner is
+ * static navigation furniture — it hosts no live figure, so it has no loading/error state of its
  * own (the page's dynamic surfaces own those).
  *
  * The vertical icon resolves from the inline icon sprite; verticals whose
@@ -11,7 +11,7 @@
  * ==========================================================================*/
 
 import type { Vertical } from "@/lib/types";
-import { Icon, type IconName } from "@/ui";
+import { Card, Icon, type IconName } from "@/ui";
 
 export interface CategoryBannerProps {
   vertical: Vertical;
@@ -53,17 +53,19 @@ export function CategoryBanner({ vertical }: CategoryBannerProps) {
       data-vertical={vertical.id}
       aria-label={vertical.label}
     >
-      {/* token-derived gradient SLOT — awaiting final art */}
-      <span className="vertical-category-banner-slot" aria-hidden="true" />
-      <div className="vertical-category-banner-content">
-        <span className="vertical-category-banner-icon-wrap" aria-hidden="true">
-          <Icon name={resolveIcon(vertical.iconId)} size={28} />
-        </span>
-        <h1 className="vertical-category-banner-title">{vertical.label}</h1>
-        {KICKERS[vertical.id] && (
-          <p className="vertical-category-banner-kicker">{KICKERS[vertical.id]}</p>
-        )}
-      </div>
+      <Card className="vertical-category-banner-panel">
+        {/* token-derived gradient SLOT — awaiting final art */}
+        <span className="vertical-category-banner-slot" aria-hidden="true" />
+        <div className="vertical-category-banner-content">
+          <span className="vertical-category-banner-icon-wrap" aria-hidden="true">
+            <Icon name={resolveIcon(vertical.iconId)} size={28} />
+          </span>
+          <h1 className="vertical-category-banner-title">{vertical.label}</h1>
+          {KICKERS[vertical.id] && (
+            <p className="vertical-category-banner-kicker">{KICKERS[vertical.id]}</p>
+          )}
+        </div>
+      </Card>
     </section>
   );
 }

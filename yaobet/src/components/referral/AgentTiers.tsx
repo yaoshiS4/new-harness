@@ -30,17 +30,22 @@ const TIERS: AgentTier[] = [
 
 export function AgentTiers({ currentLevel }: AgentTiersProps) {
   return (
-    <section className="flex flex-col gap-space-4" aria-label="Cấp đại lý">
-      <h2 className="promo-type-h4 text-text-hi">Cấp đại lý</h2>
-      <ul className="flex flex-col gap-space-3 list-none m-[0] p-[0]">
-        {TIERS.map((t) => {
-          const isCurrent = t.level === currentLevel;
-          return (
-            <li key={t.level}>
-              <Card
-                variant="vip"
-                active={isCurrent}
-                className="flex items-start gap-space-3 p-space-4"
+    <section className="hp-section" aria-label="Cấp đại lý">
+      <div className="hp-head">
+        <h2 className="hp-head-title">Cấp đại lý</h2>
+      </div>
+      {/* one panel; the tiers are its hairline rows */}
+      <Card variant="default" className="p-[0]">
+        <ul className="flex flex-col list-none m-[0] p-[0]">
+          {TIERS.map((t) => {
+            const isCurrent = t.level === currentLevel;
+            return (
+              <li
+                key={t.level}
+                className={[
+                  "flex items-start gap-space-3 p-space-4 border-b border-b-border last:[border-bottom:0]",
+                  isCurrent ? "[background:var(--tint)]" : "",
+                ].join(" ")}
               >
                 <span className="inline-flex items-center justify-center w-[44px] h-[44px] flex-[0_0_auto] rounded-md [background:var(--surface-3)] [border:1px_solid_var(--brand-accent-hairline)] text-brand-accent-fg" aria-hidden="true">
                   <Icon name="trophy" size={22} />
@@ -55,11 +60,11 @@ export function AgentTiers({ currentLevel }: AgentTiersProps) {
                     Hoa hồng theo điều khoản chương trình
                   </span>
                 </div>
-              </Card>
-            </li>
-          );
-        })}
-      </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
     </section>
   );
 }

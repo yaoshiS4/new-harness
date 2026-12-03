@@ -1,7 +1,7 @@
 /* Yaobet mock — promotions. No hardcoded bonus %.
  *
  * HERO ART: the first FIVE promos carry the USER'S
- * real banner JPGs (native ~2.5:1, /assets/banners/*) so HeroBand renders them
+ * real banner JPGs (native ~2.5:1, /assets/banners/*) so a promo card renders them
  * full-bleed `cover` instead of an empty gradient slot — 5 banner slides → 5
  * navigator items. Only three source JPGs exist, so two
  * slides reuse an existing JPG (duplicate art approved) but each carries a

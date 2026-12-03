@@ -3,7 +3,8 @@
  * Renders the member's redeemable points as a count-kind MoneyValue (tabular,
  * no ₫ — points, not currency-symbol money). Auth-aware: a guest sees an honest
  * prompt instead of a fabricated balance. Server-rendered shell with a small
- * client island for the guest/member split.
+ * client island for the guest/member split. The guest login is the outlined
+ * ghost: the header keeps the one filled gold action in the first fold.
  * ==========================================================================*/
 
 "use client";
@@ -39,7 +40,7 @@ export function PointsHeader({ points }: PointsHeaderProps) {
         )}
       </div>
       {!allowed && (
-        <Button variant="primary" size="sm" onClick={() => promptAuth()}>
+        <Button variant="ghost" size="sm" className="hp-btn-ghost" onClick={() => promptAuth()}>
           {vi.auth.login}
         </Button>
       )}

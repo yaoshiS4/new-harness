@@ -3,9 +3,10 @@
  * ----------------------------------------------------------------------------
  * A Server Component: fetches the points balance + product catalog server-side
  * (truthful MOCK fixtures) and passes them to the store bands. Mounts inside the
- * shared shell (root <AppShell>) — header + category nav + bottom tab bar.
+ * shared shell (root <AppShell>) — the home header, footer and tab bar.
  *
- * Bands: PointsHeader (redeemable points, count kind) → ProductGrid (a client
+ * Bands, on the home section rhythm and heads: PointsHeader (redeemable
+ * points, count kind) → ProductGrid (a client
  * island: image SLOTS, the restart-cooldown escalation summary per card, and a
  * lazy claim-decision RedeemDialog). Each Product carries the full
  * shape (face / basePoints / repeatFraction / cooldown / maxSteps / per-user
@@ -19,7 +20,7 @@ import type { Product } from "@/lib/types";
 import { PointsHeader, ProductGrid, StoreTerms } from "@/components/store";
 
 export const metadata = {
-  title: "Cửa hàng điểm — Yaobet",
+  title: "Cửa hàng — Yaobet",
 };
 
 export default async function StorePage() {
@@ -31,11 +32,13 @@ export default async function StorePage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-space-5 min-w-[0]">
-      <h1 className="store-type-h1 text-text-hi">Cửa hàng điểm</h1>
+    <div className="flex flex-col gap-home-section-gap min-w-[0]">
+      <h1 className="store-type-h1 text-text-hi">Cửa hàng</h1>
       <PointsHeader points={points} />
-      <section className="flex flex-col gap-space-4" aria-label="Danh sách quà đổi điểm">
-        <h2 className="store-type-h3 text-text-hi">Quà đổi điểm</h2>
+      <section className="hp-section" aria-label="Danh sách quà đổi điểm">
+        <div className="hp-head">
+          <h2 className="hp-head-title">Quà đổi điểm</h2>
+        </div>
         <ProductGrid products={products} points={points} />
       </section>
       <StoreTerms />

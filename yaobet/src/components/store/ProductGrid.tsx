@@ -23,6 +23,7 @@ import { useRequireAuth } from "@/lib/auth";
 import {
   EmptyState,
   ErrorState,
+  Tabs,
   TileSkeleton,
   useGridCols,
   computeGridFill,
@@ -125,39 +126,30 @@ export function ProductGrid({ products, points }: ProductGridProps) {
 
   return (
     <>
-      {/* Client filter tabs — pill row above the grid; filter by category. */}
-      <div className="flex gap-space-2 mb-space-4 flex-wrap" role="tablist" aria-label={vi.store.title}>
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.key}
-            className={`inline-flex items-center min-h-tap-min py-[6px] px-space-3 rounded-pill border text-t-sm font-weight-semi leading-[1] cursor-pointer [transition:color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),transform_var(--dur-fast)_var(--ease-standard)] hover:text-text-hi hover:[transform:scale(1.05)] motion-reduce:[transition:none] motion-reduce:hover:[transform:none] ${
-              tab === t.key
-                ? "text-tab-text-active [background:var(--surface-2)] border-brand-accent-hairline"
-                : "text-tab-text-rest [background:transparent] border-border"
-            }`}
-            onClick={() => setTab(t.key)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      {/* Client filter tabs — the home tab strip above the grid; filter by category. */}
+      <Tabs
+        items={TABS.map((t) => ({ id: t.key, label: t.label }))}
+        active={tab}
+        onChange={(id) => setTab(id as TabKey)}
+        scrollable={false}
+        label={vi.store.title}
+      />
 
-      <ul className="grid grid-cols-[repeat(2,1fr)] gap-gutter list-none m-[0] p-[0] min-[768px]:grid-cols-[repeat(3,1fr)] min-[1024px]:grid-cols-[repeat(4,1fr)]" ref={gridRef}>
-        {visible.map((p) => (
-          <li key={p.id} className="flex min-w-[0]">
-            <ProductCard
-              product={p}
-              points={effectivePoints}
-              allowed={allowed}
-              paused={paused}
-              onRedeem={onRedeem}
-            />
-          </li>
-        ))}
-      </ul>
+      <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="min-w-[0]">
+        <ul className="grid grid-cols-[repeat(2,1fr)] gap-gutter list-none m-[0] p-[0] min-[768px]:grid-cols-[repeat(3,1fr)] min-[1024px]:grid-cols-[repeat(4,1fr)]" ref={gridRef}>
+          {visible.map((p) => (
+            <li key={p.id} className="flex min-w-[0]">
+              <ProductCard
+                product={p}
+                points={effectivePoints}
+                allowed={allowed}
+                paused={paused}
+                onRedeem={onRedeem}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {/* lazy-mounted: only present when a product is selected */}
       {selected && (

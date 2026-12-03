@@ -24,7 +24,7 @@
 import { useEffect, useState } from "react";
 import type { OpenOutcome } from "@/lib/collection";
 import { cardById } from "@/lib/collection/fixtures/epl";
-import { Icon } from "@/ui/Icon/Icon";
+import { Button, Card, Icon } from "@/ui";
 import { CardArt } from "./CardArt";
 
 type Phase = "idle" | "tearing" | "revealed";
@@ -68,7 +68,8 @@ export function PackStage({
   const canOpen = opens > 0 && !busy;
 
   return (
-    <section className="collection-pack-stage" aria-label="Mở thẻ">
+    <section className="min-w-[0]" aria-label="Mở thẻ">
+      <Card variant="promo" className="collection-pack-stage">
       <Stadium />
 
       {/* Two reference affordances, paired. Both are ZERO-ARGUMENT callbacks —
@@ -84,7 +85,7 @@ export function PackStage({
       <div className="collection-pack-chrome">
         <button
           type="button"
-          className="collection-pack-info"
+          className="hp-icon-btn"
           onClick={onOpenHistory}
           aria-label="Lịch sử"
         >
@@ -92,7 +93,7 @@ export function PackStage({
         </button>
         <button
           type="button"
-          className="collection-pack-info"
+          className="hp-icon-btn"
           onClick={onOpenInfo}
           aria-label="Điều khoản"
         >
@@ -150,11 +151,14 @@ export function PackStage({
         )}
       </div>
 
-      {/* ── the action ─────────────────────────────────────────────────── */}
+      {/* ── the action ─────────────────────────────────────────────────────
+          The outlined ghost: the header keeps the one filled gold action in
+          the first fold. */}
       <div className="collection-pack-action-wrap">
-        <button
-          type="button"
-          className="collection-pack-cta"
+        <Button
+          variant="ghost"
+          size="lg"
+          className="hp-btn-ghost collection-pack-cta"
           onClick={() => {
             if (phase === "revealed") setPhase("idle");
             void onOpen();
@@ -162,11 +166,12 @@ export function PackStage({
           disabled={!canOpen}
         >
           {phase === "revealed" ? "MỞ TIẾP" : "MỞ"}
-        </button>
+        </Button>
         <p className="collection-pack-turns">
           Lượt mở còn lại: <strong>{opens}</strong>
         </p>
       </div>
+      </Card>
     </section>
   );
 }

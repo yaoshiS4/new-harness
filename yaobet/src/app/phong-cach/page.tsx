@@ -9,8 +9,10 @@ export const metadata = {
 
 export default function GlamorPage() {
   return (
-    <div className="stub-page">
-      <h1 className="stub-heading">Phong cách</h1>
+    <div className="hp-section stub-page">
+      <div className="hp-head">
+        <h1 className="stub-heading">Phong cách</h1>
+      </div>
       <p className="stub-body">Chuyên mục phong cách sẽ sớm ra mắt.</p>
     </div>
   );

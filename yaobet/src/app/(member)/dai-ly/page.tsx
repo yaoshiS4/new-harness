@@ -4,7 +4,7 @@
  * A Server Component in the (member) route group: fetches the referral fixtures
  * server-side as typed values/§F envelopes (KPI is real-or-omitted) and passes
  * them to the affiliate-dashboard bands. Mounts inside the shared shell (root
- * <AppShell> → header + category nav + bottom tab bar) and the (member) layout.
+ * <AppShell> → the home header, footer and tab bar) and the (member) layout.
  *
  * Bands: ReferralKpiHeader (real-or-omitted, Skeleton/ErrorState/absent per §F)
  * → AgentTiers (tier ladder, no fabricated %) → InviteTools (code/link/copy +
@@ -33,7 +33,7 @@ export default async function AffiliatePage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-space-5 min-w-[0]">
+    <div className="flex flex-col gap-home-section-gap min-w-[0]">
       {/* KPI — real-or-omitted (§F): Skeleton loading / ErrorState / absent */}
       <ReferralKpiHeader kpi={kpi} />
 

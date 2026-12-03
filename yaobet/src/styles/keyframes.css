@@ -1,4 +1,4 @@
-/* Shared keyframes of the src/ui primitives, declared once (global names).
+/* Shared keyframes of the src/ui primitives and the shell, declared once (global names).
  * Frames are verbatim from the primitives' original module CSS. */
 
 /* Button spinner */
@@ -70,4 +70,44 @@
   to {
     background-position: -200% 0;
   }
+}
+
+/* Shell Overlay: scrim fade, sheet rise, dialog pop */
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes dialog-in {
+  from {
+    transform: translateY(8px) scale(0.98);
+    opacity: 0;
+  }
+}
+
+/* MemberMenu dropdown entrance */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Header bell: periodic swing and badge pulse */
+@keyframes bell-swing {
+  0%, 15%, 100% { transform: rotate(0deg); }
+  3% { transform: rotate(11deg); }
+  6% { transform: rotate(-9deg); }
+  9% { transform: rotate(6deg); }
+  12% { transform: rotate(-3deg); }
+}
+
+@keyframes badge-pulse {
+  0%, 15%, 100% { transform: scale(1); }
+  5% { transform: scale(1.22); }
 }

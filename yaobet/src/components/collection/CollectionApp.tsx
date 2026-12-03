@@ -62,7 +62,7 @@ import {
   cardsInSet,
   type DemoCard,
 } from "@/lib/collection/fixtures/epl";
-import { Icon } from "@/ui/Icon/Icon";
+import { Badge, Button, Card, Icon } from "@/ui";
 import { Overlay } from "@/components/layout/_internal/Overlay";
 import { CardArt } from "./CardArt";
 import { PackStage } from "./PackStage";
@@ -71,6 +71,19 @@ import { CollectionHistory } from "./CollectionHistory";
 import { RewardCeremony } from "./RewardCeremony";
 
 const PLAYER = "demo-player";
+
+/** The page column: the home section rhythm inside the chrome's container. */
+const PAGE =
+  "flex flex-col gap-home-section-gap w-full min-w-[0] max-w-[760px] mx-auto text-text min-[900px]:max-w-[980px]";
+
+/** The overlay header's close control: the home icon button. */
+function CloseButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="hp-icon-btn ml-auto" onClick={onClick} aria-label="Đóng">
+      <Icon name="close" size={20} />
+    </button>
+  );
+}
 
 /** Mean opens still needed to finish a set, given what is already held. */
 function opensToFinish(setId: string, held: ReadonlySet<string>): number {
@@ -266,20 +279,22 @@ export function CollectionApp({ ports, onFireActivity, onCompleteSet, onReset }:
   }, [busy, ceremony, ports, refresh, state]);
 
   if (status === "loading") {
-    return <div className="[padding:var(--space-3)_var(--gutter)_calc(var(--bottombar-h)+var(--space-6))] max-w-[760px] [margin:0_auto] text-text min-[900px]:max-w-[980px]"><p className="text-text-mid text-t-body">Đang tải…</p></div>;
+    return <div className={PAGE}><p className="m-[0] text-text-mid text-t-body">Đang tải…</p></div>;
   }
   if (status === "error") {
     return (
-      <div className="[padding:var(--space-3)_var(--gutter)_calc(var(--bottombar-h)+var(--space-6))] max-w-[760px] [margin:0_auto] text-text min-[900px]:max-w-[980px]">
-        <p className="text-text-mid text-t-body">Không tải được bộ sưu tập.</p>
-        <button className="min-h-tap-min [padding:0_var(--space-4)] rounded-md text-t-sm font-weight-semi cursor-pointer [border:1px_solid_var(--border)] [background:var(--surface-2)] text-text [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:not-disabled:[background:var(--surface-hover)] hover:not-disabled:[transform:scale(1.05)] disabled:[background:var(--surface-disabled)] disabled:text-text-dim disabled:border-border disabled:cursor-not-allowed focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:not-disabled:[transform:none]" onClick={() => void refresh()}>Thử lại</button>
+      <div className={PAGE}>
+        <div className="grid justify-items-start gap-space-3">
+          <p className="m-[0] text-text-mid text-t-body">Không tải được bộ sưu tập.</p>
+          <Button variant="ghost" size="sm" className="hp-btn-ghost" onClick={() => void refresh()}>Thử lại</Button>
+        </div>
       </div>
     );
   }
 
 
   return (
-    <div className="[padding:var(--space-3)_var(--gutter)_calc(var(--bottombar-h)+var(--space-6))] max-w-[760px] [margin:0_auto] text-text min-[900px]:max-w-[980px]">
+    <div className={PAGE}>
       {/* ══ ZONE 1 · the pack stage — chance. No reward value is passed in.
              `onOpenInfo` carries no argument: the stage asks, this component
              answers, and the terms render as a SIBLING below. ══ */}
@@ -302,14 +317,7 @@ export function CollectionApp({ ports, onFireActivity, onCompleteSet, onReset }:
           <h2 id="collection-terms-title" className="m-[0] collection-heading-h4 text-text-hi">
             Điều khoản
           </h2>
-          <button
-            type="button"
-            className="ml-auto grid place-items-center w-tap-min h-tap-min rounded-md [border:1px_solid_var(--border)] [background:var(--surface-2)] text-text-hi cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] [&_svg]:[transition:transform_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:border-brand-accent hover:[transform:scale(1.05)] hover:[&_svg]:[transform:scale(1.1)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:[&_svg]:[transition:none] motion-reduce:hover:[transform:none] motion-reduce:hover:[&_svg]:[transform:none]"
-            onClick={() => setTermsOpen(false)}
-            aria-label="Đóng"
-          >
-            <Icon name="close" size={20} />
-          </button>
+          <CloseButton onClick={() => setTermsOpen(false)} />
         </div>
         <div className="max-h-[min(85vh,calc(92vh-108px))] overflow-y-auto [-webkit-overflow-scrolling:touch] p-space-3">
           <CollectionTerms />
@@ -317,11 +325,9 @@ export function CollectionApp({ ports, onFireActivity, onCompleteSet, onReset }:
       </Overlay>
 
       {/* ══ ZONE 2 · BỘ SƯU TẬP — contract. Rewards live only here. ══ */}
-      <section className="mt-space-4 grid grid-cols-[minmax(0,1fr)] gap-space-2 min-w-[0]" aria-label="Bộ sưu tập">
-        <div className="collection-collection-plate grid grid-cols-[1fr_auto_1fr] items-center gap-space-2 [margin:var(--space-4)_0_var(--space-2)]">
-          <span className="collection-collection-plate-wing" aria-hidden />
-          <h2 className="m-[0] [padding:var(--space-2)_var(--space-4)] rounded-md [border:1px_solid_var(--brand-accent-hairline)] [background:var(--surface-2)] text-t-sm font-weight-bold tracking-[0.14em] text-brand-accent-fg whitespace-nowrap">BỘ SƯU TẬP</h2>
-          <span className="collection-collection-plate-wing" aria-hidden />
+      <section className="hp-section" aria-label="Bộ sưu tập">
+        <div className="hp-head">
+          <h2 className="hp-head-title">BỘ SƯU TẬP</h2>
         </div>
         {/* The section header line: what the rails are, and the way into the
             player's own inventory. The entry was a full-width row here, which
@@ -333,18 +339,20 @@ export function CollectionApp({ ports, onFireActivity, onCompleteSet, onReset }:
             of those, and the page already exists with all four. The count is
             DISTINCT cards; no denominator, because the universe size is
             and unruled. */}
-        <div className="flex items-start justify-between gap-space-3 flex-wrap mb-space-3 [@media(max-width:1023px)]:pr-[calc(48px+var(--space-2))]">
+        <div className="flex items-center justify-between gap-space-3 flex-wrap">
           <p className="m-[0] text-t-micro text-text-dim leading-lh-body flex-[1_1_240px]">
             Đủ toàn bộ thẻ trong bộ mới đổi được thưởng. Số liệu demo — tỷ lệ và
             phần thưởng là tạm tính, chưa phải tỷ lệ công bố.
           </p>
-          <Link className="inline-flex items-center gap-space-2 min-h-tap-min [padding:0_var(--space-4)] [border:1px_solid_var(--border)] rounded-md [background:var(--surface)] text-text-hi text-t-sm font-weight-semi no-underline whitespace-nowrap flex-[0_0_auto] ml-auto [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] [&_svg]:[transition:transform_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:border-brand-accent hover:[transform:scale(1.05)] hover:[&_svg]:[transform:scale(1.1)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:[&_svg]:[transition:none] motion-reduce:hover:[transform:none] motion-reduce:hover:[&_svg]:[transform:none]" href="/bo-suu-tap/cua-toi">
+          <Link className="hp-head-link gap-space-2 ml-auto text-t-sm font-weight-semi text-text-hi whitespace-nowrap" href="/bo-suu-tap/cua-toi">
             <Icon name="card" size={16} />
             <span>Thẻ của tôi</span>
-            <span className="[padding:2px_var(--space-2)] rounded-pill [background:var(--tint)] text-text-hi font-weight-bold tabular-nums">{heldById.size}</span>
-            <Icon name="chevronRight" size={14} />
+            <Badge tone="neutral" className="tabular-nums">{heldById.size}</Badge>
+            <Icon name="chevronRight" size={14} className="hp-head-chevron" />
           </Link>
         </div>
+
+        <Card className="p-[0]">
 
         {rails.map(({ set, cards, owned, remaining }) => {
           const complete = remaining === 0;
@@ -360,7 +368,9 @@ export function CollectionApp({ ports, onFireActivity, onCompleteSet, onReset }:
               /* The anchor `CardDetail`'s `Có trong:` links target. Without it
                  those links land at the top of this page instead of the rail. */
               id={set.id}
-              className={`[--rail-pad:var(--space-4)] min-[900px]:[--rail-pad:var(--space-5)] min-w-[0] rounded-lg [padding:var(--rail-pad)_0] [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard)] hover:[transform:scale(1.02)] motion-reduce:[transition:none] motion-reduce:hover:[transform:none] ${pulsed.includes(set.id) ? "[border:1px_solid_var(--brand-accent)] [background:var(--surface-hover)]" : "[border:1px_solid_var(--brand-accent-hairline)] [background:var(--surface)]"}`}
+              /* One row of the collection panel: hairline-divided, never a
+                 card of its own. A rail the last card joined lights up. */
+              className={`[--rail-pad:var(--space-4)] min-[900px]:[--rail-pad:var(--space-5)] min-w-[0] [padding:var(--rail-pad)_0] [border-top:1px_solid_var(--border)] first:[border-top:0] [transition:background-color_var(--dur-fast)_var(--ease-standard)] motion-reduce:[transition:none] ${pulsed.includes(set.id) ? "[background:var(--surface-hover)]" : ""}`}
             >
               <header className="[padding:0_var(--rail-pad)] grid grid-cols-[minmax(0,1fr)] gap-space-2">
                 <div className="flex items-baseline justify-between gap-space-2">
@@ -401,13 +411,16 @@ export function CollectionApp({ ports, onFireActivity, onCompleteSet, onReset }:
                   a set you cannot exchange says so by being unavailable, not
                   by explaining itself. */}
               <div className="[padding:var(--space-3)_var(--rail-pad)_0] [&>*]:w-full">
-                <button
-                  className="min-h-tap-min [padding:0_var(--space-4)] rounded-md text-t-sm font-weight-semi cursor-pointer [border:1px_solid_var(--brand-accent-hairline)] [background:var(--tint)] text-text-hi [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:not-disabled:[background:var(--surface-hover)] hover:not-disabled:[transform:scale(1.05)] disabled:[background:var(--surface-disabled)] disabled:text-text-dim disabled:border-border disabled:cursor-not-allowed focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:not-disabled:[transform:none] hover:not-disabled:border-brand-accent"
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  fullWidth
+                  className="hp-btn-ghost"
                   onClick={() => proposeClaim(set.id)}
                   disabled={busy || !complete}
                 >
                   Đổi thưởng
-                </button>
+                </Button>
                 {times > 0 && (
                   <span className="text-t-micro text-text-dim tabular-nums self-center">Đã đổi {times} lần</span>
                 )}
@@ -415,16 +428,17 @@ export function CollectionApp({ ports, onFireActivity, onCompleteSet, onReset }:
             </article>
           );
         })}
+        </Card>
       </section>
 
-      <div className="flex items-center gap-space-2 mt-space-5 pt-space-3 [border-top:1px_dashed_var(--border)]">
+      <div className="flex flex-wrap items-center gap-space-2 pt-space-3 [border-top:1px_dashed_var(--border)]">
         <span className="text-t-micro uppercase tracking-[0.1em] text-text-dim">Demo</span>
-        <button className="min-h-tap-min [padding:0_var(--space-4)] rounded-md text-t-sm font-weight-semi cursor-pointer [border:1px_solid_var(--border)] [background:var(--surface-2)] text-text [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:not-disabled:[background:var(--surface-hover)] hover:not-disabled:[transform:scale(1.05)] disabled:[background:var(--surface-disabled)] disabled:text-text-dim disabled:border-border disabled:cursor-not-allowed focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:not-disabled:[transform:none]" onClick={onFireActivity}>+1 lượt mở</button>
+        <Button variant="ghost" size="sm" className="hp-btn-ghost" onClick={onFireActivity}>+1 lượt mở</Button>
         {/* Reaches the completed/claimable case in one click instead of ~60
             opens. It grants CARDS, never the reward — the exchange is still a
             deliberate action the player takes. */}
-        <button className="min-h-tap-min [padding:0_var(--space-4)] rounded-md text-t-sm font-weight-semi cursor-pointer [border:1px_solid_var(--border)] [background:var(--surface-2)] text-text [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:not-disabled:[background:var(--surface-hover)] hover:not-disabled:[transform:scale(1.05)] disabled:[background:var(--surface-disabled)] disabled:text-text-dim disabled:border-border disabled:cursor-not-allowed focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:not-disabled:[transform:none]" onClick={onCompleteSet}>Hoàn thành 1 bộ</button>
-        <button className="min-h-tap-min [padding:0_var(--space-4)] rounded-md text-t-sm font-weight-semi cursor-pointer [border:1px_solid_var(--border)] [background:var(--surface-2)] text-text [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:not-disabled:[background:var(--surface-hover)] hover:not-disabled:[transform:scale(1.05)] disabled:[background:var(--surface-disabled)] disabled:text-text-dim disabled:border-border disabled:cursor-not-allowed focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:not-disabled:[transform:none]" onClick={onReset}>Đặt lại</button>
+        <Button variant="ghost" size="sm" className="hp-btn-ghost" onClick={onCompleteSet}>Hoàn thành 1 bộ</Button>
+        <Button variant="ghost" size="sm" className="hp-btn-ghost" onClick={onReset}>Đặt lại</Button>
       </div>
 
       {/* History, opened by the stage's zero-argument callback. It carries a
@@ -439,14 +453,7 @@ export function CollectionApp({ ports, onFireActivity, onCompleteSet, onReset }:
           <h2 id="collection-history-title" className="m-[0] collection-heading-h4 text-text-hi">
             Lịch sử
           </h2>
-          <button
-            type="button"
-            className="ml-auto grid place-items-center w-tap-min h-tap-min rounded-md [border:1px_solid_var(--border)] [background:var(--surface-2)] text-text-hi cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] [&_svg]:[transition:transform_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:border-brand-accent hover:[transform:scale(1.05)] hover:[&_svg]:[transform:scale(1.1)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:[&_svg]:[transition:none] motion-reduce:hover:[transform:none] motion-reduce:hover:[&_svg]:[transform:none]"
-            onClick={() => setHistoryOpen(false)}
-            aria-label="Đóng"
-          >
-            <Icon name="close" size={20} />
-          </button>
+          <CloseButton onClick={() => setHistoryOpen(false)} />
         </div>
         <div className="max-h-[min(85vh,calc(92vh-108px))] overflow-y-auto [-webkit-overflow-scrolling:touch] p-space-3">
           {/* Mounted only while open, so it re-reads the trace on every open
@@ -456,7 +463,7 @@ export function CollectionApp({ ports, onFireActivity, onCompleteSet, onReset }:
           )}
           <p className="[margin:var(--space-3)_0_0] pt-space-3 [border-top:1px_dashed_var(--border)] text-center">
             <Link
-              className="text-text-hi text-t-sm font-weight-semi no-underline hover:underline focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px]"
+              className="inline-flex items-center min-h-tap-min text-text-hi text-t-sm font-weight-semi no-underline hover:underline focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px]"
               href="/bo-suu-tap/cua-toi?tab=lich-su"
               onClick={() => setHistoryOpen(false)}
             >

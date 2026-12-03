@@ -1,13 +1,13 @@
 /* ============================================================================
  * Dropdown / Popover — the focus-trapped overlay anchored to a trigger.
- * The base for Select/DatePicker and the Wallet/Member/Category panels.
- * Opened by tap/click/focus — NEVER hover-only (matches CategoryRail). Esc
+ * The base for the message, restricted-game and rate filter menus.
+ * Opened by tap/click/focus — NEVER hover-only. Esc
  * closes + returns focus to trigger; outside-click closes; `aria-expanded` on
  * the trigger. Panel reads --surface-3 / --z-dropdown / --radius-md.
  *
  * Self-contained: render a trigger node via `renderTrigger`, the panel via
  * `children`. The component owns open-state wiring + the a11y contract so
- * Select/DatePicker/WalletDropdown compose it without re-implementing it.
+ * its callers compose it without re-implementing it.
  * ==========================================================================*/
 
 "use client";

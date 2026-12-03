@@ -20,6 +20,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { AuditEntry, CollectionPorts } from "@/lib/collection";
 import { cardById, setById } from "@/lib/collection/fixtures/epl";
+import { Badge, Button, type BadgeTone } from "@/ui";
 
 const PLAYER = "demo-player";
 
@@ -84,9 +85,9 @@ export function CollectionHistory({ ports, nonce }: Props) {
     return (
       <div className="grid gap-space-2 justify-items-center">
         <p className="m-[0] text-t-sm text-text-dim text-center [padding:var(--space-3)_0]">Không tải được lịch sử.</p>
-        <button type="button" className="justify-self-center min-h-tap-min [padding:0_var(--space-4)] rounded-md [border:1px_solid_var(--border)] [background:var(--surface-2)] text-text text-t-sm font-weight-semi cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:not-disabled:[background:var(--surface-hover)] hover:not-disabled:[transform:scale(1.05)] disabled:[background:var(--surface-disabled)] disabled:text-text-dim disabled:cursor-not-allowed focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:not-disabled:[transform:none]" onClick={() => void loadFirst()}>
+        <Button variant="ghost" size="sm" className="hp-btn-ghost justify-self-center" onClick={() => void loadFirst()}>
           Thử lại
-        </button>
+        </Button>
       </div>
     );
   }
@@ -104,14 +105,15 @@ export function CollectionHistory({ ports, nonce }: Props) {
       </ul>
 
       {cursor && (
-        <button
-          type="button"
-          className="justify-self-center min-h-tap-min [padding:0_var(--space-4)] rounded-md [border:1px_solid_var(--border)] [background:var(--surface-2)] text-text text-t-sm font-weight-semi cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:not-disabled:[background:var(--surface-hover)] hover:not-disabled:[transform:scale(1.05)] disabled:[background:var(--surface-disabled)] disabled:text-text-dim disabled:cursor-not-allowed focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:not-disabled:[transform:none]"
+        <Button
+          variant="ghost"
+          size="sm"
+          className="hp-btn-ghost justify-self-center"
           onClick={() => void loadMore()}
           disabled={more}
         >
           {more ? "Đang tải…" : "Xem thêm"}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -126,7 +128,7 @@ function LogRow({ entry }: { entry: AuditEntry }) {
   const { label, detail, kind } = describe(entry);
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-space-2 [padding:var(--space-2)_0] [border-bottom:1px_solid_var(--border)] last:[border-bottom:0]">
-      <span className={`text-t-micro font-weight-semi [padding:3px_var(--space-2)] rounded-pill [border:1px_solid_var(--border)] whitespace-nowrap ${{ earn: "text-text-hi", draw: "text-win", dupe: "text-caution", reward: "text-brand-accent-fg", info: "text-text-dim" }[kind]}`}>{label}</span>
+      <Badge tone={TONE[kind]} className="whitespace-nowrap">{label}</Badge>
       <span className="text-t-sm text-text wrap-anywhere leading-lh-tight">{detail}</span>
       <time className="text-t-micro text-text-dim tabular-nums whitespace-nowrap" dateTime={entry.at}>
         {formatTime(entry.at)}
@@ -136,6 +138,15 @@ function LogRow({ entry }: { entry: AuditEntry }) {
 }
 
 type Kind = "earn" | "draw" | "dupe" | "reward" | "info";
+
+/** One badge per row; its tone carries the kind. */
+const TONE: Record<Kind, BadgeTone> = {
+  earn: "neutral",
+  draw: "win",
+  dupe: "caution",
+  reward: "gold",
+  info: "neutral",
+};
 
 function describe(e: AuditEntry): { label: string; detail: string; kind: Kind } {
   const card = cardById(e.subjectId);

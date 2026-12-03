@@ -62,64 +62,76 @@ export function CommissionPanel({
   // held figure (ivory money role): real data only (sum of live rows), omitted when none.
   const held = allowed ? sumHeld(commissions) : null;
 
+  const noRows = allowed && commissions.length === 0;
+  // the honest empty state sits in the section as its own state block, never
+  // inside the panel; the panel carries the held row, the guest prompt or rows.
+  const showEmpty = noRows && !hideEmpty;
+  const showPanel = showHeldRow || !noRows;
+
   return (
-    <Card variant="default" className="flex flex-col gap-space-4 p-card-pad">
-      <h2 className="promo-type-h4 text-text-hi">{t.commissionPanelTitle}</h2>
+    <section className="hp-section" aria-label={t.commissionPanelTitle}>
+      <div className="hp-head">
+        <h2 className="hp-head-title">{t.commissionPanelTitle}</h2>
+      </div>
 
-      {/* Held-commission head row — opt-in (/gioi-thieu). The ivory held total
-          renders ONLY when there is real data; the details link has no route so
-          it stays low-salience and non-navigating (never an invented dest). */}
-      {showHeldRow && (
-        <div className="flex items-center justify-between gap-space-3 flex-wrap">
-          <span className="inline-flex items-baseline gap-space-2 min-w-[0]">
-            <span className="text-t-sm text-text-mid">{t.commissionHeldLabel}</span>
-            {held && (
-              <MoneyValue value={held} />
-            )}
-          </span>
-          <span className="inline-flex items-center gap-space-1 text-t-sm text-brand-accent-fg whitespace-nowrap" aria-disabled="true">
-            {t.commissionDetailsLink}
-            <Icon name="chevronRight" size={14} />
-          </span>
-        </div>
+      {showEmpty && (
+        <EmptyState
+          icon="referral"
+          title={t.commissionEmptyTitle}
+          message={t.commissionEmptyMessage}
+        />
       )}
 
-      {!allowed ? (
-        <div className="flex flex-col items-start gap-space-3">
-          <p className="text-t-sm text-text-mid">{t.commissionGuestPrompt}</p>
-          <Button variant="primary" size="sm" onClick={() => promptAuth()}>
-            {vi.auth.login}
-          </Button>
-        </div>
-      ) : commissions.length === 0 ? (
-        hideEmpty ? null : (
-          <EmptyState
-            icon="referral"
-            title={t.commissionEmptyTitle}
-            message={t.commissionEmptyMessage}
-          />
-        )
-      ) : (
-        <ul className="flex flex-col gap-space-1 list-none m-[0] p-[0]">
-          {commissions.map((c) => (
-            <li key={c.id} className="flex items-center justify-between gap-space-3 py-space-3 px-[0] border-b border-b-border last:[border-bottom:0]">
-              <div className="flex flex-col gap-space-1 min-w-[0]">
-                <span className="text-t-body text-text-hi font-weight-semi">{c.referredName}</span>
-                <span className="text-t-micro text-text-mid">{formatWhen(c.at)}</span>
-              </div>
-              <div className="flex flex-col items-end gap-space-1">
-                <span className="text-t-micro text-text-mid inline-flex gap-space-1">
-                  {t.commissionRowTurnover} <MoneyValue value={c.turnover} />
-                </span>
-                <span className="text-t-sm text-text-mid inline-flex items-baseline gap-space-1">
-                  {t.commissionRowCommission}{" "}
-                  <MoneyValue value={c.commission} />
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
+      {showPanel && (
+        <Card variant="default" className="flex flex-col gap-space-4 p-card-pad">
+          {/* Held-commission head row — opt-in (/gioi-thieu). The ivory held total
+              renders ONLY when there is real data; the details link has no route so
+              it stays low-salience and non-navigating (never an invented dest). */}
+          {showHeldRow && (
+            <div className="flex items-center justify-between gap-space-3 flex-wrap">
+              <span className="inline-flex items-baseline gap-space-2 min-w-[0]">
+                <span className="text-t-sm text-text-mid">{t.commissionHeldLabel}</span>
+                {held && (
+                  <MoneyValue value={held} />
+                )}
+              </span>
+              <span className="inline-flex items-center gap-space-1 text-t-sm text-brand-accent-fg whitespace-nowrap" aria-disabled="true">
+                {t.commissionDetailsLink}
+                <Icon name="chevronRight" size={14} />
+              </span>
+            </div>
+          )}
+
+          {!allowed ? (
+            <div className="flex flex-col items-start gap-space-3">
+              <p className="text-t-sm text-text-mid">{t.commissionGuestPrompt}</p>
+              <Button variant="ghost" size="sm" className="hp-btn-ghost" onClick={() => promptAuth()}>
+                {vi.auth.login}
+              </Button>
+            </div>
+          ) : noRows ? null : (
+            <ul className="flex flex-col gap-space-1 list-none m-[0] p-[0]">
+              {commissions.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-space-3 py-space-3 px-[0] border-b border-b-border last:[border-bottom:0]">
+                  <div className="flex flex-col gap-space-1 min-w-[0]">
+                    <span className="text-t-body text-text-hi font-weight-semi">{c.referredName}</span>
+                    <span className="text-t-micro text-text-mid">{formatWhen(c.at)}</span>
+                  </div>
+                  <div className="flex flex-col items-end gap-space-1">
+                    <span className="text-t-micro text-text-mid inline-flex gap-space-1">
+                      {t.commissionRowTurnover} <MoneyValue value={c.turnover} />
+                    </span>
+                    <span className="text-t-sm text-text-mid inline-flex items-baseline gap-space-1">
+                      {t.commissionRowCommission}{" "}
+                      <MoneyValue value={c.commission} />
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
       )}
-    </Card>
+    </section>
   );
 }

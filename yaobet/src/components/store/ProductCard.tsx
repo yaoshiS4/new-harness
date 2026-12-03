@@ -30,7 +30,7 @@ import { useState } from "react";
 import type { Product } from "@/lib/types";
 import { vi } from "@/lib/i18n";
 import { formatVnd, formatCount } from "@/lib/format";
-import { Card, Button, Countdown, Icon } from "@/ui";
+import { Badge, Card, Button, Countdown, Icon } from "@/ui";
 import { isCooldownRunning, resolveBranch } from "@/lib/store/escalation";
 
 export interface ProductCardProps {
@@ -45,10 +45,11 @@ export interface ProductCardProps {
   onRedeem: (product: Product) => void;
 }
 
-/** Terse per-state CTA descriptor (verbose both-numbers button = dialog only). */
+/** Terse per-state CTA descriptor (verbose both-numbers button = dialog only).
+ *  Every state renders the outlined ghost: a grid of cards is many controls in
+ *  one view, so none of them is a filled gold button. */
 interface Cta {
   label: string;
-  variant: "gold" | "ghost";
   disabled: boolean;
 }
 
@@ -96,7 +97,7 @@ export function ProductCard({ product, points, allowed, onRedeem }: ProductCardP
     <Card variant="product" className="flex flex-col gap-[0] p-[0] w-full h-full min-w-[0] overflow-hidden">
       <div className="relative aspect-[3/2] overflow-hidden [background:var(--surface-2)]">
         {imgFailed ? (
-          <div className="flex flex-col items-center justify-center gap-space-2 w-full h-full p-space-3 [background:var(--surface-2)] [border:1px_solid_var(--brand-accent-hairline)] text-center" aria-label={product.name}>
+          <div className="flex flex-col items-center justify-center gap-space-2 w-full h-full p-space-3 [background:var(--surface-2)] text-center" aria-label={product.name}>
             <Icon name="gift" size={28} className="text-brand-accent-fg opacity-[0.7]" aria-hidden />
             <span className="text-t-micro text-text-mid leading-lh-tight line-clamp-2 [line-clamp:2]">{product.name}</span>
           </div>
@@ -115,9 +116,7 @@ export function ProductCard({ product, points, allowed, onRedeem }: ProductCardP
             on a narrow card, so the two pills never overlap. */}
         <div className="absolute top-space-2 left-space-2 right-space-2 flex flex-wrap items-start justify-between gap-space-1">
         {/* TOP-LEFT tag — category, OR the single "Tạm hết" sold-out signal. */}
-        <span className="py-[2px] px-space-2 rounded-pill [background:var(--surface)] [border:1px_solid_var(--border)] text-text-mid text-t-micro font-weight-semi leading-[1.4]">
-          {soldOut ? vi.store.soldOutTag : categoryTag}
-        </span>
+        <Badge tone="neutral">{soldOut ? vi.store.soldOutTag : categoryTag}</Badge>
 
         {/* TOP-RIGHT gold-P coin badge — the BASE points price (never escalated). */}
         <span className="ml-auto inline-flex items-center gap-space-1 py-[2px] pr-space-2 pl-space-1 rounded-pill [background:var(--canvas)] [border:1px_solid_var(--brand-accent-hairline)] text-brand-accent-fg font-weight-bold text-t-sm tabular-nums leading-[1]">
@@ -166,8 +165,8 @@ export function ProductCard({ product, points, allowed, onRedeem }: ProductCardP
         </div>
 
         <Button
-          className="mt-auto"
-          variant={cta.variant}
+          className="mt-auto hp-btn-ghost"
+          variant="ghost"
           size="sm"
           fullWidth
           disabled={cta.disabled}
@@ -193,16 +192,16 @@ function resolveCta(s: {
   shortLabel: string;
 }): Cta {
   if (s.soldOut) {
-    return { label: vi.store.ctaSoldOut, variant: "ghost", disabled: true };
+    return { label: vi.store.ctaSoldOut, disabled: true };
   }
   if (s.atLimit) {
-    return { label: vi.store.ctaLimitReached, variant: "ghost", disabled: true };
+    return { label: vi.store.ctaLimitReached, disabled: true };
   }
   if (!s.allowed) {
-    return { label: vi.store.ctaLoginToRedeem, variant: "gold", disabled: false };
+    return { label: vi.store.ctaLoginToRedeem, disabled: false };
   }
   if (s.insufficient) {
-    return { label: s.shortLabel, variant: "ghost", disabled: true };
+    return { label: s.shortLabel, disabled: true };
   }
-  return { label: vi.store.ctaRedeem, variant: "gold", disabled: false };
+  return { label: vi.store.ctaRedeem, disabled: false };
 }

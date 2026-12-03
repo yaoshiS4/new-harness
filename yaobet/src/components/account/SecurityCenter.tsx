@@ -51,44 +51,42 @@ export function SecurityCenter({ index, verification }: SecurityCenterProps) {
   const toggle = (id: ControlId) => setOpen((cur) => (cur === id ? null : id));
 
   return (
-    <section className="min-w-[0]" aria-label={vi.account.securityCenter}>
-      <Card variant="default" className="flex flex-col gap-space-5 p-card-pad">
-        {/* header + score bar ----------------------------------------- */}
-        <header className="flex flex-col gap-space-4">
-          <div className="flex items-start gap-space-2">
-            <Icon name="shield" size={24} className="text-brand-accent-fg flex-[0_0_auto] mt-[2px]" />
-            <div className="flex flex-col gap-space-1 min-w-[0]">
-              <h2 className="text-t-h1 font-(family-name:--type-h2-family) font-weight-semi text-text-hi">{vi.account.securityCenter}</h2>
-              <p className="text-t-sm text-text-mid">{vi.account.securitySubtitle}</p>
-            </div>
-          </div>
+    <section className="hp-section" aria-label={vi.account.securityCenter}>
+      <header className="hp-head">
+        <Icon name="shield" size={24} className="text-brand-accent-fg flex-[0_0_auto]" />
+        <div className="flex flex-col gap-space-1 min-w-[0]">
+          <h2 className="hp-head-title">{vi.account.securityCenter}</h2>
+          <p className="text-t-sm text-text-mid">{vi.account.securitySubtitle}</p>
+        </div>
+      </header>
 
-          <div className="flex flex-col gap-space-2 p-card-pad-sm [background:var(--surface-2)] rounded-lg">
-            <div className="flex items-center justify-between gap-space-3">
-              <span className="text-t-sm text-text-mid">{vi.account.securityScore}</span>
-              <span className="inline-flex items-baseline gap-space-2">
-                <span className="text-t-h2 font-weight-bold font-brand-font-num text-brand-accent-fg">{index.score}</span>
-                <span className="text-t-micro text-text-dim">/ 100</span>
-                <Badge tone={band.tone} variant="subtle">
-                  {band.label}
-                </Badge>
-              </span>
-            </div>
-            <div
-              className="h-[8px] rounded-pill [background:var(--tint)] overflow-hidden"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={index.score}
-              aria-label={vi.account.securityScore}
-            >
-              <span className="block h-full rounded-pill [background:var(--brand-accent)] [transition:width_var(--dur-slow)_var(--ease-entrance)]" style={{ width: `${index.score}%` }} />
-            </div>
+      <Card variant="default" className="flex flex-col gap-space-2">
+        {/* score bar --------------------------------------------------- */}
+        <div className="flex flex-col gap-space-2 pb-space-4 border-b border-b-border">
+          <div className="flex items-center justify-between gap-space-3">
+            <span className="text-t-sm text-text-mid">{vi.account.securityScore}</span>
+            <span className="inline-flex items-baseline gap-space-2">
+              <span className="text-t-h2 font-weight-bold font-brand-font-num text-brand-accent-fg">{index.score}</span>
+              <span className="text-t-micro text-text-dim">/ 100</span>
+              <Badge tone={band.tone} variant="subtle">
+                {band.label}
+              </Badge>
+            </span>
           </div>
-        </header>
+          <div
+            className="h-[8px] rounded-pill [background:var(--tint)] overflow-hidden"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={index.score}
+            aria-label={vi.account.securityScore}
+          >
+            <span className="block h-full rounded-pill [background:var(--brand-accent)] [transition:width_var(--dur-slow)_var(--ease-entrance)]" style={{ width: `${index.score}%` }} />
+          </div>
+        </div>
 
-        {/* security controls ------------------------------------------ */}
-        <ul className="flex flex-col gap-space-3 m-[0] p-[0] list-none">
+        {/* security controls: one list, rows split by hairlines -------- */}
+        <ul className="flex flex-col m-[0] p-[0] list-none">
           <SecurityControl
             id="login"
             icon="lock"
@@ -164,10 +162,10 @@ function SecurityControl({
 }) {
   const panelId = `sec-panel-${id}`;
   return (
-    <li className="border border-border rounded-lg [background:var(--surface-2)] overflow-hidden">
+    <li className="border-t border-t-border first:border-t-0">
       <button
         type="button"
-        className="group flex flex-wrap items-center gap-space-3 w-full min-h-tap-min py-space-3 px-card-pad-sm [background:transparent] [border:0] text-left cursor-pointer text-text-hi hover:[background:var(--tint)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[-2px]"
+        className="group flex flex-wrap items-center gap-space-3 w-full min-h-tap-min py-space-3 px-[0] [background:transparent] [border:0] rounded-md text-left cursor-pointer text-text-hi focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2"
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={onToggle}
@@ -193,7 +191,7 @@ function SecurityControl({
         </span>
       </button>
       {isOpen && (
-        <div id={panelId} role="region" className="p-card-pad-sm border-t border-t-border">
+        <div id={panelId} role="region" className="pt-space-1 pb-space-4">
           {children}
         </div>
       )}
@@ -220,7 +218,7 @@ function ChangePasswordForm({ fields }: { fields: string[] }) {
 
       <button
         type="button"
-        className="inline-flex items-center gap-space-1 self-start py-space-1 px-[0] [background:transparent] [border:0] text-text-mid text-t-micro cursor-pointer hover:text-brand-accent-fg"
+        className="inline-flex items-center gap-space-1 self-start min-h-tap-min px-[0] [background:transparent] [border:0] text-text-mid text-t-micro cursor-pointer hover:text-brand-accent-fg"
         onClick={() => setShow((s) => !s)}
         aria-pressed={show}
       >

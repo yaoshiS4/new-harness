@@ -22,9 +22,6 @@ export type { BadgeProps, BadgeTone } from "./Badge/Badge";
 export { Pill } from "./Pill/Pill";
 export type { PillProps } from "./Pill/Pill";
 
-export { Sheet } from "./Sheet/Sheet";
-export type { SheetProps } from "./Sheet/Sheet";
-
 export { Modal } from "./Modal/Modal";
 export type { ModalProps, ModalSize } from "./Modal/Modal";
 

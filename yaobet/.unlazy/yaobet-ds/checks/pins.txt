@@ -30,3 +30,5 @@
 .unlazy/yaobet-rebuild/checks/boxes.json:166
 .unlazy/yaobet-rebuild/checks/boxes.json:169
 .unlazy/yaobet-rebuild/checks/a11-allow.txt:5
+.unlazy/yaobet-rebuild/checks/F1.sh:7-8
+.unlazy/yaobet-rebuild/genplan.py:450-451

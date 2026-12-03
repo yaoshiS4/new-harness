@@ -1,7 +1,8 @@
 /* ============================================================================
  * Yaobet — [data-theme] hook
  * ----------------------------------------------------------------------------
- * The default (no [data-theme]) is Wine-Gold, authored on :root in tokens.css.
+ * The default (no [data-theme]) is the home palette, authored on :root in
+ * tokens.css for every route.
  * [data-theme="obsidian"] is opt-in: <html> does not carry it, so nothing in
  * this block applies unless a page sets the attribute. Any theme re-points
  * GROUP-A surface/text tokens here (NOT in brands.css). Brand and theme are

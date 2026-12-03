@@ -1,0 +1,1188 @@
+/* ============================================================================
+ * Home chrome: header, wallet pill, footer, dock and mobile tab bar of the
+ * home route. Every rule hangs off [data-skin='home'] (the element HomeChrome
+ * renders), or off :root:has([data-skin='home']) for the page root, the body
+ * and the sheet that is portalled to the body, so nothing here can match on
+ * another route. Breakpoints: 768 and 1024. Colours are semantic or --home-*
+ * tokens only; motion is transform and opacity.
+ * ==========================================================================*/
+
+/* ---- Page root ----------------------------------------------------------- */
+
+/* A sticky header needs the body not to be a scroll container. */
+:root:has([data-skin='home']) body {
+  overflow-x: clip;
+}
+
+.home-chrome[data-skin='home'] {
+  position: relative;
+  min-width: 0;
+}
+
+/* Up to 1500 wide the dock would sit over the content container, so the
+ * chrome keeps a right gutter for it: the dock, its offset and a gap. */
+@media (min-width: 1024px) and (max-width: 1499px) {
+  .home-chrome[data-skin='home'] {
+    padding-right: var(--home-dock-gutter);
+  }
+}
+
+/* Focus and scroll-into-view never rest a control under the sticky header.
+ * From 768 the header has no fixed height, so the padding is its measured
+ * height, plus the nav padding as clearance for the focus ring. */
+@media (min-width: 768px) {
+  :root:has([data-skin='home']) {
+    scroll-padding-top: calc(var(--home-header-sticky-h) + var(--home-nav-pad-y));
+  }
+}
+
+@media (max-width: 767px) {
+  /* Clears the fixed tab bar, including the safe-area inset. */
+  :root:has([data-skin='home']) body {
+    padding-bottom: calc(var(--home-body-pad-bottom) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The one-row header, and the floating pair at the bottom. */
+  :root:has([data-skin='home']) {
+    scroll-padding-top: var(--home-header-h);
+    scroll-padding-bottom: var(--home-scroll-pad-bottom);
+  }
+}
+
+/* ---- Shared pieces ------------------------------------------------------- */
+
+[data-skin='home'] .home-chrome-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-skin='home'] .home-chrome-skip {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-toast);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--home-radius-button);
+  background: var(--surface);
+  color: var(--text-hi);
+  font-size: var(--t-sm);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+[data-skin='home'] .home-chrome-skip:focus-visible {
+  transform: none;
+}
+
+[data-skin='home'] .home-chrome-skip:focus-visible,
+[data-skin='home'] .home-chrome-logo:focus-visible,
+[data-skin='home'] .home-chrome-search:focus-visible,
+[data-skin='home'] .home-chrome-btn:focus-visible,
+[data-skin='home'] .home-chrome-slip:focus-visible,
+[data-skin='home'] .home-chrome-bell:focus-visible,
+[data-skin='home'] .home-chrome-wallet-btn:focus-visible,
+[data-skin='home'] .home-chrome-deposit:focus-visible,
+[data-skin='home'] .home-chrome-link-btn:focus-visible,
+[data-skin='home'] .home-chrome-text-link:focus-visible,
+[data-skin='home'] .home-chrome-nav-item:focus-visible,
+[data-skin='home'] .home-chrome-footer-link:focus-visible,
+[data-skin='home'] .home-chrome-fab:focus-visible,
+[data-skin='home'] .home-chrome-dock-btn:focus-visible,
+[data-skin='home'] .home-chrome-banner-close:focus-visible,
+[data-skin='home'] .home-chrome-mini-row:focus-visible,
+[data-skin='home'] .home-chrome-tab:focus-visible,
+:root:has([data-skin='home']) .home-chrome-sheet-close:focus-visible,
+:root:has([data-skin='home']) .home-chrome-sheet .home-chrome-mini-row:focus-visible,
+:root:has([data-skin='home']) .home-chrome-sheet .home-chrome-link-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+[data-skin='home'] .home-chrome-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+[data-skin='home'] .home-chrome-main:focus {
+  outline: none;
+}
+
+/* Buttons that are links. The one filled gold action of a member is the
+ * header's "Nạp" (see the wallet pill); every other gold action is outlined. */
+[data-skin='home'] .home-chrome-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--home-radius-button);
+  font-size: var(--t-sm);
+  font-weight: var(--weight-semi);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+[data-skin='home'] .home-chrome-btn-outline {
+  border-color: var(--home-border-gold);
+  color: var(--brand-accent-fg);
+}
+[data-skin='home'] .home-chrome-btn-outline:hover,
+[data-skin='home'] .home-chrome-btn-outline:active {
+  border-color: var(--brand-accent);
+}
+
+[data-skin='home'] .home-chrome-link-btn,
+:root:has([data-skin='home']) .home-chrome-sheet .home-chrome-link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-default);
+  border-radius: var(--home-radius-button);
+  background: transparent;
+  color: var(--text-hi);
+  font: inherit;
+  font-weight: var(--weight-semi);
+  cursor: pointer;
+}
+
+[data-skin='home'] .home-chrome-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: var(--text-mid);
+  font-size: var(--t-sm);
+  text-decoration: none;
+}
+[data-skin='home'] .home-chrome-text-link:hover {
+  color: var(--text-hi);
+}
+
+[data-skin='home'] .home-chrome-tag,
+:root:has([data-skin='home']) .home-chrome-sheet .home-chrome-tag {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--home-radius-chip);
+  color: var(--text-mid);
+  font-size: var(--t-micro);
+  line-height: var(--home-type-body-leading);
+  white-space: nowrap;
+}
+
+/* The loading bar has the box of the value it stands for. */
+[data-skin='home'] .home-chrome-bar {
+  flex: none;
+  height: var(--home-bar-h);
+}
+[data-skin='home'] .home-chrome-bar-amount {
+  width: var(--home-bar-amount-w);
+}
+
+/* Panels opened by a disclosure. */
+[data-skin='home'] .home-chrome-pop {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--home-shadow-pop);
+  animation: home-chrome-pop-in var(--dur-fast) var(--ease-entrance);
+}
+@keyframes home-chrome-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+/* ---- Header -------------------------------------------------------------- */
+
+[data-skin='home'] .home-chrome-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  border-bottom: 1px solid var(--home-border-subtle);
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(var(--home-header-blur));
+  backdrop-filter: blur(var(--home-header-blur));
+}
+
+[data-skin='home'] .home-chrome-header-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: var(--home-container);
+  height: var(--home-header-h);
+  margin: 0 auto;
+  padding: var(--home-header-pad-y) var(--home-pad-x) 0;
+}
+
+[data-skin='home'] .home-chrome-logo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+}
+[data-skin='home'] .home-chrome-logo-img {
+  display: block;
+  width: auto;
+  height: var(--home-logo);
+}
+
+[data-skin='home'] .home-chrome-search {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: var(--home-search-max);
+  height: var(--home-search-h);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--home-radius-search);
+  background: var(--surface);
+  color: var(--text-mid);
+  font-size: var(--t-sm);
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-standard);
+}
+[data-skin='home'] .home-chrome-search:hover {
+  border-color: var(--line-default);
+}
+[data-skin='home'] .home-chrome-search-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+[data-skin='home'] .home-chrome-actions {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+/* A hovered button grows by a twentieth; the extra step keeps the two guest
+ * buttons a full gap apart while one of them is hovered. */
+[data-skin='home'] .home-chrome-actions .ui-btn + .ui-btn {
+  margin-left: var(--space-1);
+}
+/* The guest "Đăng nhập": the outlined ghost of the home page. The shared ghost
+ * already has a 1px border, drawn transparent, so only its colour is set. */
+[data-skin='home'] .home-chrome-actions .ui-btn-ghost {
+  border-color: var(--home-border-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-skin='home'] .home-chrome-actions .ui-btn-ghost:hover:not(:disabled) {
+    border-color: var(--brand-accent);
+  }
+}
+/* The promo tag of "Đăng ký": a small text tag across the top edge of the
+ * button, which is the last item of the row. It is out of the flow and lets
+ * the pointer through, so the row, the button and its hit area are the same
+ * with it as without it. */
+[data-skin='home'] .home-chrome-register-tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translateY(-50%);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--home-border-gold);
+  border-radius: var(--home-radius-chip);
+  background: var(--header-bg);
+  color: var(--brand-accent-fg);
+  font-size: var(--home-t-badge);
+  line-height: var(--home-type-body-leading);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+[data-skin='home'] .home-chrome-slip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--home-live-border);
+  border-radius: var(--radius-pill);
+  color: var(--home-live-fg);
+  font-size: var(--t-sm);
+  font-weight: var(--weight-semi);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+[data-skin='home'] .home-chrome-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: var(--radius-pill);
+  color: var(--text-mid);
+}
+[data-skin='home'] .home-chrome-bell:hover {
+  color: var(--text-hi);
+}
+[data-skin='home'] .home-chrome-bell-icon {
+  display: inline-flex;
+  transform-origin: 50% 15%;
+}
+[data-skin='home'] .home-chrome-bell-count {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--home-count-bell);
+  height: var(--home-count-bell);
+  padding: 0 var(--space-1);
+  border: 2px solid var(--header-bg);
+  border-radius: var(--radius-pill);
+  background: var(--brand-accent);
+  color: var(--brand-on-accent);
+  font-family: var(--home-type-num-family);
+  font-size: var(--t-micro);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+/* While anything is unread the glyph rings and the count beats once per long
+ * cycle; the motion fills only the start of it and every cycle ends at rest,
+ * so dropping the class never strands the glyph mid-swing. The keyframes are
+ * the shared ones in shell.css. */
+[data-skin='home'] .home-chrome-bell-unread .home-chrome-bell-icon {
+  animation: bell-swing calc(var(--dur-slow) * 15) var(--ease-standard) infinite;
+}
+[data-skin='home'] .home-chrome-bell-unread .home-chrome-bell-count {
+  animation: badge-pulse calc(var(--dur-slow) * 15) var(--ease-standard) infinite;
+}
+
+/* ---- Wallet -------------------------------------------------------------- */
+
+/* One pill: the balance link on the left, the gold "Nạp" fused to its right
+ * end. The two are a gap apart inside the pill, so each keeps its own hit
+ * area; the pill's fill runs through the gap. */
+[data-skin='home'] .home-chrome-purse {
+  display: inline-flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  height: calc(var(--tap-min) - var(--space-1));
+  border: 1px solid var(--brand-accent-hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  transition: border-color var(--dur-fast) var(--ease-standard);
+}
+[data-skin='home'] .home-chrome-purse:has(.home-chrome-wallet-btn:hover) {
+  border-color: var(--brand-accent);
+}
+
+[data-skin='home'] .home-chrome-wallet {
+  position: relative;
+  display: inline-flex;
+}
+
+[data-skin='home'] .home-chrome-wallet-btn,
+[data-skin='home'] .home-chrome-deposit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+/* The pill is shorter than a tap; each part's hit area is grown back to 44. */
+[data-skin='home'] .home-chrome-wallet-btn::after,
+[data-skin='home'] .home-chrome-deposit::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--tap-min)) / 2) 0;
+}
+
+[data-skin='home'] .home-chrome-wallet-btn {
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--tap-min);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-hi);
+  font: inherit;
+  line-height: var(--lh-tight);
+  text-decoration: none;
+  cursor: pointer;
+}
+[data-skin='home'] .home-chrome-wallet-icon {
+  flex: none;
+  color: var(--brand-accent);
+}
+/* On the raised pill fill the muted copy takes the raised muted tone. */
+[data-skin='home'] .home-chrome-wallet-btn .home-chrome-tag {
+  color: var(--fg-muted-raised);
+}
+
+[data-skin='home'] .home-chrome-deposit {
+  flex: none;
+  padding: 0 var(--space-4);
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background-color: var(--brand-accent);
+  color: var(--brand-on-accent);
+  font-size: var(--t-body);
+  font-weight: var(--weight-semi);
+  line-height: var(--lh-tight);
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+[data-skin='home'] .home-chrome-deposit:hover {
+  background-color: var(--brand-accent-2);
+  transform: scale(1.05);
+}
+[data-skin='home'] .home-chrome-deposit:active {
+  background-color: var(--home-gold-pressed);
+  transform: none;
+}
+
+/* The zeroed durations remove the transitions but not a transform or a named
+ * animation, so both are switched off here as well. */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin='home'] .home-chrome-deposit:hover {
+    transform: none;
+  }
+  [data-skin='home'] .home-chrome-bell-unread .home-chrome-bell-icon,
+  [data-skin='home'] .home-chrome-bell-unread .home-chrome-bell-count {
+    animation: none;
+  }
+}
+
+[data-skin='home'] .home-chrome-wallet-amount {
+  font-family: var(--home-type-num-family);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: var(--t-sm);
+  font-weight: var(--weight-semi);
+}
+/* A paused balance stays on screen in the muted tone. */
+[data-skin='home'] .home-chrome-wallet[data-state='stale'] .home-chrome-wallet-amount {
+  color: var(--fg-muted-raised);
+}
+
+/* ---- Category nav -------------------------------------------------------- */
+
+[data-skin='home'] .home-chrome-nav {
+  max-width: var(--home-container);
+  margin: 0 auto;
+  padding: 0 var(--home-pad-x);
+}
+[data-skin='home'] .home-chrome-nav-list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 calc(var(--space-1) * -1);
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+}
+[data-skin='home'] .home-chrome-nav-list > li {
+  flex: none;
+}
+/* An edge fades while items lie beyond it. Only the alpha of the gradient is
+ * used; the colour is never painted. */
+[data-skin='home'] .home-chrome-nav-list[data-more='true'] {
+  -webkit-mask-image: linear-gradient(90deg, var(--text-hi) calc(100% - var(--space-8)), transparent);
+  mask-image: linear-gradient(90deg, var(--text-hi) calc(100% - var(--space-8)), transparent);
+}
+[data-skin='home'] .home-chrome-nav-list[data-less='true'] {
+  -webkit-mask-image: linear-gradient(270deg, var(--text-hi) calc(100% - var(--space-8)), transparent);
+  mask-image: linear-gradient(270deg, var(--text-hi) calc(100% - var(--space-8)), transparent);
+}
+[data-skin='home'] .home-chrome-nav-list[data-less='true'][data-more='true'] {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--text-hi) var(--space-8),
+    var(--text-hi) calc(100% - var(--space-8)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--text-hi) var(--space-8),
+    var(--text-hi) calc(100% - var(--space-8)),
+    transparent
+  );
+}
+[data-skin='home'] .home-chrome-nav-links-start {
+  margin-left: auto;
+}
+[data-skin='home'] .home-chrome-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-1) * 1.5);
+  min-height: var(--tap-min);
+  padding: var(--home-nav-pad-y) var(--space-1);
+  border-radius: var(--home-radius-chip);
+  color: var(--text-mid);
+  font-size: var(--t-sm);
+  line-height: var(--home-type-body-leading);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+[data-skin='home'] .home-chrome-nav-item:hover {
+  color: var(--text-hi);
+}
+/* The section that holds the route: the tab bar's current colour, plus a
+   bottom bar so the state does not rest on colour alone. A shadow, so the
+   item keeps its box. */
+[data-skin='home'] .home-chrome-nav-item.home-chrome-tab-current {
+  color: var(--brand-accent);
+  box-shadow: inset 0 -2px 0 var(--brand-accent);
+}
+[data-skin='home'] .home-chrome-nav-item:focus-visible {
+  outline-offset: -2px;
+}
+[data-skin='home'] .home-chrome-nav-icon {
+  position: relative;
+  display: inline-flex;
+}
+/* The livestream icon carries a pulsing dot; a shape, not an icon. */
+[data-skin='home'] .home-chrome-nav-icon-rec::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--space-1) / -4);
+  right: calc(var(--space-1) / -2);
+  width: calc(var(--space-1) * 1.5);
+  height: calc(var(--space-1) * 1.5);
+  border-radius: var(--radius-pill);
+  background: var(--home-rec);
+  animation: home-chrome-rec var(--home-dur-live-pulse) var(--ease-ambient) infinite;
+}
+@keyframes home-chrome-rec {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---- Main and footer ----------------------------------------------------- */
+
+/* At least one viewport under the header, so the footer never paints above
+ * the fold while the sections are still on their way. */
+[data-skin='home'] .home-chrome-main {
+  max-width: var(--home-container);
+  min-width: 0;
+  min-height: calc(100vh - var(--home-header-sticky-h));
+  min-height: calc(100dvh - var(--home-header-sticky-h));
+  margin: 0 auto;
+  padding: var(--home-section-gap) var(--home-pad-x);
+}
+@media (max-width: 767px) {
+  [data-skin='home'] .home-chrome-main {
+    min-height: calc(100vh - var(--home-header-h));
+    min-height: calc(100dvh - var(--home-header-h));
+  }
+}
+
+[data-skin='home'] .home-chrome-footer {
+  padding: var(--home-footer-pad-y) 0 var(--space-5);
+  border-top: 1px solid var(--home-border-subtle);
+  background: var(--home-footer-bg);
+}
+[data-skin='home'] .home-chrome-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--home-footer-col-min), 1fr));
+  gap: var(--space-5) var(--space-6);
+  max-width: var(--home-container);
+  margin: 0 auto;
+  padding: 0 var(--home-footer-pad-x);
+}
+[data-skin='home'] .home-chrome-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+}
+[data-skin='home'] .home-chrome-footer-tagline {
+  margin: 0;
+  color: var(--text-mid);
+  font-size: var(--t-sm);
+  line-height: var(--home-type-body-leading);
+}
+[data-skin='home'] .home-chrome-footer-group {
+  min-width: 0;
+}
+[data-skin='home'] .home-chrome-footer-title {
+  margin: 0 0 var(--space-1);
+  color: var(--text-hi);
+  font-family: var(--brand-font-body);
+  font-size: var(--t-sm);
+  font-weight: var(--weight-semi);
+  line-height: var(--home-type-body-leading);
+}
+[data-skin='home'] .home-chrome-footer-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-skin='home'] .home-chrome-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: var(--text-mid);
+  font-size: var(--t-sm);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+[data-skin='home'] .home-chrome-footer-link:hover {
+  color: var(--text-hi);
+}
+[data-skin='home'] .home-chrome-footer-copy {
+  max-width: var(--home-container);
+  margin: var(--space-5) auto 0;
+  padding: var(--space-4) var(--home-footer-pad-x) 0;
+  color: var(--text-dim);
+  font-size: var(--t-micro);
+}
+
+/* Inside the dock gutter the header and footer bands stay full width; the
+ * padding puts their content back on the left and right edges of main. */
+@media (min-width: 1024px) and (max-width: 1499px) {
+  [data-skin='home'] .home-chrome-header,
+  [data-skin='home'] .home-chrome-footer {
+    margin-right: calc(var(--home-dock-gutter) * -1);
+    padding-right: var(--home-dock-gutter);
+  }
+}
+
+/* ---- Dock (1024 and up) -------------------------------------------------- */
+
+[data-skin='home'] .home-chrome-dock {
+  position: fixed;
+  top: 0;
+  right: var(--home-dock-right);
+  bottom: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: var(--home-fab);
+  height: fit-content;
+  margin: auto 0;
+}
+
+[data-skin='home'] .home-chrome-dock-mini {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+[data-skin='home'] .home-chrome-fab {
+  position: relative;
+  width: var(--home-fab);
+  height: var(--home-fab);
+  padding: 0;
+  border: 1px solid var(--home-border-gold);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  cursor: pointer;
+}
+[data-skin='home'] .home-chrome-fab-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+[data-skin='home'] .home-chrome-fab-count {
+  position: absolute;
+  top: calc(var(--space-1) / -2);
+  right: calc(var(--space-1) / -2);
+  min-width: var(--home-count-fab);
+  height: var(--home-count-fab);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--home-danger);
+  color: var(--home-on-danger);
+  font-family: var(--home-type-num-family);
+  font-size: var(--home-t-badge);
+  font-weight: var(--weight-semi);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--home-count-fab);
+  text-align: center;
+}
+[data-skin='home'] .home-chrome-fab-label {
+  color: var(--brand-accent-fg);
+  font-size: var(--t-micro);
+  font-weight: var(--weight-semi);
+  white-space: nowrap;
+}
+
+[data-skin='home'] .home-chrome-dock-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: var(--home-dock-w);
+  padding: var(--space-2) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--home-radius-dock);
+  background: var(--surface);
+}
+[data-skin='home'] .home-chrome-dock-app {
+  position: relative;
+}
+[data-skin='home'] .home-chrome-dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--space-1) / 2);
+  width: 100%;
+  min-height: var(--tap-bar);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-mid);
+  font: inherit;
+  font-size: var(--t-micro);
+  line-height: var(--home-type-body-leading);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+[data-skin='home'] .home-chrome-dock-btn:hover,
+[data-skin='home'] .home-chrome-dock-btn[aria-expanded='true'] {
+  color: var(--text-hi);
+}
+[data-skin='home'] .home-chrome-dock-btn:focus-visible {
+  outline-offset: -2px;
+}
+[data-skin='home'] .home-chrome-dock-label {
+  white-space: nowrap;
+}
+
+[data-skin='home'] .home-chrome-dock-panel {
+  right: calc(100% + var(--space-3));
+}
+[data-skin='home'] .home-chrome-mini-panel {
+  top: 0;
+  width: var(--home-mini-panel-w);
+}
+[data-skin='home'] .home-chrome-qr-panel {
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: var(--home-qr-panel-w);
+  text-align: center;
+}
+[data-skin='home'] .home-chrome-qr-caption {
+  margin: 0;
+  color: var(--text-mid);
+  font-size: var(--t-sm);
+  line-height: var(--home-type-body-leading);
+}
+
+/* The round CSKH button of the bottom-right pair; the bar carries CSKH here. */
+[data-skin='home'] .home-chrome-dock-support {
+  display: none;
+}
+
+/* ---- Mini-game list (dock panel and mobile sheet) ------------------------- */
+
+:root:has([data-skin='home']) .home-chrome-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root:has([data-skin='home']) .home-chrome-mini-skel {
+  display: block;
+  height: var(--tap-bar);
+}
+:root:has([data-skin='home']) .home-chrome-mini-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-bar);
+  border-radius: var(--home-radius-chip);
+  color: var(--text-hi);
+  text-decoration: none;
+}
+:root:has([data-skin='home']) .home-chrome-mini-thumb {
+  flex: none;
+  width: var(--tap-bar);
+  height: var(--tap-bar);
+  border-radius: var(--home-radius-chip);
+  object-fit: cover;
+}
+:root:has([data-skin='home']) .home-chrome-mini-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+:root:has([data-skin='home']) .home-chrome-mini-name {
+  font-size: var(--t-sm);
+  font-weight: var(--weight-semi);
+  line-height: var(--home-type-body-leading);
+}
+:root:has([data-skin='home']) .home-chrome-mini-status {
+  color: var(--text-mid);
+  font-size: var(--t-micro);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--home-type-body-leading);
+}
+:root:has([data-skin='home']) .home-chrome-mini-tint-gacha {
+  color: var(--home-tint-gacha-fg);
+}
+:root:has([data-skin='home']) .home-chrome-mini-tint-scratch {
+  color: var(--home-tint-scratch-fg);
+}
+:root:has([data-skin='home']) .home-chrome-mini-tint-wheel {
+  color: var(--home-tint-wheel-fg);
+}
+:root:has([data-skin='home']) .home-chrome-mini-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--text-mid);
+  font-size: var(--t-sm);
+}
+:root:has([data-skin='home']) .home-chrome-mini-stale {
+  align-self: flex-start;
+  width: fit-content;
+  margin: 0 0 var(--space-2);
+}
+
+/* ---- Mobile sheet (portalled to the body) -------------------------------- */
+
+:root:has([data-skin='home']) .home-chrome-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+}
+:root:has([data-skin='home']) .home-chrome-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  animation: home-chrome-fade var(--dur-fast) var(--ease-standard);
+}
+:root:has([data-skin='home']) .home-chrome-sheet {
+  position: absolute;
+  right: var(--space-3);
+  bottom: calc(var(--home-sheet-bottom) + env(safe-area-inset-bottom, 0px));
+  left: var(--space-3);
+  max-height: calc(100dvh - var(--bottombar-h) * 2 - var(--space-5) * 2);
+  padding: var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--home-radius-tile);
+  background: var(--surface);
+  box-shadow: var(--home-shadow-pop);
+  animation: home-chrome-sheet-in var(--dur-base) var(--home-ease-hero);
+}
+:root:has([data-skin='home']) .home-chrome-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+:root:has([data-skin='home']) .home-chrome-sheet-title {
+  color: var(--text-hi);
+  font-size: var(--home-t-body);
+  font-weight: var(--weight-semi);
+}
+:root:has([data-skin='home']) .home-chrome-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  margin-right: calc(var(--space-3) * -1);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-mid);
+  cursor: pointer;
+}
+@keyframes home-chrome-dock-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--space-2));
+  }
+}
+@keyframes home-chrome-dock-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--space-2));
+  }
+}
+@keyframes home-chrome-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes home-chrome-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+}
+
+/* ---- App banner and tab bar (below 768 only) ------------------------------ */
+
+[data-skin='home'] .home-chrome-banner,
+[data-skin='home'] .home-chrome-tabbar {
+  display: none;
+}
+
+/* ---- 768 to 1023: icon search, links join the nav scroll ------------------ */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-skin='home'] .home-chrome-search {
+    flex: none;
+    justify-content: center;
+    width: var(--home-search-h);
+    padding: 0;
+  }
+  [data-skin='home'] .home-chrome-search-text {
+    display: none;
+  }
+  [data-skin='home'] .home-chrome-nav-links-start {
+    margin-left: 0;
+  }
+}
+
+/* ---- Below 1024: the dock becomes the bottom-right pair ------------------- */
+
+@media (max-width: 1023px) {
+  [data-skin='home'] .home-chrome-dock {
+    top: auto;
+    right: var(--space-3);
+    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    gap: var(--space-2);
+    margin: 0;
+  }
+  /* Tucked: no box at all, so nothing of it lies outside the viewport. The
+   * component makes it inert as well. */
+  [data-skin='home'] .home-chrome-dock[data-tucked='true']:not([data-phase], [data-measure]) {
+    display: none;
+  }
+  /* Laid out in place for one read of its size, never painted. */
+  [data-skin='home'] .home-chrome-dock[data-measure] {
+    visibility: hidden;
+  }
+  /* It comes in from, and leaves towards, the edge by less than its own
+   * margin, so its box stays inside the viewport all the way. */
+  [data-skin='home'] .home-chrome-dock[data-tucked='false'] {
+    animation: home-chrome-dock-in var(--home-dur-tuck) var(--home-ease-hero);
+  }
+  [data-skin='home'] .home-chrome-dock[data-phase='leave'] {
+    animation: home-chrome-dock-out var(--home-dur-tuck) var(--home-ease-hero) forwards;
+  }
+  [data-skin='home'] .home-chrome-dock-bar,
+  [data-skin='home'] .home-chrome-fab-label {
+    display: none;
+  }
+  [data-skin='home'] .home-chrome-dock-support {
+    display: flex;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    min-height: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text-hi);
+  }
+}
+
+/* ---- Below 768: one-row header, tab bar ----------------------------------- */
+
+@media (max-width: 767px) {
+  [data-skin='home'] .home-chrome-header-row {
+    gap: var(--space-2);
+    padding-bottom: 0;
+  }
+  [data-skin='home'] .home-chrome-search,
+  [data-skin='home'] .home-chrome-nav,
+  [data-skin='home'] .home-chrome-slip,
+  [data-skin='home'] .home-chrome-register-tag,
+  [data-skin='home'] .home-chrome-actions .shell-member-menu,
+  [data-skin='home'] .home-chrome-wallet-icon {
+    display: none;
+  }
+
+  /* The wallet pill keeps the amount and its gold "Nạp" end, one step smaller. */
+  [data-skin='home'] .home-chrome-purse {
+    height: var(--home-mobile-btn-h);
+  }
+  [data-skin='home'] .home-chrome-deposit {
+    padding: 0 var(--space-3);
+    font-size: var(--t-sm);
+  }
+
+  /* 36 high to the eye; the pseudo-element keeps the 44 hit area. */
+  [data-skin='home'] .home-chrome-banner-cta,
+  [data-skin='home'] .home-chrome-actions .ui-btn {
+    position: relative;
+    min-height: var(--home-mobile-btn-h);
+  }
+  [data-skin='home'] .home-chrome-banner-cta::after,
+  [data-skin='home'] .home-chrome-actions .ui-btn::after {
+    content: "";
+    position: absolute;
+    /* measured from the padding box, so the 1px border is added back */
+    inset: calc(var(--space-1) * -1 - 1px) 0;
+  }
+
+  /* The paused tag sits under the amount, so the row keeps its width and the
+   * balance is never cut. */
+  [data-skin='home'] .home-chrome-wallet-btn {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+  }
+  [data-skin='home'] .home-chrome-wallet-btn .home-chrome-tag {
+    padding: 0;
+    border: 0;
+    font-size: var(--home-t-tab);
+    line-height: var(--lh-tight);
+  }
+
+  [data-skin='home'] .home-chrome-dock {
+    bottom: calc(var(--bottombar-h) + var(--space-6) + var(--space-1) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* In the page flow above the sticky header; it scrolls away. */
+  [data-skin='home'] .home-chrome-banner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--bottombar-h);
+    padding: 0 var(--home-pad-x) 0 var(--space-1);
+    border-bottom: 1px solid var(--home-border-subtle);
+    background: var(--home-sunken);
+  }
+  [data-skin='home'] .home-chrome-banner-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-mid);
+    cursor: pointer;
+  }
+  [data-skin='home'] .home-chrome-banner-text {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    line-height: var(--home-type-body-leading);
+  }
+  [data-skin='home'] .home-chrome-banner-title {
+    color: var(--text-hi);
+    font-size: var(--t-sm);
+    font-weight: var(--weight-semi);
+  }
+  [data-skin='home'] .home-chrome-banner-body {
+    color: var(--text-mid);
+    font-size: var(--t-micro);
+  }
+  [data-skin='home'] .home-chrome-banner-cta {
+    flex: none;
+    padding: 0 var(--space-3);
+  }
+
+  [data-skin='home'] .home-chrome-tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-2);
+    height: calc(var(--bottombar-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--home-border-subtle);
+    background: var(--surface);
+  }
+  [data-skin='home'] .home-chrome-tab {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-width: 0;
+    min-height: var(--tap-bar);
+    color: var(--text-mid);
+    font-size: var(--home-t-tab);
+    font-weight: var(--weight-semi);
+    text-decoration: none;
+  }
+  [data-skin='home'] .home-chrome-tab-current {
+    color: var(--brand-accent);
+  }
+  [data-skin='home'] .home-chrome-tab-label {
+    line-height: var(--home-type-body-leading);
+    white-space: nowrap;
+  }
+  [data-skin='home'] .home-chrome-tab-icon {
+    position: relative;
+    display: inline-flex;
+  }
+  [data-skin='home'] .home-chrome-tab-count {
+    position: absolute;
+    top: calc(var(--space-1) * -1);
+    right: calc(var(--space-2) * -1);
+    min-width: var(--home-count-tab);
+    height: var(--home-count-tab);
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--home-danger);
+    color: var(--home-on-danger);
+    font-family: var(--home-type-num-family);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--home-count-tab);
+    text-align: center;
+  }
+}

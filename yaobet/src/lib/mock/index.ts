@@ -74,11 +74,6 @@ export type { RestrictedGame, RestrictedList } from "./contribution";
 export { getRecords } from "./records";
 export { getMessages } from "./messages";
 
-// notifications — ONE inventory on the owner's eight types, feeding the header
-// bell, which is the only notification surface. The
-// legacy four-kind ./notifications.ts fixture is deleted.
-export { getNotificationBell } from "./notification-feed";
-
 // profile / security / linked accounts
 export {
   getSecurityIndex,

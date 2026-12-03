@@ -1,9 +1,8 @@
 /* ============================================================================
  * LiveOddsBoard — inline live-odds board for the sports/esports vertical
- * landing (home LiveMatchCard + dynamic-data contract). Bound to
- * the SAME truthful Envelope<LiveMatch> the home LiveMatchCard / SportsLifestyle
- * consume — so the truthful-only rule is structural (the island can only render
- * a figure the server handed it).
+ * landing (dynamic-data contract). Bound to the truthful Envelope<LiveMatch>
+ * the server fetched, so the truthful-only rule is structural (the island can
+ * only render a figure the server handed it).
  *
  * State machine (binding):
  *   loading  → Skeleton in the figure footprint (never a placeholder "0").
@@ -24,6 +23,7 @@ import type { Envelope, LiveMatch, OddsValue } from "@/lib/types";
 import { vi } from "@/lib/i18n";
 import { isStale } from "@/lib/format";
 import { Card, MoneyValue, Skeleton, ErrorState, Icon } from "@/ui";
+import { SectionHeader } from "@/components/home/primitives/SectionHeader";
 
 export interface LiveOddsBoardProps {
   odds: Envelope<LiveMatch>;
@@ -36,8 +36,8 @@ export function LiveOddsBoard({ odds }: LiveOddsBoardProps) {
   if (odds.status === "absent") return null;
 
   return (
-    <section className="vertical-live-odds-board-section" aria-label="Tỷ lệ trực tiếp">
-      <h2 className="vertical-live-odds-board-title">Trận đấu trực tiếp</h2>
+    <section className="hp-section" aria-label="Tỷ lệ trực tiếp">
+      <SectionHeader title="Trận đấu trực tiếp" />
 
       {odds.status === "loading" && (
         <Card className="vertical-live-odds-board-board">
@@ -47,13 +47,12 @@ export function LiveOddsBoard({ odds }: LiveOddsBoardProps) {
         </Card>
       )}
 
+      {/* the error block is its own state surface, never inside a panel */}
       {odds.status === "error" && (
-        <Card className="vertical-live-odds-board-board">
-          <ErrorState
-            message="Không tải được tỷ lệ trực tiếp."
-            onRetry={() => router.refresh()}
-          />
-        </Card>
+        <ErrorState
+          message="Không tải được tỷ lệ trực tiếp."
+          onRetry={() => router.refresh()}
+        />
       )}
 
       {odds.status === "live" && <Board odds={odds} />}

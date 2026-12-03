@@ -55,15 +55,17 @@ export function ProfileBasic({ contact }: ProfileBasicProps) {
   const rows = contact.filter((c) => c.id === "realName" || c.id === "phone" || c.id === "email");
 
   return (
-    <section className="min-w-[0]" aria-label={vi.account.profileTitle}>
-      <Card variant="default" className="flex flex-col gap-space-5 p-card-pad">
-        <header className="flex flex-col gap-space-1">
-          <h2 className="text-t-h1 font-(family-name:--type-h2-family) font-weight-semi text-text-hi">{vi.account.profileTitle}</h2>
+    <section className="hp-section" aria-label={vi.account.profileTitle}>
+      <header className="hp-head">
+        <div className="flex flex-col gap-space-1 min-w-[0]">
+          <h2 className="hp-head-title">{vi.account.profileTitle}</h2>
           <p className="text-t-sm text-text-mid">{vi.account.profileSubtitle}</p>
-        </header>
+        </div>
+      </header>
 
+      <Card variant="default" className="flex flex-col">
         {/* avatar + identity ------------------------------------------- */}
-        <div className="flex items-center gap-space-3 flex-wrap p-card-pad-sm [background:var(--surface-2)] rounded-lg">
+        <div className="flex items-center gap-space-3 flex-wrap pb-space-4 border-b border-b-border">
           <span className="grid place-items-center w-[56px] h-[56px] rounded-pill [background:var(--surface-3)] [border:1px_solid_var(--brand-accent-hairline)] flex-[0_0_auto]" aria-hidden="true">
             <span className="text-t-h2 font-weight-bold font-brand-font-num text-brand-accent-fg">
               {user.displayName.trim().charAt(0).toUpperCase() || "Y"}
@@ -103,7 +105,7 @@ export function ProfileBasic({ contact }: ProfileBasicProps) {
         </ul>
 
         {notice && (
-          <p className="text-t-micro text-text-mid py-space-2 px-space-3 rounded-md [background:var(--tint)] border border-border" role="status">
+          <p className="mt-space-2 text-t-micro text-text-mid py-space-2 px-space-3 rounded-md [background:var(--tint)] border border-border" role="status">
             {vi.account.uiOnlyNotice}
           </p>
         )}

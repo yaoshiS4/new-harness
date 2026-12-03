@@ -8,10 +8,11 @@
  * promotion and that the games are otherwise played normally (it prevents the
  * "I can never play these" misread). Server-safe, no props: reads i18n only. The
  * h1 reads the h1 type role (the brand display face at the role size, 0
- * tracking). The note is one surface step in the page column, never a card
- * inside another card.
+ * tracking). The note is the one home Card of the intro, never a card inside
+ * another card.
  * ==========================================================================*/
 
+import { Card } from "@/ui/Card/Card";
 import { vi } from "@/lib/i18n";
 
 export function RestrictedIntro() {
@@ -20,11 +21,13 @@ export function RestrictedIntro() {
       <h1 className="type-h1 text-text-hi">{vi.restricted.title}</h1>
       <p className="text-text text-t-body leading-lh-body">{vi.restricted.lead}</p>
 
-      <p className="mt-space-2 p-space-3 [background:var(--surface-2)] [border:1px_solid_var(--border)] rounded-md text-text-mid text-t-sm leading-lh-body min-w-[0]">
-        <b className="text-text-hi font-brand-font-body font-weight-semi">{vi.restricted.noteLabel}</b>
-        {" — "}
-        {vi.restricted.note}
-      </p>
+      <Card className="mt-space-2 min-w-[0]">
+        <p className="text-text-mid text-t-sm leading-lh-body">
+          <b className="text-text-hi font-brand-font-body font-weight-semi">{vi.restricted.noteLabel}</b>
+          {" — "}
+          {vi.restricted.note}
+        </p>
+      </Card>
     </header>
   );
 }

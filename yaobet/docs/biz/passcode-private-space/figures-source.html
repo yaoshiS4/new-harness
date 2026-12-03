@@ -1,0 +1,783 @@
+<title>Yaobet Passcode Figures</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: one reading column; each figure is a full-width sheet that scrolls sideways on its own. */
+  :root {
+    --bg: #faf7f2;
+    --sheet: #ffffff;
+    --fg: #1c1a17;
+    --muted: #6b635a;
+    --line: #ddd5c8;
+    --accent: #7a1f2e;
+    --font: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --step-0: 0.9375rem;
+    --step-1: 1.125rem;
+    --step-2: 1.5rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1a17; --sheet: #26231f; --fg: #f3ede3; --muted: #b0a698; --line: #3d3832; --accent: #e3b866;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1c1a17; --sheet: #26231f; --fg: #f3ede3; --muted: #b0a698; --line: #3d3832; --accent: #e3b866;
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: var(--step-0);
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 68rem;
+    margin-inline: auto;
+    padding-block: 2rem 4rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+  header, section { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+  h1 { font-size: var(--step-2); font-weight: 600; margin: 0; text-wrap: balance; }
+  h2 { font-size: var(--step-1); font-weight: 600; margin: 0; text-wrap: balance; }
+  h2 span { color: var(--accent); }
+  p { margin: 0; max-width: 65ch; }
+  .muted { color: var(--muted); }
+  nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  a { color: var(--accent); }
+  a:focus-visible, .sheet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+  .sheet {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    overflow-x: auto;
+    padding: 1rem;
+  }
+  figcaption { color: var(--muted); max-width: 65ch; }
+  /* Legend: one row per symbol, symbol left, BPMN name and meaning right. */
+  .legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.75rem 1.5rem; }
+  .legend li { display: grid; grid-template-columns: 4rem 1fr; gap: 0.75rem; align-items: center; }
+  .legend b { display: block; font-weight: 600; }
+  .legend span { color: var(--muted); }
+  /* Diagram strokes and fills follow the theme tokens. */
+  svg.bp, svg.lg { display: block; max-width: none; flex: none; font-family: var(--font); }
+  svg.lg { width: 4rem; height: 2.5rem; }
+  .bp .hd, .lg .hd { fill: var(--bg); stroke: var(--fg); stroke-width: 1.2; }
+  .bp .ln, .lg .ln { fill: none; stroke: var(--fg); stroke-width: 1.2; }
+  .bp .t, .lg .t { fill: var(--sheet); stroke: var(--fg); stroke-width: 1.5; }
+  .bp .e, .lg .e { stroke-width: 4; }
+  .bp .x, .lg .x { fill: none; stroke: var(--fg); stroke-width: 2.4; stroke-linecap: round; }
+  .bp .f, .lg .f { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-linejoin: round; }
+  .bp .ah, .lg .ah { fill: var(--fg); stroke: none; }
+  .bp .fl, .lg .fl { fill: none; stroke: var(--sheet); stroke-width: 1.3; }
+  .bp .an, .lg .an { fill: none; stroke: var(--fg); stroke-width: 1.2; }
+  .bp .as, .lg .as { fill: none; stroke: var(--fg); stroke-width: 1.2; stroke-dasharray: 2 4; }
+  .bp .tx { fill: var(--fg); font-size: 12px; }
+  .bp .s { font-size: 11px; }
+  .bp .tt { font-size: 13px; }
+  .bp .b { font-weight: 600; }
+  .bp .fb { font-weight: 500; }
+</style>
+
+<div class="page">
+  <header>
+    <h1>Account passcode with a clean profile: figures</h1>
+    <p class="muted">Figures for the Yaobet PRD, version 0.2, 11 November 2026. The private profile is the player's real account view. The clean profile is the view of the same account that looks newly created.</p>
+    <nav aria-label="Figures">
+      <ul>
+        <li><a href="#fig-1">1 Use cases</a></li>
+        <li><a href="#fig-2">2 Login</a></li>
+        <li><a href="#fig-3">3 Setup</a></li>
+        <li><a href="#fig-4">4 Withdrawal</a></li>
+        <li><a href="#fig-5">5 Reset</a></li>
+        <li><a href="#fig-6">6 Clean profile</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section>
+    <h2>How to read the figures</h2>
+    <p>Figure 1 is a UML use case diagram: stick figures are actors, ovals are use cases, the box is the product. Figures 2 to 6 are BPMN 2.0 process diagrams and use the symbols below. Read each from the start event, left to right.</p>
+    <ul class="legend">
+      <li><svg class="lg" viewBox="0 0 64 40" aria-hidden="true"><rect class="hd" x="2" y="3" width="10" height="34"/><rect class="hd" x="12" y="3" width="10" height="17"/><rect class="hd" x="12" y="20" width="10" height="17"/><rect class="ln" x="22" y="3" width="40" height="17"/><rect class="ln" x="22" y="20" width="40" height="17"/></svg><div><b>Pool and lanes</b><span>The process and who does each step.</span></div></li>
+      <li><svg class="lg" viewBox="0 0 64 40" aria-hidden="true"><circle class="t" cx="32" cy="20" r="14"/></svg><div><b>Start event</b><span>What sets the process off. One per process.</span></div></li>
+      <li><svg class="lg" viewBox="0 0 64 40" aria-hidden="true"><circle class="t e" cx="32" cy="20" r="13"/></svg><div><b>End event</b><span>A named outcome. The process stops here.</span></div></li>
+      <li><svg class="lg" viewBox="0 0 64 40" aria-hidden="true"><rect class="t" x="6" y="5" width="52" height="30" rx="7"/></svg><div><b>Task</b><span>One step done by the lane it sits in.</span></div></li>
+      <li><svg class="lg" viewBox="0 0 64 40" aria-hidden="true"><path class="t" d="M32 3L49 20L32 37L15 20Z"/><path class="x" d="M27 15L37 25M37 15L27 25"/></svg><div><b>Exclusive gateway</b><span>A question with labelled exits, one of which is taken. Without a question it joins paths.</span></div></li>
+      <li><svg class="lg" viewBox="0 0 64 40" aria-hidden="true"><circle class="t" cx="32" cy="20" r="15"/><circle class="t" cx="32" cy="20" r="12"/><circle class="t" cx="32" cy="20" r="7.5"/><path class="f" d="M32 15V20H36"/></svg><div><b>Timer intermediate catch event</b><span>The process waits for a set time.</span></div></li>
+      <li><svg class="lg" viewBox="0 0 64 40" aria-hidden="true"><circle class="t" cx="32" cy="20" r="15"/><circle class="t" cx="32" cy="20" r="12"/><path class="ah" d="M24 15H40V25H24Z"/><path class="fl" d="M24 15L32 21L40 15"/></svg><div><b>Message intermediate throw event</b><span>The process sends a message, here an SMS.</span></div></li>
+      <li><svg class="lg" viewBox="0 0 64 40" aria-hidden="true"><path class="f" d="M6 20H56"/><path class="ah" d="M58 20L49 16L49 24Z"/></svg><div><b>Sequence flow</b><span>The order of the steps.</span></div></li>
+      <li><svg class="lg" viewBox="0 0 64 40" aria-hidden="true"><path class="as" d="M6 30L24 14"/><path class="an" d="M31 6H24V30H31"/><path class="f" d="M30 14H56M30 22H48"/></svg><div><b>Text annotation</b><span>A note tied to one symbol by a dotted line.</span></div></li>
+    </ul>
+  </section>
+
+  <section id="fig-1">
+    <h2><span>Figure 1</span> Use cases</h2>
+    <figure>
+      <div class="sheet" tabindex="0" role="region" aria-label="Figure 1: Use cases">
+<svg class="bp" role="img" aria-label="UML use case diagram: four actors and the nine use cases of the Yaobet passcode." width="1000" height="604" viewBox="0 0 1000 604" font-size="12">
+<rect class="ln" x="330" y="14" width="380" height="576"/>
+<text class="tx b" font-size="12" text-anchor="middle" x="520" y="38">Yaobet passcode</text>
+<circle class="t" cx="110" cy="82" r="8"/><path class="f" d="M110 90V109M96 97H124M110 109L99 126M110 109L121 126"/>
+<text class="tx" x="110" y="142.2" text-anchor="middle"><tspan x="110">Player without a</tspan><tspan x="110" dy="14">passcode</tspan></text>
+<circle class="t" cx="110" cy="256" r="8"/><path class="f" d="M110 264V283M96 271H124M110 283L99 300M110 283L121 300"/>
+<text class="tx" x="110" y="316.2" text-anchor="middle"><tspan x="110">Player with a</tspan><tspan x="110" dy="14">passcode</tspan></text>
+<circle class="t" cx="110" cy="459" r="8"/><path class="f" d="M110 467V486M96 474H124M110 486L99 503M110 486L121 503"/>
+<text class="tx" x="110" y="519.2" text-anchor="middle"><tspan x="110">Anyone who knows</tspan><tspan x="110" dy="14">the password</tspan></text>
+<circle class="t" cx="890" cy="111" r="8"/><path class="f" d="M890 119V138M876 126H904M890 138L879 155M890 138L901 155"/>
+<text class="tx" x="890" y="171.2" text-anchor="middle">Support agent</text>
+<path class="f" d="M130 97L355 80"/>
+<path class="f" d="M130 97L355 138"/>
+<path class="f" d="M130 271L355 138"/>
+<path class="f" d="M130 271L355 196"/>
+<path class="f" d="M130 271L355 254"/>
+<path class="f" d="M130 271L355 312"/>
+<path class="f" d="M130 271L355 370"/>
+<path class="f" d="M130 271L355 428"/>
+<path class="f" d="M130 474L355 138"/>
+<path class="f" d="M130 474L355 428"/>
+<path class="f" d="M130 474L355 486"/>
+<path class="f" d="M130 474L355 544"/>
+<path class="f" d="M870 126L685 138"/>
+<ellipse class="t" cx="520" cy="80" rx="165" ry="22"/>
+<text class="tx" x="520" y="84.2" text-anchor="middle">UC-1 Set a passcode</text>
+<ellipse class="t" cx="520" cy="138" rx="165" ry="22"/>
+<text class="tx" x="520" y="142.2" text-anchor="middle">UC-9 Ask support for help</text>
+<ellipse class="t" cx="520" cy="196" rx="165" ry="22"/>
+<text class="tx" x="520" y="200.2" text-anchor="middle">UC-2 Log in to the private profile</text>
+<ellipse class="t" cx="520" cy="254" rx="165" ry="22"/>
+<text class="tx" x="520" y="258.2" text-anchor="middle">UC-4 Return from the clean profile</text>
+<ellipse class="t" cx="520" cy="312" rx="165" ry="22"/>
+<text class="tx" x="520" y="316.2" text-anchor="middle">UC-5 Confirm a withdrawal</text>
+<ellipse class="t" cx="520" cy="370" rx="165" ry="22"/>
+<text class="tx" x="520" y="374.2" text-anchor="middle">UC-7 Change or turn off the passcode</text>
+<ellipse class="t" cx="520" cy="428" rx="165" ry="22"/>
+<text class="tx" x="520" y="432.2" text-anchor="middle">UC-8 Reset a forgotten passcode</text>
+<ellipse class="t" cx="520" cy="486" rx="165" ry="22"/>
+<text class="tx" x="520" y="490.2" text-anchor="middle">UC-3 Open the clean profile</text>
+<ellipse class="t" cx="520" cy="544" rx="165" ry="22"/>
+<text class="tx" x="520" y="548.2" text-anchor="middle">UC-10 Tap an action in the clean profile</text>
+</svg>
+      </div>
+      <figcaption>Figure 1 — Use cases (UML use case diagram). Four actors and the nine things they can do with the passcode; anyone who knows the password reaches the clean profile, the taps inside it, support chat and the reset request.</figcaption>
+    </figure>
+  </section>
+
+  <section id="fig-2">
+    <h2><span>Figure 2</span> Login with the passcode</h2>
+    <figure>
+      <div class="sheet" tabindex="0" role="region" aria-label="Figure 2: Login with the passcode">
+<svg class="bp" role="img" aria-label="BPMN process: login with the passcode. A wrong or empty passcode opens the clean profile without any message." width="1770" height="560" viewBox="0 0 1770 560" font-size="11">
+<rect class="hd" x="10" y="10" width="30" height="540"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(29,280) rotate(-90)">Yaobet</text>
+<rect class="hd" x="40" y="10" width="40" height="140"/>
+<rect class="ln" x="80" y="10" width="1680" height="140"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,80) rotate(-90)"><tspan y="4">Player</tspan></text>
+<rect class="hd" x="40" y="150" width="40" height="400"/>
+<rect class="ln" x="80" y="150" width="1680" height="400"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,350) rotate(-90)"><tspan y="4">Yaobet app</tspan></text>
+<path class="as" d="M1160 103.5V200"/>
+<path class="an" d="M1167 56.5H1160V103.5H1167"/>
+<text class="tx s" x="1168" y="70.9"><tspan x="1168">No message, counter or</tspan><tspan x="1168" dy="13">delay depends on this</tspan><tspan x="1168" dy="13">answer (FR-19)</tspan></text>
+<path class="f" d="M218 80H350"/><path class="ah" d="M350 80L341 76L341 84Z"/>
+<path class="f" d="M440 120V200"/><path class="ah" d="M440 200L436 191L444 191Z"/>
+<path class="f" d="M460 220H660"/><path class="ah" d="M660 220L651 216L651 224Z"/>
+<path class="f" d="M700 220H900"/><path class="ah" d="M900 220L891 216L891 224Z"/>
+<path class="f" d="M940 220H1140"/><path class="ah" d="M1140 220L1131 216L1131 224Z"/>
+<path class="f" d="M1180 220H1310"/><path class="ah" d="M1310 220L1301 216L1301 224Z"/>
+<path class="f" d="M1490 220H1622"/><path class="ah" d="M1622 220L1613 216L1613 224Z"/>
+<path class="f" d="M440 240V330"/><path class="ah" d="M440 330L436 321L444 321Z"/>
+<path class="f" d="M440 390V472"/><path class="ah" d="M440 472L436 463L444 463Z"/>
+<path class="f" d="M680 240V330"/><path class="ah" d="M680 330L676 321L684 321Z"/>
+<path class="f" d="M680 390V472"/><path class="ah" d="M680 472L676 463L684 463Z"/>
+<path class="f" d="M920 240V330"/><path class="ah" d="M920 330L916 321L924 321Z"/>
+<path class="f" d="M920 390V472"/><path class="ah" d="M920 472L916 463L924 463Z"/>
+<path class="f" d="M1160 240V330"/><path class="ah" d="M1160 330L1156 321L1164 321Z"/>
+<path class="f" d="M1160 390V472"/><path class="ah" d="M1160 472L1156 463L1164 463Z"/>
+<circle class="t" cx="200" cy="80" r="18"/>
+<text class="tx s" x="200" y="112.4" text-anchor="middle">Login form opened</text>
+<rect class="t" x="350" y="40" width="180" height="80" rx="9"/>
+<text class="tx" x="440" y="63.2" text-anchor="middle"><tspan x="440">Enter login name,</tspan><tspan x="440" dy="14">password and passcode</tspan><tspan x="440" dy="14">(passcode field</tspan><tspan x="440" dy="14">optional)</tspan></text>
+<path class="t" d="M440 200L460 220L440 240L420 220Z"/><path class="x" d="M434 214L446 226M446 214L434 226"/>
+<text class="tx s" x="452" y="190.4"><tspan x="452">Login limit</tspan><tspan x="452" dy="13">reached?</tspan></text>
+<rect class="t" x="350" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="440" y="357.2" text-anchor="middle"><tspan x="440">Show “Bạn đăng nhập quá</tspan><tspan x="440" dy="14">nhiều lần…”</tspan></text>
+<circle class="t e" cx="440" cy="490" r="16.5"/>
+<text class="tx s" x="440" y="522.4" text-anchor="middle">Login refused</text>
+<path class="t" d="M680 200L700 220L680 240L660 220Z"/><path class="x" d="M674 214L686 226M686 214L674 226"/>
+<text class="tx s" x="692" y="190.4"><tspan x="692">Password</tspan><tspan x="692" dy="13">right?</tspan></text>
+<rect class="t" x="590" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="680" y="357.2" text-anchor="middle"><tspan x="680">Show the app's login</tspan><tspan x="680" dy="14">error</tspan></text>
+<circle class="t e" cx="680" cy="490" r="16.5"/>
+<text class="tx s" x="680" y="522.4" text-anchor="middle">Not logged in</text>
+<path class="t" d="M920 200L940 220L920 240L900 220Z"/><path class="x" d="M914 214L926 226M926 214L914 226"/>
+<text class="tx s" x="932" y="190.4"><tspan x="932">Account has a</tspan><tspan x="932" dy="13">passcode?</tspan></text>
+<rect class="t" x="830" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="920" y="357.2" text-anchor="middle"><tspan x="920">Open the account as</tspan><tspan x="920" dy="14">today</tspan></text>
+<circle class="t e" cx="920" cy="490" r="16.5"/>
+<text class="tx s" x="920" y="522.4" text-anchor="middle">Account open</text>
+<path class="t" d="M1160 200L1180 220L1160 240L1140 220Z"/><path class="x" d="M1154 214L1166 226M1166 214L1154 226"/>
+<text class="tx s" x="1172" y="190.4"><tspan x="1172">Passcode</tspan><tspan x="1172" dy="13">right?</tspan></text>
+<rect class="t" x="1070" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="1160" y="350.2" text-anchor="middle"><tspan x="1160">Open the clean profile</tspan><tspan x="1160" dy="14">(0 đ, no records, no</tspan><tspan x="1160" dy="14">message)</tspan></text>
+<circle class="t e" cx="1160" cy="490" r="16.5"/>
+<text class="tx s" x="1160" y="522.4" text-anchor="middle">Clean profile open</text>
+<rect class="t" x="1310" y="190" width="180" height="60" rx="9"/>
+<text class="tx" x="1400" y="217.2" text-anchor="middle"><tspan x="1400">Open the private</tspan><tspan x="1400" dy="14">profile</tspan></text>
+<circle class="t e" cx="1640" cy="220" r="16.5"/>
+<text class="tx s" x="1640" y="252.4" text-anchor="middle"><tspan x="1640">Private profile</tspan><tspan x="1640" dy="13">open</tspan></text>
+<text class="tx s fb" x="466" y="235.4">No</text>
+<text class="tx s fb" x="706" y="235.4">Yes</text>
+<text class="tx s fb" x="946" y="235.4">Yes</text>
+<text class="tx s fb" x="1186" y="235.4">Yes</text>
+<text class="tx s fb" x="446" y="256.4">Yes</text>
+<text class="tx s fb" x="686" y="256.4">No</text>
+<text class="tx s fb" x="926" y="256.4">No</text>
+<text class="tx s fb" x="1166" y="256.4">No or empty</text>
+</svg>
+      </div>
+      <figcaption>Figure 2 — Login with the passcode (BPMN). One form for everyone: a wrong password is refused openly, while a wrong or empty passcode opens the clean profile with no message. FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-21a, FR-21b, FR-21c.</figcaption>
+    </figure>
+  </section>
+
+  <section id="fig-3">
+    <h2><span>Figure 3</span> Setting a passcode</h2>
+    <figure>
+      <div class="sheet" tabindex="0" role="region" aria-label="Figure 3: Setting a passcode">
+<svg class="bp" role="img" aria-label="BPMN process: setting a passcode after the password and a phone code are confirmed." width="2490" height="560" viewBox="0 0 2490 560" font-size="11">
+<rect class="hd" x="10" y="10" width="30" height="540"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(29,280) rotate(-90)">Yaobet</text>
+<rect class="hd" x="40" y="10" width="40" height="140"/>
+<rect class="ln" x="80" y="10" width="2400" height="140"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,80) rotate(-90)"><tspan y="4">Player</tspan></text>
+<rect class="hd" x="40" y="150" width="40" height="400"/>
+<rect class="ln" x="80" y="150" width="2400" height="400"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,350) rotate(-90)"><tspan y="4">Yaobet app</tspan></text>
+<path class="as" d="M1160 250V343"/>
+<path class="an" d="M1167 343H1160V377H1167"/>
+<text class="tx s" x="1168" y="357.4"><tspan x="1168">Says nothing about a</tspan><tspan x="1168" dy="13">wrong passcode (FR-120)</tspan></text>
+<path class="f" d="M200 98V200"/><path class="ah" d="M200 200L196 191L204 191Z"/>
+<path class="f" d="M220 220H330V80H350"/><path class="ah" d="M350 80L341 76L341 84Z"/>
+<path class="f" d="M440 110V200"/><path class="ah" d="M440 200L436 191L444 191Z"/>
+<path class="f" d="M460 220H662"/><path class="ah" d="M662 220L653 216L653 224Z"/>
+<path class="f" d="M680 202V110"/><path class="ah" d="M680 110L684 119L676 119Z"/>
+<path class="f" d="M770 80H920V200"/><path class="ah" d="M920 200L916 191L924 191Z"/>
+<path class="f" d="M940 220H1070"/><path class="ah" d="M1070 220L1061 216L1061 224Z"/>
+<path class="f" d="M1250 220H1350V80H1380"/><path class="ah" d="M1380 80L1371 76L1371 84Z"/>
+<path class="f" d="M1420 80H1550"/><path class="ah" d="M1550 80L1541 76L1541 84Z"/>
+<path class="f" d="M1640 110V200"/><path class="ah" d="M1640 200L1636 191L1644 191Z"/>
+<path class="f" d="M1660 220H1790"/><path class="ah" d="M1790 220L1781 216L1781 224Z"/>
+<path class="f" d="M1970 220H2030"/><path class="ah" d="M2030 220L2021 216L2021 224Z"/>
+<path class="f" d="M2210 220H2342"/><path class="ah" d="M2342 220L2333 216L2333 224Z"/>
+<path class="f" d="M1640 240V330"/><path class="ah" d="M1640 330L1636 321L1644 321Z"/>
+<path class="f" d="M1550 360H1400V100"/><path class="ah" d="M1400 100L1404 109L1396 109Z"/>
+<path class="f" d="M200 240V330"/><path class="ah" d="M200 330L196 321L204 321Z"/>
+<path class="f" d="M200 390V472"/><path class="ah" d="M200 472L196 463L204 463Z"/>
+<path class="f" d="M440 240V330"/><path class="ah" d="M440 330L436 321L444 321Z"/>
+<path class="f" d="M440 390V472"/><path class="ah" d="M440 472L436 463L444 463Z"/>
+<path class="f" d="M920 240V330"/><path class="ah" d="M920 330L916 321L924 321Z"/>
+<path class="f" d="M920 390V472"/><path class="ah" d="M920 472L916 463L924 463Z"/>
+<circle class="t" cx="200" cy="80" r="18"/>
+<text class="tx s" x="200" y="29.4" text-anchor="middle"><tspan x="200">Taps the invitation</tspan><tspan x="200" dy="13">or the security</tspan><tspan x="200" dy="13">page entry</tspan></text>
+<path class="t" d="M200 200L220 220L200 240L180 220Z"/><path class="x" d="M194 214L206 226M206 214L194 226"/>
+<text class="tx s" x="212" y="177.4"><tspan x="212">Clean</tspan><tspan x="212" dy="13">profile</tspan><tspan x="212" dy="13">open?</tspan></text>
+<rect class="t" x="110" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="200" y="357.2" text-anchor="middle"><tspan x="200">Show maintenance</tspan><tspan x="200" dy="14">message</tspan></text>
+<circle class="t e" cx="200" cy="490" r="16.5"/>
+<text class="tx s" x="200" y="522.4" text-anchor="middle">Nothing opens</text>
+<rect class="t" x="350" y="50" width="180" height="60" rx="9"/>
+<text class="tx" x="440" y="84.2" text-anchor="middle">Re-enter password</text>
+<path class="t" d="M440 200L460 220L440 240L420 220Z"/><path class="x" d="M434 214L446 226M446 214L434 226"/>
+<text class="tx s" x="452" y="190.4"><tspan x="452">Password</tspan><tspan x="452" dy="13">right?</tspan></text>
+<rect class="t" x="350" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="440" y="357.2" text-anchor="middle"><tspan x="440">Show “Mật khẩu không</tspan><tspan x="440" dy="14">đúng.”</tspan></text>
+<circle class="t e" cx="440" cy="490" r="16.5"/>
+<text class="tx s" x="440" y="522.4" text-anchor="middle"><tspan x="440">Setup not started:</tspan><tspan x="440" dy="13">password wrong</tspan></text>
+<circle class="t" cx="680" cy="220" r="18"/><circle class="t" cx="680" cy="220" r="14.5"/>
+<path class="ah" d="M671 214H689V226H671Z"/><path class="fl" d="M671 214L680 221L689 214"/>
+<text class="tx s" x="680" y="252.4" text-anchor="middle"><tspan x="680">Code sent to the</tspan><tspan x="680" dy="13">registered phone</tspan></text>
+<rect class="t" x="590" y="50" width="180" height="60" rx="9"/>
+<text class="tx" x="680" y="84.2" text-anchor="middle">Enter phone code</text>
+<path class="t" d="M920 200L940 220L920 240L900 220Z"/><path class="x" d="M914 214L926 226M926 214L914 226"/>
+<text class="tx s" x="932" y="203.4">Code right?</text>
+<rect class="t" x="830" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="920" y="357.2" text-anchor="middle"><tspan x="920">Show “Mã không đúng</tspan><tspan x="920" dy="14">hoặc đã hết hạn.”</tspan></text>
+<circle class="t e" cx="920" cy="490" r="16.5"/>
+<text class="tx s" x="920" y="522.4" text-anchor="middle"><tspan x="920">Setup not started:</tspan><tspan x="920" dy="13">code wrong</tspan></text>
+<rect class="t" x="1070" y="190" width="180" height="60" rx="9"/>
+<text class="tx" x="1160" y="217.2" text-anchor="middle"><tspan x="1160">Show what the passcode</tspan><tspan x="1160" dy="14">is for</tspan></text>
+<path class="t" d="M1400 60L1420 80L1400 100L1380 80Z"/><path class="x" d="M1394 74L1406 86M1406 74L1394 86"/>
+<rect class="t" x="1550" y="50" width="180" height="60" rx="9"/>
+<text class="tx" x="1640" y="84.2" text-anchor="middle">Enter 6 digits twice</text>
+<path class="t" d="M1640 200L1660 220L1640 240L1620 220Z"/><path class="x" d="M1634 214L1646 226M1646 214L1634 226"/>
+<text class="tx s" x="1652" y="177.4"><tspan x="1652">Both match</tspan><tspan x="1652" dy="13">and not easy</tspan><tspan x="1652" dy="13">to guess?</tspan></text>
+<rect class="t" x="1550" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="1640" y="364.2" text-anchor="middle">Show the reason</text>
+<rect class="t" x="1790" y="190" width="180" height="60" rx="9"/>
+<text class="tx" x="1880" y="217.2" text-anchor="middle"><tspan x="1880">Save passcode, end</tspan><tspan x="1880" dy="14">other sessions</tspan></text>
+<rect class="t" x="2030" y="190" width="180" height="60" rx="9"/>
+<text class="tx" x="2120" y="217.2" text-anchor="middle"><tspan x="2120">Show “Đã đặt mã PIN</tspan><tspan x="2120" dy="14">thành công.”</tspan></text>
+<circle class="t e" cx="2360" cy="220" r="16.5"/>
+<text class="tx s" x="2360" y="252.4" text-anchor="middle">Passcode set</text>
+<text class="tx s fb" x="226" y="235.4">No</text>
+<text class="tx s fb" x="466" y="235.4">Yes</text>
+<text class="tx s fb" x="946" y="235.4">Yes</text>
+<text class="tx s fb" x="1666" y="235.4">Yes</text>
+<text class="tx s fb" x="1646" y="256.4">No</text>
+<text class="tx s fb" x="206" y="256.4">Yes</text>
+<text class="tx s fb" x="446" y="256.4">No</text>
+<text class="tx s fb" x="926" y="256.4">No</text>
+</svg>
+      </div>
+      <figcaption>Figure 3 — Setting a passcode (BPMN). Setup starts only after the password and a code sent to the registered phone are confirmed, and the explanation comes before any passcode field. FR-05, FR-06, FR-07, FR-08, FR-09a, FR-09b, FR-63, FR-64, FR-114, FR-117, FR-100a, FR-50c.</figcaption>
+    </figure>
+  </section>
+
+  <section id="fig-4">
+    <h2><span>Figure 4</span> Confirming a withdrawal</h2>
+    <figure>
+      <div class="sheet" tabindex="0" role="region" aria-label="Figure 4: Confirming a withdrawal">
+<svg class="bp" role="img" aria-label="BPMN process: confirming a withdrawal with the passcode in the private profile." width="2970" height="600" viewBox="0 0 2970 600" font-size="11">
+<rect class="hd" x="10" y="10" width="30" height="580"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(29,300) rotate(-90)">Yaobet</text>
+<rect class="hd" x="40" y="10" width="40" height="140"/>
+<rect class="ln" x="80" y="10" width="2880" height="140"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,80) rotate(-90)"><tspan y="4">Player</tspan></text>
+<rect class="hd" x="40" y="150" width="40" height="440"/>
+<rect class="ln" x="80" y="150" width="2880" height="440"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,370) rotate(-90)"><tspan y="4">Yaobet app</tspan></text>
+<path class="f" d="M200 98V200"/><path class="ah" d="M200 200L196 191L204 191Z"/>
+<path class="f" d="M220 220H420"/><path class="ah" d="M420 220L411 216L411 224Z"/>
+<path class="f" d="M440 200V80H590"/><path class="ah" d="M590 80L581 76L581 84Z"/>
+<path class="f" d="M680 110V200"/><path class="ah" d="M680 200L676 191L684 191Z"/>
+<path class="f" d="M700 220H900"/><path class="ah" d="M900 220L891 216L891 224Z"/>
+<path class="f" d="M920 200V110"/><path class="ah" d="M920 110L924 119L916 119Z"/>
+<path class="f" d="M1010 80H1160V200"/><path class="ah" d="M1160 200L1156 191L1164 191Z"/>
+<path class="f" d="M1180 220H1380"/><path class="ah" d="M1380 220L1371 216L1371 224Z"/>
+<path class="f" d="M1420 220H1620"/><path class="ah" d="M1620 220L1611 216L1611 224Z"/>
+<path class="f" d="M1660 220H1790"/><path class="ah" d="M1790 220L1781 216L1781 224Z"/>
+<path class="f" d="M1970 220H2080V80H2100"/><path class="ah" d="M2100 80L2091 76L2091 84Z"/>
+<path class="f" d="M2140 80H2270"/><path class="ah" d="M2270 80L2261 76L2261 84Z"/>
+<path class="f" d="M2360 110V200"/><path class="ah" d="M2360 200L2356 191L2364 191Z"/>
+<path class="f" d="M2380 220H2510"/><path class="ah" d="M2510 220L2501 216L2501 224Z"/>
+<path class="f" d="M2690 220H2822"/><path class="ah" d="M2822 220L2813 216L2813 224Z"/>
+<path class="f" d="M2360 240V340"/><path class="ah" d="M2360 340L2356 331L2364 331Z"/>
+<path class="f" d="M2340 360H2210"/><path class="ah" d="M2210 360L2219 364L2219 356Z"/>
+<path class="f" d="M2120 330V100"/><path class="ah" d="M2120 100L2124 109L2116 109Z"/>
+<path class="f" d="M2380 360H2510"/><path class="ah" d="M2510 360L2501 356L2501 364Z"/>
+<path class="f" d="M2690 360H2822"/><path class="ah" d="M2822 360L2813 356L2813 364Z"/>
+<path class="f" d="M200 240V330"/><path class="ah" d="M200 330L196 321L204 321Z"/>
+<path class="f" d="M200 390V472"/><path class="ah" d="M200 472L196 463L204 463Z"/>
+<path class="f" d="M440 240V330"/><path class="ah" d="M440 330L436 321L444 321Z"/>
+<path class="f" d="M440 390V472"/><path class="ah" d="M440 472L436 463L444 463Z"/>
+<path class="f" d="M680 240V330"/><path class="ah" d="M680 330L676 321L684 321Z"/>
+<path class="f" d="M680 390V472"/><path class="ah" d="M680 472L676 463L684 463Z"/>
+<path class="f" d="M1160 240V330"/><path class="ah" d="M1160 330L1156 321L1164 321Z"/>
+<path class="f" d="M1160 390V472"/><path class="ah" d="M1160 472L1156 463L1164 463Z"/>
+<path class="f" d="M1640 240V330"/><path class="ah" d="M1640 330L1636 321L1644 321Z"/>
+<path class="f" d="M1640 390V472"/><path class="ah" d="M1640 472L1636 463L1644 463Z"/>
+<path class="f" d="M920 240V560H1400V240"/><path class="ah" d="M1400 240L1404 249L1396 249Z"/>
+<circle class="t" cx="200" cy="80" r="18"/>
+<text class="tx s" x="200" y="55.4" text-anchor="middle">Taps withdraw</text>
+<path class="t" d="M200 200L220 220L200 240L180 220Z"/><path class="x" d="M194 214L206 226M206 214L194 226"/>
+<text class="tx s" x="212" y="177.4"><tspan x="212">Clean</tspan><tspan x="212" dy="13">profile</tspan><tspan x="212" dy="13">open?</tspan></text>
+<rect class="t" x="110" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="200" y="357.2" text-anchor="middle"><tspan x="200">Show maintenance</tspan><tspan x="200" dy="14">message</tspan></text>
+<circle class="t e" cx="200" cy="490" r="16.5"/>
+<text class="tx s" x="200" y="522.4" text-anchor="middle">Nothing opens</text>
+<path class="t" d="M440 200L460 220L440 240L420 220Z"/><path class="x" d="M434 214L446 226M446 214L434 226"/>
+<text class="tx s" x="452" y="177.4"><tspan x="452">Withdrawals</tspan><tspan x="452" dy="13">paused after</tspan><tspan x="452" dy="13">a reset?</tspan></text>
+<rect class="t" x="350" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="440" y="357.2" text-anchor="middle"><tspan x="440">Show “Rút tiền tạm dừng</tspan><tspan x="440" dy="14">đến {giờ}…”</tspan></text>
+<circle class="t e" cx="440" cy="490" r="16.5"/>
+<text class="tx s" x="440" y="522.4" text-anchor="middle"><tspan x="440">No request:</tspan><tspan x="440" dy="13">withdrawals paused</tspan></text>
+<rect class="t" x="590" y="50" width="180" height="60" rx="9"/>
+<text class="tx" x="680" y="84.2" text-anchor="middle">Fill the request</text>
+<path class="t" d="M680 200L700 220L680 240L660 220Z"/><path class="x" d="M674 214L686 226M686 214L674 226"/>
+<text class="tx s" x="692" y="177.4"><tspan x="692">Self-set</tspan><tspan x="692" dy="13">limit</tspan><tspan x="692" dy="13">passed?</tspan></text>
+<rect class="t" x="590" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="680" y="364.2" text-anchor="middle">Show limit message</text>
+<circle class="t e" cx="680" cy="490" r="16.5"/>
+<text class="tx s" x="680" y="522.4" text-anchor="middle"><tspan x="680">No request: limit</tspan><tspan x="680" dy="13">passed</tspan></text>
+<path class="t" d="M920 200L940 220L920 240L900 220Z"/><path class="x" d="M914 214L926 226M926 214L914 226"/>
+<text class="tx s" x="932" y="177.4"><tspan x="932">Account has a</tspan><tspan x="932" dy="13">withdrawal</tspan><tspan x="932" dy="13">password?</tspan></text>
+<rect class="t" x="830" y="50" width="180" height="60" rx="9"/>
+<text class="tx" x="920" y="77.2" text-anchor="middle"><tspan x="920">Enter withdrawal</tspan><tspan x="920" dy="14">password</tspan></text>
+<path class="t" d="M1160 200L1180 220L1160 240L1140 220Z"/><path class="x" d="M1154 214L1166 226M1166 214L1154 226"/>
+<text class="tx s" x="1172" y="177.4"><tspan x="1172">Withdrawal</tspan><tspan x="1172" dy="13">password</tspan><tspan x="1172" dy="13">right?</tspan></text>
+<rect class="t" x="1070" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="1160" y="364.2" text-anchor="middle">Show the app's message</text>
+<circle class="t e" cx="1160" cy="490" r="16.5"/>
+<text class="tx s" x="1160" y="522.4" text-anchor="middle"><tspan x="1160">No request:</tspan><tspan x="1160" dy="13">withdrawal</tspan><tspan x="1160" dy="13">password wrong</tspan></text>
+<path class="t" d="M1400 200L1420 220L1400 240L1380 220Z"/><path class="x" d="M1394 214L1406 226M1406 214L1394 226"/>
+<path class="t" d="M1640 200L1660 220L1640 240L1620 220Z"/><path class="x" d="M1634 214L1646 226M1646 214L1634 226"/>
+<text class="tx s" x="1652" y="190.4"><tspan x="1652">Account has a</tspan><tspan x="1652" dy="13">passcode?</tspan></text>
+<rect class="t" x="1550" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="1640" y="364.2" text-anchor="middle">Make the request</text>
+<circle class="t e" cx="1640" cy="490" r="16.5"/>
+<text class="tx s" x="1640" y="522.4" text-anchor="middle"><tspan x="1640">Request accepted:</tspan><tspan x="1640" dy="13">no passcode set</tspan></text>
+<rect class="t" x="1790" y="190" width="180" height="60" rx="9"/>
+<text class="tx" x="1880" y="210.2" text-anchor="middle"><tspan x="1880">Show review: amount,</tspan><tspan x="1880" dy="14">receiving account, fee,</tspan><tspan x="1880" dy="14">arrival</tspan></text>
+<path class="t" d="M2120 60L2140 80L2120 100L2100 80Z"/><path class="x" d="M2114 74L2126 86M2126 74L2114 86"/>
+<rect class="t" x="2270" y="50" width="180" height="60" rx="9"/>
+<text class="tx" x="2360" y="84.2" text-anchor="middle">Enter passcode</text>
+<path class="t" d="M2360 200L2380 220L2360 240L2340 220Z"/><path class="x" d="M2354 214L2366 226M2366 214L2354 226"/>
+<text class="tx s" x="2372" y="190.4"><tspan x="2372">Passcode</tspan><tspan x="2372" dy="13">right?</tspan></text>
+<rect class="t" x="2510" y="190" width="180" height="60" rx="9"/>
+<text class="tx" x="2600" y="224.2" text-anchor="middle">Make one request</text>
+<circle class="t e" cx="2840" cy="220" r="16.5"/>
+<text class="tx s" x="2840" y="252.4" text-anchor="middle"><tspan x="2840">Request accepted:</tspan><tspan x="2840" dy="13">passcode right</tspan></text>
+<path class="t" d="M2360 340L2380 360L2360 380L2340 360Z"/><path class="x" d="M2354 354L2366 366M2366 354L2354 366"/>
+<text class="tx s" x="2372" y="343.4">Tries left?</text>
+<rect class="t" x="2030" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="2120" y="357.2" text-anchor="middle"><tspan x="2120">Show “Mã PIN không đúng.</tspan><tspan x="2120" dy="14">Còn {n} lần thử.”</tspan></text>
+<rect class="t" x="2510" y="330" width="180" height="60" rx="9"/>
+<text class="tx" x="2600" y="350.2" text-anchor="middle"><tspan x="2600">Show lock with</tspan><tspan x="2600" dy="14">countdown, “…Tiền vẫn</tspan><tspan x="2600" dy="14">trong ví của bạn.”</tspan></text>
+<circle class="t e" cx="2840" cy="360" r="16.5"/>
+<text class="tx s" x="2840" y="392.4" text-anchor="middle"><tspan x="2840">No request, money in</tspan><tspan x="2840" dy="13">wallet</tspan></text>
+<text class="tx s fb" x="226" y="235.4">No</text>
+<text class="tx s fb" x="434" y="191.4" text-anchor="end">No</text>
+<text class="tx s fb" x="706" y="235.4">No</text>
+<text class="tx s fb" x="914" y="191.4" text-anchor="end">Yes</text>
+<text class="tx s fb" x="1186" y="235.4">Yes</text>
+<text class="tx s fb" x="1666" y="235.4">Yes</text>
+<text class="tx s fb" x="2386" y="235.4">Yes</text>
+<text class="tx s fb" x="2366" y="256.4">No</text>
+<text class="tx s fb" x="2311.8" y="352.4">Yes</text>
+<text class="tx s fb" x="2386" y="375.4">No</text>
+<text class="tx s fb" x="206" y="256.4">Yes</text>
+<text class="tx s fb" x="446" y="256.4">Yes</text>
+<text class="tx s fb" x="686" y="256.4">Yes</text>
+<text class="tx s fb" x="1166" y="256.4">No</text>
+<text class="tx s fb" x="1646" y="256.4">No</text>
+<text class="tx s fb" x="926" y="256.4">No</text>
+</svg>
+      </div>
+      <figcaption>Figure 4 — Confirming a withdrawal (BPMN). In the private profile a wrong passcode is said plainly, and every branch that ends without a request leaves the money in the wallet. FR-37c, FR-38, FR-39, FR-40a, FR-40b, FR-41a, FR-41b, FR-42a, FR-42b, FR-43, FR-56a, FR-56d, FR-74, FR-90, FR-91a, FR-91b, FR-96, FR-126.</figcaption>
+    </figure>
+  </section>
+
+  <section id="fig-5">
+    <h2><span>Figure 5</span> Resetting a forgotten passcode</h2>
+    <figure>
+      <div class="sheet" tabindex="0" role="region" aria-label="Figure 5a: requesting a reset">
+<svg class="bp" role="img" aria-label="BPMN process: requesting a reset of a forgotten passcode with the password, a phone code and a third proof." width="2730" height="690" viewBox="0 0 2730 690" font-size="11">
+<text class="tx b tt" x="10" y="30">Figure 5a: requesting a reset</text>
+<rect class="hd" x="10" y="40" width="30" height="640"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(29,360) rotate(-90)">Yaobet</text>
+<rect class="hd" x="40" y="40" width="40" height="240"/>
+<rect class="ln" x="80" y="40" width="2640" height="240"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,160) rotate(-90)"><tspan y="4">Player</tspan></text>
+<rect class="hd" x="40" y="280" width="40" height="400"/>
+<rect class="ln" x="80" y="280" width="2640" height="400"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,480) rotate(-90)"><tspan y="4">Yaobet app</tspan></text>
+<path class="as" d="M1400 120V160"/>
+<path class="an" d="M1407 60H1400V120H1407"/>
+<text class="tx s" x="1408" y="74.4"><tspan x="1408">Same step, label and messages for</tspan><tspan x="1408" dy="13">every account; support links on</tspan><tspan x="1408" dy="13">the phone-code and proof steps</tspan><tspan x="1408" dy="13">(FR-130 to FR-132, FR-145)</tspan></text>
+<path class="as" d="M2120 240V332"/>
+<path class="an" d="M2127 180H2120V240H2127"/>
+<text class="tx s" x="2128" y="194.4"><tspan x="2128">The current passcode still</tspan><tspan x="2128" dy="13">works; the private profile</tspan><tspan x="2128" dy="13">shows a notice with Cancel</tspan><tspan x="2128" dy="13">(FR-54, FR-55a)</tspan></text>
+<path class="f" d="M218 210H350"/><path class="ah" d="M350 210L341 206L341 214Z"/>
+<path class="f" d="M440 240V330"/><path class="ah" d="M440 330L436 321L444 321Z"/>
+<path class="f" d="M460 350H660"/><path class="ah" d="M660 350L651 346L651 354Z"/>
+<path class="f" d="M700 350H902"/><path class="ah" d="M902 350L893 346L893 354Z"/>
+<path class="f" d="M920 332V240"/><path class="ah" d="M920 240L924 249L916 249Z"/>
+<path class="f" d="M1010 210H1160V330"/><path class="ah" d="M1160 330L1156 321L1164 321Z"/>
+<path class="f" d="M1180 350H1290V210H1310"/><path class="ah" d="M1310 210L1301 206L1301 214Z"/>
+<path class="f" d="M1400 260V330"/><path class="ah" d="M1400 330L1396 321L1404 321Z"/>
+<path class="f" d="M1420 350H1550"/><path class="ah" d="M1550 350L1541 346L1541 354Z"/>
+<path class="f" d="M1730 350H1860"/><path class="ah" d="M1860 350L1851 346L1851 354Z"/>
+<path class="f" d="M1900 350H2102"/><path class="ah" d="M2102 350L2093 346L2093 354Z"/>
+<path class="f" d="M2138 350H2342"/><path class="ah" d="M2342 350L2333 346L2333 354Z"/>
+<path class="f" d="M2378 350H2582"/><path class="ah" d="M2582 350L2573 346L2573 354Z"/>
+<path class="f" d="M1880 370V472"/><path class="ah" d="M1880 472L1876 463L1884 463Z"/>
+<path class="f" d="M440 370V460"/><path class="ah" d="M440 460L436 451L444 451Z"/>
+<path class="f" d="M440 520V602"/><path class="ah" d="M440 602L436 593L444 593Z"/>
+<path class="f" d="M680 370V460"/><path class="ah" d="M680 460L676 451L684 451Z"/>
+<path class="f" d="M680 520V602"/><path class="ah" d="M680 602L676 593L684 593Z"/>
+<path class="f" d="M1160 370V460"/><path class="ah" d="M1160 460L1156 451L1164 451Z"/>
+<path class="f" d="M1160 520V602"/><path class="ah" d="M1160 602L1156 593L1164 593Z"/>
+<path class="f" d="M1400 370V460"/><path class="ah" d="M1400 460L1396 451L1404 451Z"/>
+<path class="f" d="M1400 520V602"/><path class="ah" d="M1400 602L1396 593L1404 593Z"/>
+<circle class="t" cx="200" cy="210" r="18"/>
+<text class="tx s" x="200" y="242.4" text-anchor="middle">Taps “Quên mã PIN?”</text>
+<rect class="t" x="350" y="180" width="180" height="60" rx="9"/>
+<text class="tx" x="440" y="207.2" text-anchor="middle"><tspan x="440">Enter login name and</tspan><tspan x="440" dy="14">password</tspan></text>
+<path class="t" d="M440 330L460 350L440 370L420 350Z"/><path class="x" d="M434 344L446 356M446 344L434 356"/>
+<text class="tx s" x="452" y="307.4"><tspan x="452">Login name</tspan><tspan x="452" dy="13">and password</tspan><tspan x="452" dy="13">right?</tspan></text>
+<rect class="t" x="350" y="460" width="180" height="60" rx="9"/>
+<text class="tx" x="440" y="487.2" text-anchor="middle"><tspan x="440">Show the app's login</tspan><tspan x="440" dy="14">error</tspan></text>
+<circle class="t e" cx="440" cy="620" r="16.5"/>
+<text class="tx s" x="440" y="652.4" text-anchor="middle"><tspan x="440">No request: login</tspan><tspan x="440" dy="13">wrong</tspan></text>
+<path class="t" d="M680 330L700 350L680 370L660 350Z"/><path class="x" d="M674 344L686 356M686 344L674 356"/>
+<text class="tx s" x="692" y="307.4"><tspan x="692">Password</tspan><tspan x="692" dy="13">reset</tspan><tspan x="692" dy="13">recently?</tspan></text>
+<rect class="t" x="590" y="460" width="180" height="60" rx="9"/>
+<text class="tx" x="680" y="487.2" text-anchor="middle"><tspan x="680">Show “Chưa thể đặt lại</tspan><tspan x="680" dy="14">mã PIN lúc này…”</tspan></text>
+<circle class="t e" cx="680" cy="620" r="16.5"/>
+<text class="tx s" x="680" y="652.4" text-anchor="middle"><tspan x="680">No request: password</tspan><tspan x="680" dy="13">reset recently</tspan></text>
+<circle class="t" cx="920" cy="350" r="18"/><circle class="t" cx="920" cy="350" r="14.5"/>
+<path class="ah" d="M911 344H929V356H911Z"/><path class="fl" d="M911 344L920 351L929 344"/>
+<text class="tx s" x="920" y="382.4" text-anchor="middle"><tspan x="920">Code sent to the</tspan><tspan x="920" dy="13">registered phone</tspan></text>
+<rect class="t" x="830" y="180" width="180" height="60" rx="9"/>
+<text class="tx" x="920" y="214.2" text-anchor="middle">Enter phone code</text>
+<path class="t" d="M1160 330L1180 350L1160 370L1140 350Z"/><path class="x" d="M1154 344L1166 356M1166 344L1154 356"/>
+<text class="tx s" x="1172" y="333.4">Code right?</text>
+<rect class="t" x="1070" y="460" width="180" height="60" rx="9"/>
+<text class="tx" x="1160" y="487.2" text-anchor="middle"><tspan x="1160">Show “Mã không đúng</tspan><tspan x="1160" dy="14">hoặc đã hết hạn.”</tspan></text>
+<circle class="t e" cx="1160" cy="620" r="16.5"/>
+<text class="tx s" x="1160" y="652.4" text-anchor="middle"><tspan x="1160">No request: code</tspan><tspan x="1160" dy="13">wrong</tspan></text>
+<rect class="t" x="1310" y="160" width="180" height="100" rx="9"/>
+<text class="tx" x="1400" y="186.2" text-anchor="middle"><tspan x="1400">Enter the third proof</tspan><tspan x="1400" dy="14">in the one field “Nhập</tspan><tspan x="1400" dy="14">mật khẩu rút tiền hoặc</tspan><tspan x="1400" dy="14">số tài khoản ngân hàng</tspan><tspan x="1400" dy="14">đã lưu”</tspan></text>
+<path class="t" d="M1400 330L1420 350L1400 370L1380 350Z"/><path class="x" d="M1394 344L1406 356M1406 344L1394 356"/>
+<text class="tx s" x="1412" y="333.4">Proof right?</text>
+<rect class="t" x="1310" y="460" width="180" height="60" rx="9"/>
+<text class="tx" x="1400" y="487.2" text-anchor="middle"><tspan x="1400">Show “Thông tin không</tspan><tspan x="1400" dy="14">đúng.”</tspan></text>
+<circle class="t e" cx="1400" cy="620" r="16.5"/>
+<text class="tx s" x="1400" y="652.4" text-anchor="middle"><tspan x="1400">No request: proof</tspan><tspan x="1400" dy="13">wrong</tspan></text>
+<rect class="t" x="1550" y="320" width="180" height="60" rx="9"/>
+<text class="tx" x="1640" y="340.2" text-anchor="middle"><tspan x="1640">Show the same ending</tspan><tspan x="1640" dy="14">for every account (“Yêu</tspan><tspan x="1640" dy="14">cầu đã được ghi nhận…”)</tspan></text>
+<path class="t" d="M1880 330L1900 350L1880 370L1860 350Z"/><path class="x" d="M1874 344L1886 356M1886 344L1874 356"/>
+<text class="tx s" x="1892" y="307.4"><tspan x="1892">Account has a passcode, no</tspan><tspan x="1892" dy="13">live request, and request</tspan><tspan x="1892" dy="13">limit not reached?</tspan></text>
+<circle class="t e" cx="1880" cy="490" r="16.5"/>
+<text class="tx s" x="1880" y="522.4" text-anchor="middle"><tspan x="1880">Nothing more</tspan><tspan x="1880" dy="13">happens</tspan></text>
+<circle class="t" cx="2120" cy="350" r="18"/><circle class="t" cx="2120" cy="350" r="14.5"/>
+<circle class="t" cx="2120" cy="350" r="9"/><path class="f" d="M2120 344V350H2125"/>
+<text class="tx s" x="2120" y="382.4" text-anchor="middle">Waiting period</text>
+<circle class="t" cx="2360" cy="350" r="18"/><circle class="t" cx="2360" cy="350" r="14.5"/>
+<path class="ah" d="M2351 344H2369V356H2351Z"/><path class="fl" d="M2351 344L2360 351L2369 344"/>
+<text class="tx s" x="2360" y="382.4" text-anchor="middle"><tspan x="2360">Reset code sent by</tspan><tspan x="2360" dy="13">SMS</tspan></text>
+<circle class="t e" cx="2600" cy="350" r="16.5"/>
+<text class="tx s" x="2600" y="382.4" text-anchor="middle">Reset code sent</text>
+<text class="tx s fb" x="466" y="365.4">Yes</text>
+<text class="tx s fb" x="706" y="365.4">No</text>
+<text class="tx s fb" x="1186" y="365.4">Yes</text>
+<text class="tx s fb" x="1426" y="365.4">Yes</text>
+<text class="tx s fb" x="1906" y="365.4">Yes</text>
+<text class="tx s fb" x="1886" y="386.4">No</text>
+<text class="tx s fb" x="446" y="386.4">No</text>
+<text class="tx s fb" x="686" y="386.4">Yes</text>
+<text class="tx s fb" x="1166" y="386.4">No</text>
+<text class="tx s fb" x="1406" y="386.4">No</text>
+</svg>
+      </div>
+      <div class="sheet" tabindex="0" role="region" aria-label="Figure 5b: completing a reset">
+<svg class="bp" role="img" aria-label="BPMN process: completing the reset with the password, the third proof and the reset code, then setting a new passcode." width="2730" height="670" viewBox="0 0 2730 670" font-size="11">
+<text class="tx b tt" x="10" y="30">Figure 5b: completing a reset</text>
+<rect class="hd" x="10" y="40" width="30" height="620"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(29,350) rotate(-90)">Yaobet</text>
+<rect class="hd" x="40" y="40" width="40" height="220"/>
+<rect class="ln" x="80" y="40" width="2640" height="220"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,150) rotate(-90)"><tspan y="4">Player</tspan></text>
+<rect class="hd" x="40" y="260" width="40" height="400"/>
+<rect class="ln" x="80" y="260" width="2640" height="400"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,460) rotate(-90)"><tspan y="4">Yaobet app</tspan></text>
+<path class="as" d="M920 103.5V160"/>
+<path class="an" d="M927 56.5H920V103.5H927"/>
+<text class="tx s" x="928" y="70.9"><tspan x="928">Shown only after the third proof</tspan><tspan x="928" dy="13">passes; wrong tries are limited</tspan><tspan x="928" dy="13">and end the request (FR-153)</tspan></text>
+<path class="f" d="M218 190H350"/><path class="ah" d="M350 190L341 186L341 194Z"/>
+<path class="f" d="M440 220V310"/><path class="ah" d="M440 310L436 301L444 301Z"/>
+<path class="f" d="M460 330H560V190H590"/><path class="ah" d="M590 190L581 186L581 194Z"/>
+<path class="f" d="M680 220V310"/><path class="ah" d="M680 310L676 301L684 301Z"/>
+<path class="f" d="M700 330H790V190H830"/><path class="ah" d="M830 190L821 186L821 194Z"/>
+<path class="f" d="M920 220V310"/><path class="ah" d="M920 310L916 301L924 301Z"/>
+<path class="f" d="M940 330H1120V190H1140"/><path class="ah" d="M1140 190L1131 186L1131 194Z"/>
+<path class="f" d="M1180 190H1310"/><path class="ah" d="M1310 190L1301 186L1301 194Z"/>
+<path class="f" d="M1400 220V310"/><path class="ah" d="M1400 310L1396 301L1404 301Z"/>
+<path class="f" d="M1420 330H1550"/><path class="ah" d="M1550 330L1541 326L1541 334Z"/>
+<path class="f" d="M1730 330H1862"/><path class="ah" d="M1862 330L1853 326L1853 334Z"/>
+<path class="f" d="M1898 330H2030"/><path class="ah" d="M2030 330L2021 326L2021 334Z"/>
+<path class="f" d="M2210 330H2270"/><path class="ah" d="M2270 330L2261 326L2261 334Z"/>
+<path class="f" d="M2450 330H2582"/><path class="ah" d="M2582 330L2573 326L2573 334Z"/>
+<path class="f" d="M1400 350V440"/><path class="ah" d="M1400 440L1396 431L1404 431Z"/>
+<path class="f" d="M1310 470H1160V210"/><path class="ah" d="M1160 210L1164 219L1156 219Z"/>
+<path class="f" d="M440 350V440"/><path class="ah" d="M440 440L436 431L444 431Z"/>
+<path class="f" d="M440 500V582"/><path class="ah" d="M440 582L436 573L444 573Z"/>
+<path class="f" d="M680 350V440"/><path class="ah" d="M680 440L676 431L684 431Z"/>
+<path class="f" d="M680 500V582"/><path class="ah" d="M680 582L676 573L684 573Z"/>
+<path class="f" d="M920 350V440"/><path class="ah" d="M920 440L916 431L924 431Z"/>
+<path class="f" d="M920 500V582"/><path class="ah" d="M920 582L916 573L924 573Z"/>
+<circle class="t" cx="200" cy="190" r="18"/>
+<text class="tx s" x="200" y="222.4" text-anchor="middle"><tspan x="200">Taps “Đã có mã đặt</tspan><tspan x="200" dy="13">lại”</tspan></text>
+<rect class="t" x="350" y="160" width="180" height="60" rx="9"/>
+<text class="tx" x="440" y="187.2" text-anchor="middle"><tspan x="440">Enter login name and</tspan><tspan x="440" dy="14">password</tspan></text>
+<path class="t" d="M440 310L460 330L440 350L420 330Z"/><path class="x" d="M434 324L446 336M446 324L434 336"/>
+<text class="tx s" x="452" y="287.4"><tspan x="452">Login name</tspan><tspan x="452" dy="13">and password</tspan><tspan x="452" dy="13">right?</tspan></text>
+<rect class="t" x="350" y="440" width="180" height="60" rx="9"/>
+<text class="tx" x="440" y="467.2" text-anchor="middle"><tspan x="440">Show the app's login</tspan><tspan x="440" dy="14">error</tspan></text>
+<circle class="t e" cx="440" cy="600" r="16.5"/>
+<text class="tx s" x="440" y="632.4" text-anchor="middle"><tspan x="440">Passcode unchanged:</tspan><tspan x="440" dy="13">login wrong</tspan></text>
+<rect class="t" x="590" y="160" width="180" height="60" rx="9"/>
+<text class="tx" x="680" y="187.2" text-anchor="middle"><tspan x="680">Enter the third proof</tspan><tspan x="680" dy="14">(same one field)</tspan></text>
+<path class="t" d="M680 310L700 330L680 350L660 330Z"/><path class="x" d="M674 324L686 336M686 324L674 336"/>
+<text class="tx s" x="692" y="313.4">Proof right?</text>
+<rect class="t" x="590" y="440" width="180" height="60" rx="9"/>
+<text class="tx" x="680" y="467.2" text-anchor="middle"><tspan x="680">Show “Thông tin không</tspan><tspan x="680" dy="14">đúng.”</tspan></text>
+<circle class="t e" cx="680" cy="600" r="16.5"/>
+<text class="tx s" x="680" y="632.4" text-anchor="middle"><tspan x="680">Passcode unchanged:</tspan><tspan x="680" dy="13">proof wrong</tspan></text>
+<rect class="t" x="830" y="160" width="180" height="60" rx="9"/>
+<text class="tx" x="920" y="194.2" text-anchor="middle">Enter reset code</text>
+<path class="t" d="M920 310L940 330L920 350L900 330Z"/><path class="x" d="M914 324L926 336M926 324L914 336"/>
+<text class="tx s" x="932" y="287.4"><tspan x="932">Code right</tspan><tspan x="932" dy="13">and still</tspan><tspan x="932" dy="13">usable?</tspan></text>
+<rect class="t" x="830" y="440" width="180" height="60" rx="9"/>
+<text class="tx" x="920" y="467.2" text-anchor="middle"><tspan x="920">Show “Mã không đúng</tspan><tspan x="920" dy="14">hoặc đã hết hạn.”</tspan></text>
+<circle class="t e" cx="920" cy="600" r="16.5"/>
+<text class="tx s" x="920" y="632.4" text-anchor="middle"><tspan x="920">Passcode unchanged:</tspan><tspan x="920" dy="13">code wrong</tspan></text>
+<path class="t" d="M1160 170L1180 190L1160 210L1140 190Z"/><path class="x" d="M1154 184L1166 196M1166 184L1154 196"/>
+<rect class="t" x="1310" y="160" width="180" height="60" rx="9"/>
+<text class="tx" x="1400" y="187.2" text-anchor="middle"><tspan x="1400">Enter new passcode</tspan><tspan x="1400" dy="14">twice</tspan></text>
+<path class="t" d="M1400 310L1420 330L1400 350L1380 330Z"/><path class="x" d="M1394 324L1406 336M1406 324L1394 336"/>
+<text class="tx s" x="1412" y="287.4"><tspan x="1412">Both match</tspan><tspan x="1412" dy="13">and not easy</tspan><tspan x="1412" dy="13">to guess?</tspan></text>
+<rect class="t" x="1310" y="440" width="180" height="60" rx="9"/>
+<text class="tx" x="1400" y="474.2" text-anchor="middle">Show the reason</text>
+<rect class="t" x="1550" y="300" width="180" height="60" rx="9"/>
+<text class="tx" x="1640" y="320.2" text-anchor="middle"><tspan x="1640">Save new passcode, end</tspan><tspan x="1640" dy="14">other sessions, pause</tspan><tspan x="1640" dy="14">withdrawals</tspan></text>
+<circle class="t" cx="1880" cy="330" r="18"/><circle class="t" cx="1880" cy="330" r="14.5"/>
+<path class="ah" d="M1871 324H1889V336H1871Z"/><path class="fl" d="M1871 324L1880 331L1889 324"/>
+<text class="tx s" x="1880" y="362.4" text-anchor="middle"><tspan x="1880">Neutral SMS sent to</tspan><tspan x="1880" dy="13">the registered</tspan><tspan x="1880" dy="13">phone</tspan></text>
+<rect class="t" x="2030" y="300" width="180" height="60" rx="9"/>
+<text class="tx" x="2120" y="327.2" text-anchor="middle"><tspan x="2120">Show “Đã đặt mã PIN</tspan><tspan x="2120" dy="14">thành công.”</tspan></text>
+<rect class="t" x="2270" y="300" width="180" height="60" rx="9"/>
+<text class="tx" x="2360" y="327.2" text-anchor="middle"><tspan x="2360">Open the private</tspan><tspan x="2360" dy="14">profile</tspan></text>
+<circle class="t e" cx="2600" cy="330" r="16.5"/>
+<text class="tx s" x="2600" y="362.4" text-anchor="middle">New passcode set</text>
+<text class="tx s fb" x="466" y="345.4">Yes</text>
+<text class="tx s fb" x="706" y="345.4">Yes</text>
+<text class="tx s fb" x="946" y="345.4">Yes</text>
+<text class="tx s fb" x="1426" y="345.4">Yes</text>
+<text class="tx s fb" x="1406" y="366.4">No</text>
+<text class="tx s fb" x="446" y="366.4">No</text>
+<text class="tx s fb" x="686" y="366.4">No</text>
+<text class="tx s fb" x="926" y="366.4">No</text>
+</svg>
+      </div>
+      <figcaption>Figure 5 — Resetting a forgotten passcode (BPMN). Figure 5a asks for the password, a phone code and a third proof, and ends with the same screen for every account; after the waiting period a reset code is sent by SMS, and Figure 5b checks the password, the third proof and that code before a new passcode is set. Wrong reset-code tries are limited and end the request, and the number of requests is limited (FR-153, FR-164). FR-51, FR-52, FR-53, FR-54, FR-55a, FR-56a, FR-57c, FR-57d, FR-75, FR-77a, FR-77b, FR-80, FR-88a, FR-88b, FR-89, FR-130, FR-131, FR-132, FR-133, FR-134, FR-135, FR-136, FR-137, FR-138, FR-139, FR-141, FR-142, FR-145, FR-155, FR-156, FR-165, FR-166.</figcaption>
+    </figure>
+  </section>
+
+  <section id="fig-6">
+    <h2><span>Figure 6</span> Acting in the clean profile and asking support</h2>
+    <figure>
+      <div class="sheet" tabindex="0" role="region" aria-label="Figure 6a: acting in the clean profile">
+<svg class="bp" role="img" aria-label="BPMN process: what each tap does in the clean profile." width="1290" height="930" viewBox="0 0 1290 930" font-size="11">
+<text class="tx b tt" x="10" y="30">Figure 6a: acting in the clean profile</text>
+<rect class="hd" x="10" y="40" width="30" height="880"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(29,480) rotate(-90)">Yaobet</text>
+<rect class="hd" x="40" y="40" width="40" height="180"/>
+<rect class="ln" x="80" y="40" width="1200" height="180"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,130) rotate(-90)"><tspan x="0" y="-3">Player (or anyone</tspan><tspan x="0" y="11">holding the account)</tspan></text>
+<rect class="hd" x="40" y="220" width="40" height="560"/>
+<rect class="ln" x="80" y="220" width="1200" height="560"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,500) rotate(-90)"><tspan y="4">Yaobet app</tspan></text>
+<rect class="hd" x="40" y="780" width="40" height="140"/>
+<rect class="ln" x="80" y="780" width="1200" height="140"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,850) rotate(-90)"><tspan y="4">Support agent</tspan></text>
+<path class="as" d="M920 153.5V260"/>
+<path class="an" d="M927 106.5H920V153.5H927"/>
+<text class="tx s" x="928" y="120.9"><tspan x="928">Shown at the tap; no end</tspan><tspan x="928" dy="13">time, reason or countdown;</tspan><tspan x="928" dy="13">no banner (FR-123, FR-124)</tspan></text>
+<path class="f" d="M218 130H350"/><path class="ah" d="M350 130L341 126L341 134Z"/>
+<path class="f" d="M440 160V270"/><path class="ah" d="M440 270L436 261L444 261Z"/>
+<path class="f" d="M460 290H830"/><path class="ah" d="M830 290L821 286L821 294Z"/>
+<path class="f" d="M1010 290H1142"/><path class="ah" d="M1142 290L1133 286L1133 294Z"/>
+<path class="f" d="M440 310V410"/><path class="ah" d="M440 410L436 401L444 401Z"/>
+<path class="f" d="M460 430H830"/><path class="ah" d="M830 430L821 426L821 434Z"/>
+<path class="f" d="M1010 430H1142"/><path class="ah" d="M1142 430L1133 426L1133 434Z"/>
+<path class="f" d="M440 450V550"/><path class="ah" d="M440 550L436 541L444 541Z"/>
+<path class="f" d="M460 570H830"/><path class="ah" d="M830 570L821 566L821 574Z"/>
+<path class="f" d="M1010 570H1142"/><path class="ah" d="M1142 570L1133 566L1133 574Z"/>
+<path class="f" d="M440 590V680"/><path class="ah" d="M440 680L436 671L444 671Z"/>
+<path class="f" d="M440 740V800"/><path class="ah" d="M440 800L436 791L444 791Z"/>
+<path class="f" d="M530 850H662"/><path class="ah" d="M662 850L653 846L653 854Z"/>
+<circle class="t" cx="200" cy="130" r="18"/>
+<text class="tx s" x="200" y="162.4" text-anchor="middle">Clean profile open</text>
+<rect class="t" x="350" y="100" width="180" height="60" rx="9"/>
+<text class="tx" x="440" y="134.2" text-anchor="middle">Tap something</text>
+<path class="t" d="M440 270L460 290L440 310L420 290Z"/><path class="x" d="M434 284L446 296M446 284L434 296"/>
+<text class="tx s" x="452" y="247.4"><tspan x="452">Does the tap play, move</tspan><tspan x="452" dy="13">money, grant value or</tspan><tspan x="452" dy="13">change the account?</tspan></text>
+<rect class="t" x="830" y="260" width="180" height="60" rx="9"/>
+<text class="tx" x="920" y="280.2" text-anchor="middle"><tspan x="920">Show “Hệ thống đang bảo</tspan><tspan x="920" dy="14">trì. Vui lòng quay lại</tspan><tspan x="920" dy="14">sau.”</tspan></text>
+<circle class="t e" cx="1160" cy="290" r="16.5"/>
+<text class="tx s" x="1160" y="322.4" text-anchor="middle"><tspan x="1160">Nothing opens,</tspan><tspan x="1160" dy="13">nothing changes</tspan></text>
+<path class="t" d="M440 410L460 430L440 450L420 430Z"/><path class="x" d="M434 424L446 436M446 424L434 436"/>
+<text class="tx s" x="452" y="413.4">Browse?</text>
+<rect class="t" x="830" y="400" width="180" height="60" rx="9"/>
+<text class="tx" x="920" y="427.2" text-anchor="middle"><tspan x="920">Show the page as on a</tspan><tspan x="920" dy="14">new account</tspan></text>
+<circle class="t e" cx="1160" cy="430" r="16.5"/>
+<text class="tx s" x="1160" y="462.4" text-anchor="middle">Page shown</text>
+<path class="t" d="M440 550L460 570L440 590L420 570Z"/><path class="x" d="M434 564L446 576M446 564L434 576"/>
+<text class="tx s" x="452" y="527.4"><tspan x="452">Log out or</tspan><tspan x="452" dy="13">support</tspan><tspan x="452" dy="13">chat?</tspan></text>
+<rect class="t" x="830" y="540" width="180" height="60" rx="9"/>
+<text class="tx" x="920" y="574.2" text-anchor="middle">Show the login form</text>
+<circle class="t e" cx="1160" cy="570" r="16.5"/>
+<text class="tx s" x="1160" y="602.4" text-anchor="middle">Logged out</text>
+<rect class="t" x="350" y="680" width="180" height="60" rx="9"/>
+<text class="tx" x="440" y="707.2" text-anchor="middle"><tspan x="440">Open support chat with</tspan><tspan x="440" dy="14">no past conversations</tspan></text>
+<rect class="t" x="350" y="800" width="180" height="100" rx="9"/>
+<text class="tx" x="440" y="826.2" text-anchor="middle"><tspan x="440">Give the fixed</tspan><tspan x="440" dy="14">direction “Vui lòng</tspan><tspan x="440" dy="14">đăng xuất, đăng nhập</tspan><tspan x="440" dy="14">lại và kiểm tra kỹ</tspan><tspan x="440" dy="14">thông tin đăng nhập.”</tspan></text>
+<circle class="t e" cx="680" cy="850" r="16.5"/>
+<text class="tx s" x="680" y="882.4" text-anchor="middle"><tspan x="680">Neutral direction</tspan><tspan x="680" dy="13">given</tspan></text>
+<text class="tx s fb" x="466" y="305.4">Yes</text>
+<text class="tx s fb" x="446" y="326.4">No</text>
+<text class="tx s fb" x="466" y="445.4"><tspan x="466">Yes (lobby, lists, promotions, VIP,</tspan><tspan x="466" dy="13">announcements, account pages)</tspan></text>
+<text class="tx s fb" x="446" y="466.4">No</text>
+<text class="tx s fb" x="466" y="585.4">“Đăng xuất”</text>
+<text class="tx s fb" x="446" y="606.4">Support chat</text>
+</svg>
+      </div>
+      <div class="sheet" tabindex="0" role="region" aria-label="Figure 6b: asking support">
+<svg class="bp" role="img" aria-label="BPMN process: how a support agent answers a player who reports an empty account or a maintenance message." width="1290" height="590" viewBox="0 0 1290 590" font-size="11">
+<text class="tx b tt" x="10" y="30">Figure 6b: asking support</text>
+<rect class="hd" x="10" y="40" width="30" height="540"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(29,310) rotate(-90)">Yaobet</text>
+<rect class="hd" x="40" y="40" width="40" height="140"/>
+<rect class="ln" x="80" y="40" width="1200" height="140"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,110) rotate(-90)"><tspan y="4">Player</tspan></text>
+<rect class="hd" x="40" y="180" width="40" height="400"/>
+<rect class="ln" x="80" y="180" width="1200" height="400"/>
+<text class="tx b" font-size="12" text-anchor="middle" transform="translate(60,380) rotate(-90)"><tspan y="4">Support agent</tspan></text>
+<path class="as" d="M440 127V220"/>
+<path class="an" d="M447 93H440V127H447"/>
+<text class="tx s" x="448" y="107.4"><tspan x="448">Method is the owner's to set</tspan><tspan x="448" dy="13">(FR-147, OQ-20)</tspan></text>
+<path class="f" d="M200 128V230"/><path class="ah" d="M200 230L196 221L204 221Z"/>
+<path class="f" d="M220 250H350"/><path class="ah" d="M350 250L341 246L341 254Z"/>
+<path class="f" d="M530 250H660"/><path class="ah" d="M660 250L651 246L651 254Z"/>
+<path class="f" d="M700 250H830"/><path class="ah" d="M830 250L821 246L821 254Z"/>
+<path class="f" d="M1010 250H1142"/><path class="ah" d="M1142 250L1133 246L1133 254Z"/>
+<path class="f" d="M200 270V340"/><path class="ah" d="M200 340L196 331L204 331Z"/>
+<path class="f" d="M200 440V502"/><path class="ah" d="M200 502L196 493L204 493Z"/>
+<path class="f" d="M680 270V340"/><path class="ah" d="M680 340L676 331L684 331Z"/>
+<path class="f" d="M680 440V502"/><path class="ah" d="M680 502L676 493L684 493Z"/>
+<circle class="t" cx="200" cy="110" r="18"/>
+<text class="tx s" x="200" y="59.4" text-anchor="middle"><tspan x="200">Player reports an empty</tspan><tspan x="200" dy="13">account or a maintenance</tspan><tspan x="200" dy="13">message</tspan></text>
+<path class="t" d="M200 230L220 250L200 270L180 250Z"/><path class="x" d="M194 244L206 256M206 244L194 256"/>
+<text class="tx s" x="212" y="194.4"><tspan x="212">Chat opened</tspan><tspan x="212" dy="13">from the</tspan><tspan x="212" dy="13">clean</tspan><tspan x="212" dy="13">profile?</tspan></text>
+<rect class="t" x="110" y="340" width="180" height="100" rx="9"/>
+<text class="tx" x="200" y="366.2" text-anchor="middle"><tspan x="200">Give the fixed</tspan><tspan x="200" dy="14">direction “Vui lòng</tspan><tspan x="200" dy="14">đăng xuất, đăng nhập</tspan><tspan x="200" dy="14">lại và kiểm tra kỹ</tspan><tspan x="200" dy="14">thông tin đăng nhập.”</tspan></text>
+<circle class="t e" cx="200" cy="520" r="16.5"/>
+<text class="tx s" x="200" y="552.4" text-anchor="middle"><tspan x="200">Neutral direction</tspan><tspan x="200" dy="13">given</tspan></text>
+<rect class="t" x="350" y="220" width="180" height="60" rx="9"/>
+<text class="tx" x="440" y="247.2" text-anchor="middle"><tspan x="440">Confirm identity by</tspan><tspan x="440" dy="14">the owner's method</tspan></text>
+<path class="t" d="M680 230L700 250L680 270L660 250Z"/><path class="x" d="M674 244L686 256M686 244L674 256"/>
+<text class="tx s" x="692" y="220.4"><tspan x="692">Identity</tspan><tspan x="692" dy="13">confirmed?</tspan></text>
+<rect class="t" x="590" y="340" width="180" height="100" rx="9"/>
+<text class="tx" x="680" y="366.2" text-anchor="middle"><tspan x="680">Give the fixed</tspan><tspan x="680" dy="14">direction “Vui lòng</tspan><tspan x="680" dy="14">đăng xuất, đăng nhập</tspan><tspan x="680" dy="14">lại và kiểm tra kỹ</tspan><tspan x="680" dy="14">thông tin đăng nhập.”</tspan></text>
+<circle class="t e" cx="680" cy="520" r="16.5"/>
+<text class="tx s" x="680" y="552.4" text-anchor="middle"><tspan x="680">Neutral direction given</tspan><tspan x="680" dy="13">(identity not confirmed)</tspan></text>
+<rect class="t" x="830" y="200" width="180" height="100" rx="9"/>
+<text class="tx" x="920" y="226.2" text-anchor="middle"><tspan x="920">Explain case by case:</tspan><tspan x="920" dy="14">wrong passcode opens</tspan><tspan x="920" dy="14">an empty view, money</tspan><tspan x="920" dy="14">unchanged, log out and</tspan><tspan x="920" dy="14">in</tspan></text>
+<circle class="t e" cx="1160" cy="250" r="16.5"/>
+<text class="tx s" x="1160" y="282.4" text-anchor="middle">Explained</text>
+<text class="tx s fb" x="226" y="265.4">No</text>
+<text class="tx s fb" x="706" y="265.4">Yes</text>
+<text class="tx s fb" x="206" y="286.4">Yes</text>
+<text class="tx s fb" x="686" y="286.4">No</text>
+</svg>
+      </div>
+      <figcaption>Figure 6 — Acting in the clean profile and asking support (BPMN). Figure 6a: in the clean profile, browsing works as on a new account; every tap that would play, move money, grant value or change the account shows the maintenance message; logging out works, and support chat opens with no past conversations. Figure 6b: when a player reports an empty account or a maintenance message, a support agent explains the passcode only when the chat was not opened from the clean profile and identity is confirmed. FR-93, FR-94, FR-96, FR-97, FR-100a, FR-102, FR-105a, FR-108, FR-113a, FR-113b, FR-122, FR-123, FR-124, FR-125, FR-35, FR-149, FR-62, FR-146, FR-147, FR-148.</figcaption>
+    </figure>
+  </section>
+</div>

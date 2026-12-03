@@ -46,6 +46,7 @@ import { formatVnd } from "@/lib/format";
 import type { ExchangeImpact, RewardGrant } from "@/lib/collection";
 import type { DemoCard } from "@/lib/collection/fixtures/epl";
 import type { CollectionSet } from "@/lib/collection";
+import { Button } from "@/ui";
 import { Overlay } from "@/components/layout/_internal/Overlay";
 import { CardArt } from "./CardArt";
 
@@ -126,7 +127,7 @@ export function RewardCeremony({
           {set.reward && <p className="[margin:var(--space-1)_0_0] collection-num-lg text-text-hi">{formatVnd(set.reward)}</p>}
           <p className="m-[0] text-t-micro text-text-dim">Số liệu demo — chưa phải mức thưởng công bố.</p>
 
-          <div className="w-full mt-space-2 p-space-4 [border:1px_solid_var(--brand-accent-hairline)] rounded-lg [background:var(--surface-2)] grid gap-space-2 text-left">
+          <div className="w-full mt-space-2 py-space-3 [border-top:1px_solid_var(--border)] [border-bottom:1px_solid_var(--border)] grid gap-space-2 text-left">
             <p className="m-[0] text-t-sm text-text leading-lh-body [&_strong]:text-text-hi [&_strong]:font-weight-semi">
               Đổi thưởng sẽ <strong>dùng hết {set.size} thẻ</strong> của bộ này.
               Bộ trở về <strong>0/{set.size}</strong> và bạn có thể sưu tầm lại từ đầu.
@@ -157,12 +158,13 @@ export function RewardCeremony({
               opened this panel. A confirm step that repeats its trigger's
               wording reads as "did my tap register?" rather than as a decision,
               and it is the destructive half of the pair. */}
-          <button type="button" className="w-full min-h-tap-min [border:0] rounded-md [background:var(--brand-accent)] text-brand-on-accent text-t-body font-weight-bold cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--brand-accent-2)] hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:[transform:none]" onClick={onConfirm}>
+          {/* The one filled gold control of this dialog. */}
+          <Button variant="gold" fullWidth className="font-weight-bold" onClick={onConfirm}>
             Xác nhận · dùng {set.size} thẻ
-          </button>
-          <button type="button" className="w-full min-h-tap-min [border:1px_solid_var(--border)] rounded-md [background:transparent] text-text-mid text-t-sm cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:text-text hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:[transform:none]" onClick={onClose}>
+          </Button>
+          <Button variant="ghost" size="sm" fullWidth className="hp-btn-ghost" onClick={onClose}>
             Để sau
-          </button>
+          </Button>
         </div>
       </Overlay>
     );
@@ -177,9 +179,9 @@ export function RewardCeremony({
           <p className="m-[0] text-t-sm text-text-dim">
             Bộ sưu tập của bạn không thay đổi. Vui lòng thử lại.
           </p>
-          <button type="button" className="w-full min-h-tap-min [border:0] rounded-md [background:var(--brand-accent)] text-brand-on-accent text-t-body font-weight-bold cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--brand-accent-2)] hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:[transform:none]" onClick={onClose}>
+          <Button variant="gold" fullWidth className="font-weight-bold" onClick={onClose}>
             Đóng
-          </button>
+          </Button>
         </div>
       </Overlay>
     );
@@ -250,9 +252,9 @@ export function RewardCeremony({
               <p className="m-[0] text-t-micro text-text-dim [&_code]:text-text-mid [&_code]:tabular-nums [&_code]:wrap-anywhere">
                 Mã giao dịch: <code>{grant.transactionId}</code>
               </p>
-              <button type="button" className="w-full min-h-tap-min [border:0] rounded-md [background:var(--brand-accent)] text-brand-on-accent text-t-body font-weight-bold cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--brand-accent-2)] hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:[transform:none]" onClick={onClose}>
+              <Button variant="gold" fullWidth className="font-weight-bold" onClick={onClose}>
                 Xong
-              </button>
+              </Button>
             </>
           ) : (
             <p className="m-[0] text-t-sm text-text-dim min-h-tap-min grid place-items-center">Đang chuyển vào ví…</p>

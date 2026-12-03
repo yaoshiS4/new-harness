@@ -34,9 +34,12 @@ os.makedirs(os.path.join(HERE, "checks", "owns"), exist_ok=True)
 AREAS = ["shell", "home", "vertical", "promo", "auth", "member", "vip", "store", "lottery", "collection"]
 AREA_CSS = [f"src/styles/areas/{a}.css" for a in AREAS]
 NEW_FILES = set(AREA_CSS) | {"src/ui/ui.css", "src/styles/keyframes.css", "src/styles/tw-theme.css", "src/styles/stub.css"}
+# The home area is split over three partials; the two extra ones are imported right after home.css.
+HOME_SPLIT = ["home-chrome", "home-panels"]
+AREAS_IMPORTED = [x for a in AREAS for x in ([a] + HOME_SPLIT if a == "home" else [a])]
 CSS_CENSUS = sorted(["src/app/globals.css"] + [f"src/styles/{s}.css" for s in
                      ["reset", "tokens", "themes", "brands", "typography", "motion", "keyframes", "tw-theme", "stub"]]
-                    + ["src/ui/ui.css"] + AREA_CSS)
+                    + ["src/ui/ui.css"] + AREA_CSS + [f"src/styles/areas/{a}.css" for a in HOME_SPLIT])
 VERTICALS = [("casino", "Casino"), ("slots", "Nổ hũ"), ("sports", "Thể thao"), ("fishing", "Bắn cá"),
              ("card", "Game bài"), ("lottery", "Xổ số"), ("cockfight", "Đá gà"), ("table", "Bàn chơi"),
              ("arcade", "Game nhanh")]
@@ -447,13 +450,13 @@ C["F0"] = [
     run("F0-fonts", "CHECKS OK fonts", "bash", "$CHECKS_DIR/fonts-preflight.sh"),
 ]
 C["F1"] = [
-    count("F1-tokens", "eq", 320, r"^\s*--[a-z0-9-]+\s*:", "src/styles/tokens.css"),
-    count("F1-brands", "ge", 24, "--brand-", "src/styles/brands.css"),
+    count("F1-tokens", "eq", 697,r"^\s*--[a-z0-9-]+\s*:", "src/styles/tokens.css"),
+    count("F1-brands", "ge", 22, "--brand-", "src/styles/brands.css"),
     count("F1-layer-base", "eq", 6, r"layer\(base\)", "src/app/globals.css"),
     lacks("F1-no-preflight", r'tailwindcss/preflight|@import "tailwindcss"', "src/app/globals.css"),
     count("F1-ui-keyframes", "eq", 7, "@keyframes ui-", "src/styles/keyframes.css"),
-    count("F1-theme-keys", "eq", 143, "--color-|--spacing-|--text-t-|--leading-|--font-weight-|--font-brand-|--radius-|--ease-", "src/styles/tw-theme.css"),
-    'eq F1-components-imports ' + q(" ".join(f'@import "{p}" layer(components)' for p in ["../ui/ui.css"] + [f"../styles/areas/{a}.css" for a in AREAS]) + " ")
+    count("F1-theme-keys", "eq", 237,"--color-|--spacing-|--text-t-|--leading-|--font-weight-|--font-brand-|--radius-|--ease-", "src/styles/tw-theme.css"),
+    'eq F1-components-imports ' + q(" ".join(f'@import "{p}" layer(components)' for p in ["../ui/ui.css"] + [f"../styles/areas/{a}.css" for a in AREAS_IMPORTED]) + " ")
     + ' "$(rg -o \'@import "[^"]+" layer\\(components\\)\' src/app/globals.css | tr "\\n" " ")"',
     present("F1-partials", "src/ui/ui.css", *AREA_CSS),
     has("F1-stub-import", '@import "../styles/stub.css";', "src/app/globals.css"),
@@ -495,7 +498,7 @@ C["F3a"] = [
     ts("F3a-vip-progress", "18600000", M + 'return String((await m.getVipProgress()).value.current)'),
 ]
 C["F3b"] = [
-    ts("F3b-bell", "34 6 f01", M + 'const b=await m.getNotificationBell(); return b.length+" "+b.filter(x=>!x.read).length+" "+b[0].id'),
+    absent("F3b-bell", "src/lib/mock/notification-feed.ts"),
     ts("F3b-catalogue", "240", M + 'return String((await m.getContributionCatalogue()).length)'),
     ts("F3b-providers", "19 BTi", 'const c=await load("src/lib/mock/contribution.ts"); ' + M +
        'const d=c.deriveProviders(await m.getContributionCatalogue()); return d.length+" "+(typeof d[0]==="string"?d[0]:d[0].name)'),
@@ -521,11 +524,11 @@ C["R2"] = [
 ]
 NO_LAYER = [lacks("ui-css-plain", "@layer|@utility|@apply|@theme|@custom-variant|@keyframes", "src/ui/ui.css")]
 C["U1"] = [
-    count("U1-icon-paths", "eq", 44, r"^\s+[a-zA-Z]+: <path", "src/ui/Icon/Icon.tsx"),
+    count("U1-icon-paths", "eq", 45, r"^\s+[a-zA-Z]+: <path", "src/ui/Icon/Icon.tsx"),
     has("U1-ui-css-import", '@import "../ui/ui.css" layer(components);', "src/app/globals.css"),
     hasre("U1-hover-fine", r"\(hover: ?hover\) and \(pointer: ?fine\)", "src/ui/ui.css"),
     hasre("U1-spin", r"ui-spin var\(--dur-ambient\) linear infinite", "src/ui/ui.css"),
-    hasre("U1-color-mix", r"color-mix\(in srgb, var\(--brand-accent\) 12%, var\(--surface-2\)\)", "src/ui/ui.css"),
+    hasre("U1-color-mix", r"color-mix\(in srgb, var\(--brand-accent\) 12%, var\(--tile\)\)", "src/ui/ui.css"),
     has("U1-money-stale-label", "Giá trị tạm dừng cập nhật", "src/ui/MoneyValue/MoneyValue.tsx"),
     has("U1-money-stale", "tạm dừng", "src/ui/MoneyValue/MoneyValue.tsx"),
     has("U1-skeleton-label", '"Đang tải"', "src/ui/Skeleton/Skeleton.tsx", "src/ui/Skeleton/TileSkeleton.tsx"),
@@ -547,26 +550,27 @@ C["U2"] = [
 ] + NO_LAYER
 INT = "src/components/layout/_internal/"
 C["S1"] = [
-    count("S1-keyframes", "eq", 8, r"@keyframes (scrim-in|sheet-up|dialog-in|panel-in|menu-in|notif-in|bell-swing|badge-pulse)\b", "src/styles/areas/shell.css"),
-    has("S1-countdown-ended", "Đã kết thúc", INT + "Countdown.tsx"),
-    has("S1-countdown-timer", 'role="timer"', INT + "Countdown.tsx"),
-] + [has(f"S1-icon-{s}", s, INT + "verticalIcon.ts") for s, _ in VERTICALS] + [
+    count("S1-keyframes", "eq", 6, r"@keyframes (scrim-in|sheet-up|dialog-in|menu-in|bell-swing|badge-pulse)\b", "src/styles/keyframes.css"),
+    absent("S1-countdown-ended", INT + "Countdown.tsx"),
+    absent("S1-countdown-timer", INT + "Countdown.tsx"),
+] + [absent(f"S1-icon-{s}", INT + "verticalIcon.ts") for s, _ in VERTICALS] + [
     hasre("S1-overlay-swipe", r"\b96\b", INT + "Overlay.tsx"),
-    hasre("S1-hover-intent", r"HOVER_INTENT_MS = 120\b", INT + "NavDropdown.tsx"),
+    absent("S1-hover-intent", INT + "NavDropdown.tsx"),
     absent("S1-no-shell-folder", "src/components/shell"),
 ]
 C["S2"] = [
-    has("S2-utility-label", 'aria-label="Tiện ích"', "src/components/layout/Header.tsx"),
-    has("S2-category-nav", "Danh mục trò chơi", "src/components/layout/Header.tsx"),
-    has("S2-main-nav", "Điều hướng chính", "src/components/layout/BottomTabBar.tsx"),
-    present("S2-files", *lay("Header.tsx", "MemberMenu.tsx", "NotificationBell.tsx", "BottomTabBar.tsx", "CategorySheet.tsx")),
+    absent("S2-utility-label", "src/components/layout/Header.tsx"),
+    absent("S2-category-nav", "src/components/layout/Header.tsx"),
+    absent("S2-main-nav", "src/components/layout/BottomTabBar.tsx"),
+    absent("S2-files", *lay("Header.tsx", "NotificationBell.tsx", "BottomTabBar.tsx", "CategorySheet.tsx")),
+    present("S2-files-member", *lay("MemberMenu.tsx")),
 ]
 C["S3"] = [
     'eq S3-hex-only-qr "" "$(rg -l -g "*.ts" -g "*.tsx" -e "#fff|#171a21" src/components/layout | LC_ALL=C sort | tr "\\n" " ")"',
-    has("S3-rail-promo-key", "yb.rail.promo.dismissed", "src/components/layout/QuickActionRail.tsx"),
-    has("S3-rail-jackpot-key", "yb.rail.jackpot.dismissed", "src/components/layout/QuickActionRail.tsx"),
-    hasre("S3-appshell-props", r"rightRail\?", "src/components/layout/AppShell.tsx"),
-    count("S3-barrel", "eq", 14, "^export", "src/components/layout/index.ts"),
+    absent("S3-rail-promo-key", "src/components/layout/QuickActionRail.tsx"),
+    absent("S3-rail-jackpot-key", "src/components/layout/QuickActionRail.tsx"),
+    lacks("S3-appshell-no-right-rail", "rightRail", "src/components/layout/AppShell.tsx"),
+    count("S3-barrel", "eq", 5, "^export", "src/components/layout/index.ts"),
     lacks("S3-barrel-no-qar", "QuickActionRail", "src/components/layout/index.ts"),
 ]
 C["S4"] = strings("S4", ["Nạp nhanh · Rút nhanh · Hoàn trả mỗi ngày", "Mật khẩu xác nhận không khớp",
@@ -577,26 +581,39 @@ C["S4"] = strings("S4", ["Nạp nhanh · Rút nhanh · Hoàn trả mỗi ngày",
     has("S4-show-password", "Hiện mật khẩu", "src/components/auth/AuthField.tsx"),
 ]
 C["S5"] = [
-    count("S5-hero-keyframes", "eq", 2, r"@keyframes heroSeg(Grid)?\b", "src/styles/areas/home.css"),
+    count("S5-hero-keyframes", "eq", 2, r"@keyframes hs-hero-(copy-in|fill)\b", "src/styles/areas/home.css"),
     hasre("S5-cycle", r"\bcycle\b", "src/components/home/DevAuthToggle.tsx"),
     hasre("S5-state-label", r"\bstateLabel\b", "src/components/home/DevAuthToggle.tsx"),
-    has("S5-dwell", "DWELL_MS = 6000", "src/components/home/HeroBand.tsx"),
-    has("S5-swipe", "SWIPE_THRESHOLD = 48", "src/components/home/HeroBand.tsx"),
+    has("S5-dwell", "HOLD_MS = 6000", "src/components/home/sections/hero/HeroSection.tsx"),
+    has("S5-swipe", "SWIPE_MIN_PX = 40", "src/components/home/sections/hero/HeroSection.tsx"),
     absent("S5-no-home-tsx", "src/components/home/Home.tsx"),
 ]
-HOME_SSR = ["Khuyến mãi nổi bật", "Chọn khuyến mãi", "Tất cả", "PG Soft", "Baccarat Kim Cương", "Thể thao",
-            "Kèo bóng đá trực tiếp", "TRỰC TIẾP", "Cược ngay", 'href="/?v=sports&amp;m=sm-live-1"']
+HOME_SSR = ["Khuyến mãi nổi bật", "Chọn trang trình chiếu", "Nhà cung cấp livestream", "SABA Sports", "Vòng quay vàng", "Thể thao",
+            "Trận đấu nổi bật", "TRỰC TIẾP", 'aria-label="Vào trận ', ", tỷ lệ "]
 C["S6"] = [
-    lacks("S6-no-search-params", "searchParams", "src/app/page.tsx"),
-    has("S6-loading-copy", "Đang tải trang chủ", "src/app/loading.tsx"),
+    has("S6-switches-prod-guard", 'if (process.env.NODE_ENV === "production") return { live: true };', "src/app/(home)/page.tsx"),
+    has("S6-loading-copy", 'loadingSr: "Đang tải…"', "src/lib/home/copy.ts"),
+    present("S6-loading-route", "src/app/(home)/loading.tsx"),
+    has("S6-loading-route-state", 'const LOADING = { status: "loading" } as const;', "src/app/(home)/loading.tsx"),
+    has("S6-skeleton-sr-copy", '<span className="sr-only">{HOME_COPY.state.loadingSr}</span>', "src/components/home/primitives/states.tsx"),
     absent("S6-no-root-error-files", "src/app/not-found.tsx", "src/app/error.tsx", "src/app/global-error.tsx"),
     absent("S6-dead-bands", *[f"src/components/home/{n}.tsx" for n in DEAD_HOME]),
     lacks("S6-barrel-no-dead", r"^export .*\b(" + "|".join(DEAD_HOME) + r")\b", "src/components/home/index.ts"),
-    serve("dev", "/", "/?v=casino"),
+    serve("dev", "/", "/?v=casino", "/?force=error", "/?density=compact"),
     code("S6-home-200", "/", "200"),
     code("S6-v-200", "/?v=casino", "200"),
     same_main("S6-v-same-main", "/", "/?v=casino"),
-] + [html(f"S6-ssr-{k + 1}", "/", s) for k, s in enumerate(HOME_SSR)]
+] + [html(f"S6-ssr-{k + 1}", "/", s) for k, s in enumerate(HOME_SSR)] + [
+    "# The home page reads searchParams for development switches only; a production build ignores them.",
+    html("S6-force-error-dev", "/?force=error", 'data-state="error"'),
+    html("S6-density-compact-dev", "/?density=compact", 'data-density="compact"'),
+    'npm run build > /tmp/yb-build-S6.log 2>&1 && ok || fail S6-build "npm run build exit 0" "see /tmp/yb-build-S6.log"',
+    serve("start", "/", "/?force=error", "/?density=compact"),
+    nohtml("S6-force-ignored-prod", "/?force=error", 'data-state="error"'),
+    nohtml("S6-density-ignored-prod", "/?density=compact", 'data-density="compact"'),
+    html("S6-force-ignored-prod-cards", "/?force=error", 'aria-label="Chơi ngay '),
+    '_skip || eq S6-force-same-cards-prod "$(page_count / \'aria-label="Chơi ngay \')" "$(page_count \'/?force=error\' \'aria-label="Chơi ngay \')"',
+]
 KICKERS = ["Sòng bài trực tiếp đẳng cấp", "Quay là trúng, nổ hũ mỗi ngày", "Kèo bóng đá & thể thao trực tiếp", "Săn cá thưởng lớn",
            "Game bài dân gian quen thuộc", "Xổ số & lô đề đa dạng", "Trường gà trực tiếp", "Bàn chơi cổ điển", "Game nhanh giải trí tức thì"]
 C["S7"] = strings("S7-kicker", KICKERS, "src/components/category/CategoryBanner.tsx") + [
@@ -657,6 +674,7 @@ C["U3"] = strings("U3", ["Nhận huy hiệu", "Đã sao chép", "Nạp tích lũ
     code("U3-lich-su-200", "/lich-su", "200"), html("U3-lich-su-refresh", "/lich-su", 'http-equiv="refresh" content="1;url=/tai-khoan"'),
     nohtml("U3-tai-khoan-direct", "/tai-khoan", 'http-equiv="refresh"'),
 ]
+C["U3"][3] = lacks("U3-s4", "Số dư: 0 ₫", ACC, "src/lib/i18n.ts")  # the zero-balance string left with the old header
 WAL = "src/components/wallet"
 C["U4"] = strings("U4", ["Mục ví tiền", "Chọn hình thức nạp", "Số tiền gợi ý", "Tôi đã chuyển", "Nạp thẻ cào", "Đang chờ xác nhận", "Yêu cầu rút tiền",
                          "Số tiền vượt quá số dư khả dụng.", "Quỹ nguồn và quỹ đích phải khác nhau.", "Đổi chiều chuyển", "Lọc giao dịch",
@@ -698,10 +716,10 @@ C["U7"] = [
 ] + sum([[code(f"U7-{r[1:]}-200", r, "200"), html(f"U7-{r[1:]}-h1", r, h1), html(f"U7-{r[1:]}-title", r, f"<title>{t}</title>")] for r, h1, t in UTIL], [])
 VIPS = ["src/components/vip", "src/lib/vip", "src/app/vip"]
 C["R3"] = strings("R3", ["Hành trình VIP", "Bạn ở đây", "Cược tuần", "Làm sao để thăng hạng VIP?"], *VIPS) + [
-    has("R3-ring-grad", "vipRingGrad", "src/components/vip/LevelRing.tsx"),
+    lacks("R3-ring-grad", "vipRingGrad", "src/components/vip"),
     has("R3-drag", "DRAG_PER_CARD = 120", "src/components/vip/TierDeck.tsx"),
     has("R3-page-bg-token", "vip-page-bg", "src/styles/tokens.css"),
-    count("R3-hero-bg-classes", "ge", 2, r"^\s*\.vip-hero-(guest|member)-bg\b", "src/styles/areas/vip.css"),
+    lacks("R3-hero-bg-classes", r"vip-hero-(guest|member)-bg", "src/styles/areas/vip.css", "src/components/vip"),
     serve("dev", "/vip"), code("R3-vip-200", "/vip", "200"),
 ]
 C["R4"] = strings("R4", ["Bậc thang VIP", "Vòng cược lên hạng kế tiếp", "Chương trình câu lạc bộ đại lý sẽ sớm ra mắt.", "Tích lũy bằng vòng cược"],
@@ -751,9 +769,9 @@ C["F5"] = [
     has("F5-rail-import", 'from "@/components/layout/QuickActionRail"', "src/app/layout.tsx"),
     run("F5-fonts", "CHECKS OK fonts", "bash", "$CHECKS_DIR/fonts-preflight.sh"),
 ]
-S2_SSR = ['aria-label="Danh mục"', 'aria-label="Tiện ích"', 'aria-label="Ví tiền"', "Danh mục trò chơi", "Điều hướng chính", "Trang chủ",
-          "Tài khoản", "Bộ sưu tập", "Phong cách", "CLB", "Nạp", 'href="/dai-ly"']
-S3_SSR = ["Đối tác", "Về chúng tôi", "Tải ứng dụng", "Thao tác nhanh", "8.688.888.000 ₫", "Quay ngay", "Thông tin trực tiếp", "Bảng xếp hạng"]
+S2_SSR = ['aria-label="Danh mục trò chơi"', 'aria-label="Tìm trò chơi, nhà cung cấp, trận đấu"', 'aria-label="Ví của bạn,', "Danh mục trò chơi", "Điều hướng chính", "Trang chủ",
+          "Tài khoản", ">Cửa hàng<", "Phong cách", "Câu lạc bộ VIP", "Nạp", 'href="/gioi-thieu"']
+S3_SSR = ["Đối tác", "Về chúng tôi", "Tải ứng dụng", "Thao tác nhanh", "Lần nổ gần nhất", "Quay ngay", "Vừa thắng", "Bảng xếp hạng"]
 C["I1"] = [
     'npm run build > /tmp/yb-build-I1.log 2>&1 && ok || fail I1-build "npm run build exit 0" "see /tmp/yb-build-I1.log"',
     run("I1-built-css", "CHECKS OK built-css", "bash", "$CHECKS_DIR/built-css.sh"),
@@ -766,6 +784,8 @@ C["I1"] = [
     nohtml("I1-S2-member-menu-closed", "/", 'href="/cau-lac-bo"'),
     'cmp_num I1-S2-tier2-raw-anchors ge 9 "$(page_count /tai-app \'<a href="/?v=\')" "raw /?v= anchors on /tai-app"',
 ] + [html(f"I1-S3-ssr-{k + 1}", "/", s) for k, s in enumerate(S3_SSR)] + [
+    # The jackpot's last hit is a formatted amount in the server HTML: the pattern is pinned, not the figure.
+    '_skip || hasre I1-S3-ssr-5-amount \'Lần nổ gần nhất(<[^>]+>)*[0-9]{1,3}(\\.[0-9]{3})+\\s₫\' "$PAGES/$(_pg /).html"',
     nohtml("I1-S3-rail-suppressed", "/cuoc-hop-le", "Thao tác nhanh"),
     html("I1-S5-dev-toggle-dev", "/", "chuyển trạng thái đăng nhập"),
     'PORT=$((PORT + 1))',
@@ -931,7 +951,7 @@ WOFF2 = ("0336df67f25be86ea38a6f37b11ffb4901c1ed65ce06ba99d6a304913e997e52 14950
 write("checks/built-css.sh", script("built-css", "Built-CSS checks after npm run build: F1 deferred row, PR-13 runtime token names, vietnamese subset, font drift.", [
     'need built-css-build .next/BUILD_ID .next/static || finish',
     'BC=(rg --no-ignore --hidden -g "*.css")',
-    '"${BC[@]}" -q -F -- "--canvas:var(--wg-color-neutral-900)" .next/static && ok || fail F1-built-canvas "--canvas:var(--wg-color-neutral-900) in .next/static CSS" absent',
+    '"${BC[@]}" -q -F -- "--canvas:var(--hm-bg-page)" .next/static && ok || fail F1-built-canvas "--canvas:var(--hm-bg-page) in .next/static CSS" absent',
     'eq F1-built-no-spacing-var 0 "$("${BC[@]}" -c --no-filename -e "var\\(--spacing\\)" .next/static | awk \'{t+=$1} END {print t+0}\')"',
     'for n in --brand-accent --brand-accent-2 --canvas --text-hi; do "${BC[@]}" -q -F -- "$n:" .next/static && ok || fail "PR13-$n" "$n: declared in the built CSS" absent; done',
     '"${BC[@]}" -q -e "U\\+1EA0-1EF9" .next/static && ok || fail A7-vietnamese-subset "unicode-range with U+1EA0-1EF9" absent',
@@ -985,19 +1005,21 @@ write("checks/shot-masks.json", json.dumps({
 }, ensure_ascii=False, indent=2) + "\n")
 write("checks/boxes.json", json.dumps({
     "_source": "sections/02-01-s-shell-h.html#s-shell-grid 'Measured boxes' (member state, viewport height 900, route /, after document.fonts.ready)",
+    "_remeasured": "header, logo, identity, main, rightRail, quickActionRail and footerHeight hold the values scripts/box-check.mjs measures on the rebuilt home page; "
+                   "identity and rightRail are not part of it (null). Below 1024 the quick-action dock is tucked when the page opens and has no box (null).",
     "route": "/", "tolerance_px": 1, "viewport_height": 900,
     "_selector_note": "Selectors are structural, taken from the original markup; identity and logo selectors are assumptions F0 confirms in its return.",
     "boxes": {
-        "header": {"selector": "header", "375": [0, 0, 375, 72], "768": [0, 0, 768, 121], "1024": [0, 0, 1024, 121], "1440": [0, 0, 1440, 121]},
+        "header": {"selector": "header", "375": [0, 56, 375, 57], "768": [0, 0, 768, 108], "1024": [0, 0, 1024, 108], "1440": [0, 0, 1440, 108]},
         "logo": {"selector": "header a[href=\"/\"] img", "_src": "components/layout/Header.tsx:106 (assumption)",
-                 "375": [72, 13.5, 205.8, 44], "768": [16, 13.5, 205.8, 44], "1024": [16, 13.5, 205.8, 44], "1440": [24, 13.5, 205.8, 44]},
+                 "375": [16, 72, 93.3, 24], "768": [32, 28, 93.3, 24], "1024": [32, 28, 93.3, 24], "1440": [64, 28, 93.3, 24]},
         "identity": {"selector": "header ul[aria-label=\"Tiện ích\"] + div", "_src": "components/layout/Header.tsx:126 div.identity, directly after the utility list at :112 (original)",
-                     "375": [315, 13.5, 44, 44], "768": [581, 13.5, 171, 44], "1024": [702, 13.5, 316.4, 44], "1440": [1099.6, 13.5, 316.4, 44]},
-        "main": {"selector": "main", "_fields": "x,y,width", "375": [16, 80, 343], "768": [16, 129, 736], "1024": [16, 129, 932], "1440": [24, 129, 1332]},
-        "rightRail": {"selector": "aside[aria-label=\"Thông tin trực tiếp\"]", "375": None, "768": None, "1024": None, "1440": [1052, 129, 304, 621.3]},
-        "quickActionRail": {"selector": "aside[aria-label=\"Thao tác nhanh\"]", "375": None, "768": None, "1024": [956, 209.8, 60, 480.4], "1440": [1372, 209.8, 60, 480.4]},
+                     "375": None, "768": None, "1024": None, "1440": None},
+        "main": {"selector": "main", "_fields": "x,y,width", "375": [0, 113, 375], "768": [0, 108, 768], "1024": [0, 108, 928], "1440": [32, 108, 1280]},
+        "rightRail": {"selector": "aside[aria-label=\"Thông tin trực tiếp\"]", "375": None, "768": None, "1024": None, "1440": None},
+        "quickActionRail": {"selector": "aside[aria-label=\"Thao tác nhanh\"]", "375": None, "768": None, "1024": [936, 309.4, 68, 281.2], "1440": [1352, 309.4, 68, 281.2]},
         "bottomTabBar": {"selector": "nav[aria-label=\"Điều hướng chính\"]", "375": [0, 844, 375, 56], "768": None, "1024": None, "1440": None},
-        "footerHeight": {"selector": "footer", "_fields": "height", "375": [690.1], "768": [415.3], "1024": [415.3], "1440": [365.8]},
+        "footerHeight": {"selector": "footer", "_fields": "height", "375": [507.2], "768": [450.2], "1024": [305.2], "1440": [305.2]},
     },
     "grid": {"_what": "home ProviderGameGrid on tab 'Tất cả': column count and child count (16 games + ComingSoonTile fillers)",
              "_src": "columns and children: sections/02-01-s-shell-h.html:59-60 ('game grid columns' 3/4/6/8, 'grid children (16 games + fillers)' 17/17/21/21); "

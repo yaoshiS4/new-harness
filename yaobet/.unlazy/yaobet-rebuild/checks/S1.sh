@@ -4,20 +4,20 @@
 LEAF=S1; PORT=3120
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-count S1-keyframes eq 8 '@keyframes (scrim-in|sheet-up|dialog-in|panel-in|menu-in|notif-in|bell-swing|badge-pulse)\b' src/styles/areas/shell.css
-has S1-countdown-ended 'Đã kết thúc' src/components/layout/_internal/Countdown.tsx
-has S1-countdown-timer 'role="timer"' src/components/layout/_internal/Countdown.tsx
-has S1-icon-casino casino src/components/layout/_internal/verticalIcon.ts
-has S1-icon-slots slots src/components/layout/_internal/verticalIcon.ts
-has S1-icon-sports sports src/components/layout/_internal/verticalIcon.ts
-has S1-icon-fishing fishing src/components/layout/_internal/verticalIcon.ts
-has S1-icon-card card src/components/layout/_internal/verticalIcon.ts
-has S1-icon-lottery lottery src/components/layout/_internal/verticalIcon.ts
-has S1-icon-cockfight cockfight src/components/layout/_internal/verticalIcon.ts
-has S1-icon-table table src/components/layout/_internal/verticalIcon.ts
-has S1-icon-arcade arcade src/components/layout/_internal/verticalIcon.ts
+count S1-keyframes eq 6 '@keyframes (scrim-in|sheet-up|dialog-in|menu-in|bell-swing|badge-pulse)\b' src/styles/keyframes.css
+absent S1-countdown-ended src/components/layout/_internal/Countdown.tsx
+absent S1-countdown-timer src/components/layout/_internal/Countdown.tsx
+absent S1-icon-casino src/components/layout/_internal/verticalIcon.ts
+absent S1-icon-slots src/components/layout/_internal/verticalIcon.ts
+absent S1-icon-sports src/components/layout/_internal/verticalIcon.ts
+absent S1-icon-fishing src/components/layout/_internal/verticalIcon.ts
+absent S1-icon-card src/components/layout/_internal/verticalIcon.ts
+absent S1-icon-lottery src/components/layout/_internal/verticalIcon.ts
+absent S1-icon-cockfight src/components/layout/_internal/verticalIcon.ts
+absent S1-icon-table src/components/layout/_internal/verticalIcon.ts
+absent S1-icon-arcade src/components/layout/_internal/verticalIcon.ts
 hasre S1-overlay-swipe '\b96\b' src/components/layout/_internal/Overlay.tsx
-hasre S1-hover-intent 'HOVER_INTENT_MS = 120\b' src/components/layout/_internal/NavDropdown.tsx
+absent S1-hover-intent src/components/layout/_internal/NavDropdown.tsx
 absent S1-no-shell-folder src/components/shell
 
 finish

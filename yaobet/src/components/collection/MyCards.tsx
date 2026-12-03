@@ -49,7 +49,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Tabs } from "@/ui";
+import { Button, Pill, Tabs } from "@/ui";
 import type { CollectionPorts, CollectionState, HeldCard } from "@/lib/collection";
 import { DEMO_CARDS, type DemoCard } from "@/lib/collection/fixtures/epl";
 import { CardArt } from "./CardArt";
@@ -177,15 +177,18 @@ export function MyCards({ ports }: Props) {
   const selected = selectedId ? DEMO_CARDS.find((c) => c.id === selectedId) : undefined;
 
   return (
-    <div className="[padding:var(--space-3)_var(--gutter)_calc(var(--bottombar-h)+var(--space-6))] max-w-[760px] [margin:0_auto] text-text min-w-[0] min-[900px]:max-w-[980px]">
-      <nav className="flex items-center min-h-tap-min">
-        <Link href="/bo-suu-tap" className="inline-flex items-center min-h-tap-min pr-space-2 text-text-mid text-t-sm font-weight-semi no-underline hover:text-text-hi focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px]">
-          ← Bộ sưu tập
-        </Link>
-      </nav>
+    <div className="flex flex-col gap-home-section-gap w-full min-w-[0] max-w-[760px] mx-auto text-text min-[900px]:max-w-[980px]">
+      <header className="grid gap-space-1 min-w-[0]">
+        <nav className="flex items-center min-h-tap-min">
+          <Link href="/bo-suu-tap" className="inline-flex items-center min-h-tap-min pr-space-2 text-text-mid text-t-sm font-weight-semi no-underline hover:text-text-hi focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px]">
+            ← Bộ sưu tập
+          </Link>
+        </nav>
 
-      <h1 className="[margin:0_0_var(--space-3)] text-t-h1 font-weight-bold text-text-hi leading-lh-tight">Thẻ của tôi</h1>
+        <h1 className="m-[0] text-t-h1 font-weight-bold text-text-hi leading-lh-tight">Thẻ của tôi</h1>
+      </header>
 
+      <div className="hp-section">
       <Tabs
         items={[
           { id: "the-cua-toi", label: "Thẻ của tôi" },
@@ -195,7 +198,6 @@ export function MyCards({ ports }: Props) {
         onChange={onTab}
         scrollable={false}
         label="Thẻ của tôi và lịch sử"
-        className="mb-space-3"
       />
 
       {tab === "lich-su" ? (
@@ -223,9 +225,10 @@ export function MyCards({ ports }: Props) {
           {status === "error" && (
             <div className="grid justify-items-start gap-space-3">
               <p className="m-[0] text-text-mid text-t-body">Không tải được thẻ của bạn.</p>
-              <button
-                type="button"
-                className="min-h-tap-min [padding:0_var(--space-4)] rounded-md [border:1px_solid_var(--border)] [background:var(--surface-2)] text-text text-t-sm font-weight-semi cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:[transform:none]"
+              <Button
+                variant="ghost"
+                size="sm"
+                className="hp-btn-ghost"
                 onClick={() => {
                   setStatus("loading");
                   setNonce((n) => n + 1);
@@ -233,7 +236,7 @@ export function MyCards({ ports }: Props) {
                 }}
               >
                 Thử lại
-              </button>
+              </Button>
             </div>
           )}
 
@@ -245,23 +248,21 @@ export function MyCards({ ports }: Props) {
 
               <div className="flex flex-wrap items-center justify-between gap-space-2 mb-space-3">
                 <div className="flex gap-space-2 min-w-[0]" role="group" aria-label="Lọc thẻ">
-                  <button
-                    type="button"
-                    className={`min-h-tap-min [padding:0_var(--space-4)] rounded-md text-t-sm font-weight-semi tabular-nums whitespace-nowrap cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:text-text hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:[transform:none] ${filter === "holding" ? "[border:1px_solid_var(--brand-accent)] [background:var(--tint)] text-text-hi" : "[border:1px_solid_var(--border)] [background:var(--surface-2)] text-text-mid"}`}
-                    aria-pressed={filter === "holding"}
+                  <Pill
+                    className="tabular-nums whitespace-nowrap"
+                    active={filter === "holding"}
                     onClick={() => setFilter("holding")}
                   >
                     Đang giữ ({heldCount})
-                  </button>
+                  </Pill>
                   {/* No count on `Tất cả` — the universe size is. */}
-                  <button
-                    type="button"
-                    className={`min-h-tap-min [padding:0_var(--space-4)] rounded-md text-t-sm font-weight-semi tabular-nums whitespace-nowrap cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:text-text hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:[transform:none] ${filter === "all" ? "[border:1px_solid_var(--brand-accent)] [background:var(--tint)] text-text-hi" : "[border:1px_solid_var(--border)] [background:var(--surface-2)] text-text-mid"}`}
-                    aria-pressed={filter === "all"}
+                  <Pill
+                    className="whitespace-nowrap"
+                    active={filter === "all"}
                     onClick={() => setFilter("all")}
                   >
                     Tất cả
-                  </button>
+                  </Pill>
                 </div>
 
                 <div className="flex items-center gap-space-2 min-w-[0]">
@@ -301,6 +302,7 @@ export function MyCards({ ports }: Props) {
           )}
         </div>
       )}
+      </div>
 
       {selected && (
         <CardDetail
@@ -372,14 +374,15 @@ function accessibleName(name: string, count: number): string {
 
 function EmptyHolding() {
   return (
-    <div className="grid justify-items-center gap-space-2 text-center [padding:var(--space-6)_var(--space-4)] [border:1px_solid_var(--brand-accent-hairline)] rounded-lg [background:var(--surface)]">
+    /* The home state block, with its one route out. */
+    <div className="ui-empty">
       <h2 className="m-[0] text-t-h3 font-weight-semi text-text-hi">Chưa có thẻ nào</h2>
-      <p className="m-[0] max-w-[40ch] text-t-sm text-text-mid leading-lh-body">
+      <p className="ui-empty-message leading-lh-body">
         Mỗi lượt mở luôn cho đúng một thẻ. Bạn nhận lượt mở từ cược thể thao đã
         kết toán.
       </p>
       {/* The only action. No "đặt cược ngay" — this surface does not induce. */}
-      <Link href="/bo-suu-tap" className="inline-flex items-center justify-center min-h-tap-min mt-space-2 [padding:0_var(--space-4)] rounded-md [border:1px_solid_var(--brand-accent-hairline)] [background:var(--tint)] text-text-hi text-t-sm font-weight-semi no-underline [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:border-brand-accent hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:[transform:none]">
+      <Link href="/bo-suu-tap" className="ui-btn ui-btn-ghost ui-btn-sm hp-btn-ghost ui-empty-action no-underline">
         Về trang mở thẻ
       </Link>
     </div>

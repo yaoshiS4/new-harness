@@ -53,7 +53,7 @@ export function TierLadder({ tiers, compact = false }: TierLadderProps) {
                     </Badge>
                   )}
                   {isLocked && (
-                    <span className="inline-flex items-center gap-space-1 text-t-micro text-text-mid">
+                    <span className="inline-flex items-center gap-space-1 text-t-micro text-text">
                       <Icon name="lock" size={13} /> {vipCopy.lockedBadge}
                     </span>
                   )}
@@ -64,7 +64,7 @@ export function TierLadder({ tiers, compact = false }: TierLadderProps) {
                   <Icon name="vip" size={30} />
                 </span>
 
-                <span className="text-t-micro tracking-[0.03em] uppercase text-text-mid">{vipCopy.levelLabel(t.level)}</span>
+                <span className={isLocked ? "text-t-micro tracking-[0.03em] uppercase text-text" : "text-t-micro tracking-[0.03em] uppercase text-text-mid"}>{vipCopy.levelLabel(t.level)}</span>
                 <span className="text-t-h3 font-weight-bold text-text-hi text-center">{t.name}</span>
                 <span className="text-t-sm font-weight-semi text-brand-accent-fg">{vipCopy.cashbackRate(t.cashbackRate)}</span>
 

@@ -8,8 +8,10 @@ import { Skeleton } from "@/ui";
 
 export default function AccountLoading() {
   return (
-    <section className="flex flex-col gap-band-gap min-w-[0]" aria-busy="true" aria-label="Đang tải tài khoản">
-      <h1>Tài khoản</h1>
+    <section className="hp-section" aria-busy="true" aria-label="Đang tải tài khoản">
+      <div className="hp-head">
+        <h1 className="hp-head-title">Tài khoản</h1>
+      </div>
       {/* profile header */}
       <Skeleton shape="block" width="100%" height={112} />
       {/* quick actions */}

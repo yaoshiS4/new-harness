@@ -1,15 +1,14 @@
 /* ============================================================================
  * MessageCenter — the "/tin-nhan" inbox island (消息中心 / Message Center).
  * ----------------------------------------------------------------------------
- * The right content column of the (member) area: an outer Card panel with a
- * header row (accent message glyph + "Tin nhắn" + unread-count subtitle on the
+ * The right content column of the (member) area: a home section whose head
+ * row (accent message glyph + "Tin nhắn" + unread-count subtitle on the
  * left; a mark-all-read pill + delete-all pill + a filter Dropdown pinned
- * right) over a hairline-divided list of message rows. "Tin nhắn" is the
- * page h1 (the route renders no other).
+ * right) sits over one panel holding the hairline-divided message rows.
+ * "Tin nhắn" is the page h1 (the route renders no other).
  *
- * State model mirrors the header NotificationBell EXACTLY: the list + the
- * read/deleted state are CLIENT-only local React state (UI-only / mock — there
- * is NO BE write-back). The server hands the seed in via `initial`; this island
+ * State model: the list + the read/deleted state are CLIENT-only local React
+ * state (UI-only / mock — there is NO BE write-back). The server hands the seed in via `initial`; this island
  * renders only what it was given and never fabricates a message or a count.
  *
  * Truthful-only, three honest states:
@@ -75,23 +74,23 @@ export function MessageCenter({ initial }: MessageCenterProps) {
   // act on, so they are suppressed in the zero-items state (and for guests).
   const hasItems = items.length > 0;
   const header = (
-    <div className="flex items-center justify-between gap-space-3 flex-wrap">
+    <header className="hp-head flex-wrap">
       <div className="flex items-start gap-space-2 min-w-[0]">
         <Icon name="message" size={24} className="text-brand-accent-fg flex-[0_0_auto] mt-[2px]" />
         <div className="flex flex-col gap-space-1 min-w-[0]">
-          <h1 className="promo-type-h1 text-text-hi">{vi.messages.title}</h1>
+          <h1 className="hp-head-title">{vi.messages.title}</h1>
           <span className="text-t-sm text-text-mid">{subtitle}</span>
         </div>
       </div>
 
       {hasItems && (
-        <div className="inline-flex items-center gap-space-2 ml-auto flex-wrap">
+        <div className="hp-head-actions flex-wrap">
           {unread > 0 && (
             <Button
               variant="ghost"
               size="sm"
               icon="check"
-              className="text-brand-accent-fg"
+              className="hp-btn-ghost text-brand-accent-fg"
               onClick={markAllRead}
             >
               {vi.notifications.markAllRead}
@@ -109,8 +108,8 @@ export function MessageCenter({ initial }: MessageCenterProps) {
             label={vi.messages.filterLabel}
             placement="bottom-end"
             trigger={
-              <button type="button" className="inline-flex items-center gap-space-1 min-h-tap-min py-[0] px-space-3 [background:var(--surface-2)] border border-border rounded-pill text-text-hi text-t-sm font-weight-semi cursor-pointer [transition:background_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),transform_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:border-brand-accent-hairline hover:[transform:scale(1.05)] [&_svg]:[transition:transform_var(--dur-fast)_var(--ease-standard)] hover:[&_svg]:[transform:scale(1.1)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:[&_svg]:[transition:none] motion-reduce:hover:[transform:none] motion-reduce:hover:[&_svg]:[transform:none]">
-                <span>{FILTER_LABEL[filter]}</span>
+              <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm hp-btn-ghost">
+                <span className="ui-btn-label">{FILTER_LABEL[filter]}</span>
                 <Icon name="chevronDown" size={16} aria-hidden="true" />
               </button>
             }
@@ -137,7 +136,7 @@ export function MessageCenter({ initial }: MessageCenterProps) {
           </Dropdown>
         </div>
       )}
-    </div>
+    </header>
   );
 
   /* ----- body — exactly one honest branch ----- */
@@ -149,7 +148,7 @@ export function MessageCenter({ initial }: MessageCenterProps) {
         icon="message"
         title={vi.messages.guestPrompt}
         message={
-          <Button variant="primary" size="sm" onClick={() => promptAuth()}>
+          <Button variant="ghost" size="sm" className="hp-btn-ghost" onClick={() => promptAuth()}>
             {vi.auth.login}
           </Button>
         }
@@ -170,20 +169,23 @@ export function MessageCenter({ initial }: MessageCenterProps) {
       <EmptyState variant="filtered" onReset={() => setFilter("all")} />
     );
   } else {
+    // one panel; the messages are its hairline rows
     body = (
-      <ul className="list-none m-[0] p-[0] flex flex-col">
-        {filtered.map((m) => (
-          <MessageItem key={m.id} message={m} onRead={markRead} />
-        ))}
-      </ul>
+      <Card variant="default" className="p-[0]">
+        <ul className="list-none m-[0] p-[0] flex flex-col">
+          {filtered.map((m) => (
+            <MessageItem key={m.id} message={m} onRead={markRead} />
+          ))}
+        </ul>
+      </Card>
     );
   }
 
   return (
-    <Card variant="default" className="flex flex-col gap-space-5 p-card-pad">
+    <div className="hp-section">
       {header}
       {body}
-    </Card>
+    </div>
   );
 }
 

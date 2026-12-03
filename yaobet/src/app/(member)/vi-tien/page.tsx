@@ -4,16 +4,15 @@
  * A Server Component in the (member) route group: fetches the wallet fixtures
  * server-side as typed values/§F envelopes and hands them to the WalletTabs
  * client orchestrator (tabbed wallet — Nạp / Rút / Lịch sử / Chuyển
- * quỹ, one focused feature per view). Mounts inside the shared shell (root
- * <AppShell> → header + category nav + bottom tab bar) and the (member) layout —
- * so the Wallet is a first-class destination reached in ONE tap from the
- * bottom-bar `Ví` tab.
+ * quỹ, one focused feature per view). Mounts inside the shared chrome (root
+ * <AppShell> → HomeHeader, HomeFooter, HomeDock, HomeTabBar) and the (member)
+ * layout — so the Wallet is reached in ONE tap from the HomeHeader wallet pill's
+ * gold "Nạp" end.
  *
  * Truthful-only (§F): the balance is a Live envelope (Skeleton/ErrorState/absent
  * handled in WalletBalanceHeader); per-product balances + history are truthful
  * fixtures rendered on the equal-salience money role; deposit/withdraw stop at
- * honest PENDING states (no client-confirmed success). Bottom-bar `Ví` already
- * routes here (BottomTabBar.tsx).
+ * honest PENDING states (no client-confirmed success).
  * ==========================================================================*/
 
 import {
@@ -50,7 +49,10 @@ export default async function WalletPage() {
     : null;
 
   return (
-    <section className="flex flex-col gap-space-5 min-w-[0]" aria-label={vi.wallet.title}>
+    <section className="hp-section" aria-label={vi.wallet.title}>
+      <div className="hp-head">
+        <h1 className="hp-head-title">{vi.wallet.title}</h1>
+      </div>
       <WalletTabs
         balance={balance}
         available={{ amount: wallet.balance.amount, currency: "VND" }}

@@ -1,5 +1,5 @@
 /* ============================================================================
- * Luxury VIP — LevelRing. SVG track + luxury-gold gradient arc + centered
+ * Luxury VIP — LevelRing. SVG track + flat gold progress arc + centered
  * "CẤP {level}" (small-caps word over a large display-face numeral). Arc length
  * reflects `percent` (wager progress toward the next tier).
  * ==========================================================================*/
@@ -31,23 +31,15 @@ export function LevelRing({
       role="img"
       aria-label={`${levelWord} ${level}`}
     >
-      <defs>
-        <linearGradient id="vipRingGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" className="[stop-color:var(--vip-gold-start)]" />
-          <stop offset="52%" className="[stop-color:var(--vip-gold-mid)]" />
-          <stop offset="100%" className="[stop-color:var(--vip-gold-end)]" />
-        </linearGradient>
-      </defs>
-
       <circle
-        className="stroke-vip-hairline fill-none"
+        className="[stroke:var(--progress-track)] fill-none"
         cx={mid}
         cy={mid}
         r={r}
         strokeWidth={stroke}
       />
       <circle
-        className="[stroke:url(#vipRingGrad)] fill-none [stroke-linecap:round] [transition:stroke-dasharray_var(--dur-slow)_var(--ease-entrance)]"
+        className="[stroke:var(--progress-fill)] fill-none [stroke-linecap:round] [transition:stroke-dasharray_var(--dur-slow)_var(--ease-entrance)]"
         cx={mid}
         cy={mid}
         r={r}
@@ -57,7 +49,7 @@ export function LevelRing({
       />
 
       <text
-        className="fill-vip-text-muted font-brand-font-body font-weight-semi tracking-[0.18em] uppercase"
+        className="[fill:var(--text-mid)] font-brand-font-body font-weight-semi tracking-[0.18em] uppercase"
         x="50%"
         y="40%"
         textAnchor="middle"
@@ -67,7 +59,7 @@ export function LevelRing({
         {levelWord}
       </text>
       <text
-        className="fill-vip-gold-mid vip-ring-numeral"
+        className="[fill:var(--brand-accent-fg)] vip-ring-numeral"
         x="50%"
         y="60%"
         textAnchor="middle"

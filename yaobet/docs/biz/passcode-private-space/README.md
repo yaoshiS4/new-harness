@@ -1,0 +1,14 @@
+# Account passcode with a clean profile
+
+Folder for the passcode requirement (owner request, 11 November 2026). Read in this order.
+
+| File | What it is |
+|---|---|
+| `IDEA-REVIEW.md` | The review of the idea as the owner clarified it: the owner's brief, clarification and named situations, the PM verdict, the business insight on where the feature works and where it does not, the critique, what the product team said, the owner decisions D-PC1 to D-PC11, the fifteen risks RK-1 to RK-15 recorded for the owner (their status after the owner's answers of 17 November is in the section "Update of 17 November 2026" of that file), and a record of the first review. |
+| `PRD-PASSCODE.md` | The product requirements, version 0.8 (23 November 2026). A glossary, six diagrams, then one section per flow (invitation, setup, login and the clean profile, withdrawal, change, reset), each with steps, rules, edge cases and Given-When-Then acceptance criteria. It ends with the rules for every flow and a risk register in which every risk has a solution. Every row is marked Owner (stated by the owner) or Default (chosen by the product team). |
+| `S4-DOC-REVIEW.md` | Round 1 of the review of the S4 document "Account Passcode" version 1.2 (17 November 2026). Kept as the record; the owner has answered every point. |
+| `figures-source.html` | Out of date since PRD version 0.7: the diagrams are now inside the PRD (section 6). Kept as a record. It was the source of the older figures: Figure 1 Use cases; Figure 2 Login; Figure 3 Setting a passcode; Figure 4 Confirming a withdrawal; Figure 5 Resetting a forgotten passcode; Figure 6 Acting in the clean profile and asking support. The published figures are at https://claude.ai/artifact/S8bmUXyzN9DTDhUpXqibbE (private to the owner until shared). |
+
+Direction after the owner's answers of 17 and 18 November 2026: the app says nothing about what a wrong passcode does; the clean profile looks like an account just created, nothing done there is saved, and every action there shows one maintenance message; an account is logged in on one device at a time; wrong passcodes at login and at the change screen are not limited; 3 wrong passcodes in a row at a crypto or card withdrawal lead to a ban that support lifts; bank withdrawals do not ask for the passcode; a forgotten passcode is reset by OTP on a verified phone number (at most 3 requests per day) or through support.
+
+Status (23 November 2026): the PRD is at version 0.8. No review point is open, so there is no review file after round 1. One item is not decided yet: the design of the passcode reset (PRD section 12). The diagrams in PRD section 6 are drawn from the written rules of the owner's specification; the pictures inside the owner's PDF could not be opened, so the owner should compare them. No build work has started.

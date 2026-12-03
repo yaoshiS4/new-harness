@@ -1,537 +1,9 @@
 /* ============================================================================
- * Home area partial: the HeroBand, CategoryLauncher, StatsBar, DevAuthToggle
- * and Home page-layout rules, in their original load order (the bands first,
- * the page sheet last). Plain class rules and @keyframes only; the components
- * layer comes from the import line in globals.css.
+ * Home area partial: the page layout of the home route, its loading scaffold
+ * and the dev auth toggle, then the home primitives (hp-) and the home
+ * sections (hs-). Plain class rules and @keyframes only; the components layer
+ * comes from the import line in globals.css.
  * ==========================================================================*/
-
-/* HeroBand — EXACT banner-box swiper + progress-line + promo/news ticker.
- * Tokens only (no raw hex/px/durations); source values noted inline. */
-
-.home-hero-band-hero {
-  display: flex;
-  flex-direction: column;
-  /* banner + progress-line + promo row read as ONE snug block joined by a
-   *  hairline gap. The progress/ticker rows trim their own vertical padding
-   *  to keep the stack tight. */
-  gap: var(--space-1);
-}
-
-/* .banner-box{border-radius:8px;overflow:hidden} — the swiper viewport. */
-.home-hero-band-viewport {
-  position: relative;
-  width: 100%;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 1px solid var(--brand-accent-hairline);
-  touch-action: pan-y; /* let vertical page-scroll through; we own horizontal drag */
-  cursor: grab;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.home-hero-band-viewport:active {
-  cursor: grabbing;
-}
-
-.home-hero-band-track {
-  display: flex;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  transition: transform var(--dur-slow) var(--ease-standard);
-  will-change: transform;
-}
-
-.home-hero-band-cell {
-  flex: 0 0 100%;
-  min-width: 0;
-}
-
-.home-hero-band-slide {
-  position: relative;
-  display: block;
-  /* banner native ratio = 1556/620 ≈ 2.5:1. Mobile keeps it a touch taller
-   * (5/2); desktop uses the native crop. The slide is JUST the banner
-   * image (no overlay text), so it has no padding or inner layout. */
-  aspect-ratio: 5 / 2;
-  text-decoration: none;
-  color: var(--text-hi);
-  overflow: hidden;
-}
-
-/* full-bleed banner art — object-fit:cover, fills the cell edge-to-edge */
-.home-hero-band-slide-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  pointer-events: none;
-}
-
-/* image SLOT — the honest fallback when no banner art exists (the empty-state
- *  branch; banner slides are image-only). A full-bleed hero backdrop: the
- *  ivory corner sheen (--card-sheen-grad) over the surface ladder. Gold stays
- *  an accent here (the label below), never the fill. */
-.home-hero-band-slot,
-.home-hero-band-slot-empty {
-  background:
-    var(--card-sheen-grad),
-    linear-gradient(135deg, var(--surface) 0%, var(--surface-3) 100%);
-}
-
-.home-hero-band-slot-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.home-hero-band-slot-label {
-  font-family: var(--type-h1-family);
-  font-size: var(--type-h1-size);
-  line-height: var(--type-h1-leading);
-  font-weight: var(--type-h1-weight);
-  color: var(--brand-accent-fg);
-}
-
-@media (min-width: 768px) {
-  .home-hero-band-slide {
-    /* native banner ratio 1556×620 ≈ 2.5:1 — full art, no letterbox */
-    aspect-ratio: 1556 / 620;
-  }
-}
-
-/* ===========================================================================
- * (a) ANIMATED PROGRESS-LINE INDICATOR  (EXACT)
- * A thin FULL-WIDTH track with one node dot per slide; the ACTIVE node is a
- * larger filled BRAND-ACCENT dot, and a brand-accent SEGMENT advances rightward
- * over the autoplay dwell from the active node toward the next node. Nodes
- * double as the clickable navigation; the band has no arrows.
- *
- * Selected/active state is the --brand-accent fill; --focus-ring stays
- * exclusive to :focus-visible, so "the slide you are on" and "the control your
- * keyboard is on" never share a colour. Inactive nodes = muted grey; the base
- * rail is a hairline. Static under reduced-motion.
- * ======================================================================== */
-.home-hero-band-progress {
-  position: relative;
-  /* MOBILE base: nodes distribute edge-to-edge (the nav row scrolls
-   *  independently here, so node-over-thumb sync isn't attempted). DESKTOP
-   *  (≥768) overrides this to the SAME N-column grid as .nav so each node sits
-   *  directly above its item's thumbnail. */
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  /* node radius (5px) of horizontal inset so the end dots aren't clipped.
-   *  no extra vertical padding — the node's own tap-area defines the
-   *  row height, keeping the progress-line snug under the banner. */
-  padding: 0 5px;
-  /* --seg-frac = active node center as a fraction of the rail span. MOBILE
-   *  (edge-distributed): index/(n-1). DESKTOP grid recomputes this below. */
-  --seg-frac: calc(var(--seg-i) / (var(--n) - 1));
-  --seg-frac-next: calc((var(--seg-i) + 1) / (var(--n) - 1));
-}
-
-/* continuous hairline rail behind the nodes (centered between the end dots) */
-.home-hero-band-rail {
-  position: absolute;
-  left: 5px;
-  right: 5px;
-  top: 50%;
-  height: 2px;
-  transform: translateY(-50%);
-  border-radius: var(--radius-pill);
-  background: var(--progress-track); /* locked neutral hairline groove on dark */
-  pointer-events: none;
-}
-
-/* the advancing brand-accent segment. It starts at the rail's left and grows to the
- * active node's center (--seg-frac), then advances one inter-node span across
- * the dwell (--seg-dur). --seg-frac/-next are resolved per breakpoint so the
- * fill always lands under the active node. */
-.home-hero-band-rail-fill {
-  position: absolute;
-  left: 5px;
-  top: 50%;
-  height: 2px;
-  transform: translateY(-50%);
-  border-radius: var(--radius-pill);
-  background: var(--brand-accent); /* SELECTED-state colour — never --focus-ring */
-  pointer-events: none;
-  width: calc((100% - 10px) * var(--seg-frac));
-  /* never overshoot the rail (last slide: --seg-frac=1, no further node) */
-  max-width: calc(100% - 10px);
-  animation: heroSeg var(--seg-dur) linear forwards;
-}
-@keyframes heroSeg {
-  from {
-    width: calc((100% - 10px) * var(--seg-frac));
-  }
-  to {
-    width: calc((100% - 10px) * var(--seg-frac-next));
-  }
-}
-/* reduced motion / single-frame: fill only up to the active node (no advance) */
-.home-hero-band-rail-fill-static {
-  animation: none;
-  width: calc((100% - 10px) * var(--seg-frac));
-}
-
-/* clickable node — comfy tap target around the visible dot */
-.home-hero-band-node {
-  position: relative;
-  z-index: var(--z-content);
-  flex: 0 0 auto;
-  width: var(--tap-min); /* 44px horizontal hit area (full tap width kept) */
-  /* short row so the progress-line is a thin band hugging the banner,
-   *  not a tall 44px gap — the 44px WIDTH preserves a comfortable tap target. */
-  height: var(--space-5);
-  display: grid;
-  place-items: center;
-  border: none;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-}
-
-/* the visible dot — small muted grey by default */
-.home-hero-band-dot {
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--text-dim);
-  transition: transform var(--dur-fast) var(--ease-standard),
-    background var(--dur-fast) var(--ease-standard);
-}
-
-/* reached/active nodes → larger filled ACCENT dot (active reads as the playhead) */
-.home-hero-band-node-on .home-hero-band-dot {
-  background: var(--brand-accent);
-  transform: scale(1.4);
-}
-
-.home-hero-band-node:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 0;
-  border-radius: var(--radius-pill);
-}
-
-/* ===========================================================================
- * (c) PROMO NAVIGATOR ROW — the under-hero items ARE the hero slides (1:1).
- * A de-carded thumb + short title in a horizontal row on the track —
- * NO card border / box / background. Tapping item i navigates the hero to
- * slide i; the active item is highlighted (synced with the current slide +
- * progress node). Horizontally scrollable on narrow viewports so the page body
- * never scrolls sideways.
- * ======================================================================== */
-.home-hero-band-nav {
-  display: flex;
-  gap: var(--gap-sm);
-  list-style: none;
-  margin: 0;
-  /* zero horizontal inset so the row's left/right edges
-   *  line up exactly with the hero banner; zero vertical padding keeps it snug
-   *  under the progress-line. */
-  padding: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.home-hero-band-nav::-webkit-scrollbar {
-  display: none;
-}
-
-.home-hero-band-nav-cell {
-  flex: 0 0 auto;
-  /* on mobile show ~2.2 items; desktop the row distributes across the band */
-  width: 168px;
-}
-
-/* DE-CARDED item — navigator: just a thumb + title in a row, no box.
- * TOP-aligned (align-items:flex-start) so the title's first line sits at
- * the TOP of the thumbnail, not vertically centered. */
-.home-hero-band-nav-item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  width: 100%;
-  height: 100%;
-  /* small inner padding for the tap target only — NO border/background/box */
-  padding: var(--space-1) 0;
-  border: none;
-  background: transparent;
-  text-align: left;
-  text-decoration: none;
-  color: var(--text);
-  cursor: pointer;
-  opacity: 0.62; /* inactive items recede; the active one reads as selected */
-  transition: opacity var(--dur-fast) var(--ease-standard);
-}
-.home-hero-band-nav-item:hover {
-  opacity: 0.85;
-}
-
-/* active item (synced with the current slide + progress node) */
-.home-hero-band-nav-item-on {
-  opacity: 1;
-}
-.home-hero-band-nav-item-on .home-hero-band-nav-title {
-  color: var(--text-hi);
-  font-weight: var(--weight-semi);
-}
-
-.home-hero-band-nav-item:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-/* small thumb cut from the slide's own banner art (the only rounded element) */
-.home-hero-band-nav-thumb {
-  flex: 0 0 auto;
-  width: 44px; /* below-hero promo thumbnail ≈ 44px square */
-  height: 44px;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--tile);
-}
-.home-hero-band-nav-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* short title — the slide's own promo title, wrapped in full (never clipped) */
-.home-hero-band-nav-title {
-  font-size: var(--type-caption-size);
-  line-height: var(--type-caption-leading);
-  font-weight: var(--weight-reg);
-  color: var(--text);
-  min-width: 0;
-  overflow-wrap: break-word;
-  transition: color var(--dur-fast) var(--ease-standard);
-}
-
-@media (min-width: 768px) {
-  /* node row + item row share ONE N-equal-column grid so each node's
-   *  center sits directly above its item's THUMBNAIL center. Both .progress and
-   *  .nav use the identical track (repeat(--n, minmax(0,1fr)) + the same
-   *  --gap-sm gutter), so column i occupies the exact same x-range in both
-   *  rows. Within a nav column the 44px thumb sits at the LEFT (thumb center =
-   *  colLeft + 22px); within a progress column the node is justify-self:start
-   *  (dot center = colLeft + 22px) → node i is directly above thumb i. */
-  .home-hero-band-nav {
-    display: grid;
-    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-    overflow-x: visible;
-  }
-  .home-hero-band-nav-cell {
-    /* the grid sizes the columns — no flex basis / fixed width */
-    width: auto;
-    min-width: 0;
-  }
-  .home-hero-band-nav-title {
-    font-size: var(--type-body-sm-size);
-  }
-
-  /* progress row → the SAME grid as .nav. Column geometry (shared by the rail
-   *  + fill below):
-   *    --half      = half a thumb/node = the node-center inset within a column
-   *    --col-pitch = x-distance between adjacent column lefts = adjacent node
-   *                  centers = (100% + gap) / n  (derived: c+g where
-   *                  c=(100% - (n-1)g)/n)  */
-  .home-hero-band-progress {
-    display: grid;
-    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-    column-gap: var(--gap-sm);
-    padding: 0;
-    --half: calc(var(--tap-min) / 2);
-    --col-pitch: calc((100% + var(--gap-sm)) / var(--n));
-    /* the line extends this far BEFORE the first dot and AFTER the last dot so
-     *  the ends aren't dead-ends. */
-    --rail-overhang: 18px;
-  }
-  .home-hero-band-node {
-    /* left-align the node in its column so the dot center = colLeft + 22px,
-     *  matching the thumbnail center in the nav column above. */
-    justify-self: start;
-  }
-
-  /* FULL hero-banner width: the line spans the entire .progress track (which is
-   *  edge-aligned to the banner), so the tail reaches the banner's right edge
-   *  and the head its left edge — no dead-ends. */
-  .home-hero-band-rail {
-    left: 0;
-    right: 0;
-    width: auto;
-  }
-
-  /* fill is anchored at the first node center (--half) and grows in absolute
-   *  column-pitch units to the active node, then advances one pitch over the
-   *  dwell — so it always lands under the active node. */
-  .home-hero-band-rail-fill {
-    /* the accent fill grows from the LEFT edge (0) to the active node center
-     *  (= --half + seg-i·pitch); the trailing run to the banner's right edge
-     *  stays grey. */
-    left: 0;
-    --fill-from: calc(var(--half) + var(--seg-i) * var(--col-pitch));
-    --fill-to: calc(var(--half) + (var(--seg-i) + 1) * var(--col-pitch));
-    width: var(--fill-from);
-    max-width: calc(var(--half) + (var(--n) - 1) * var(--col-pitch));
-    animation: heroSegGrid var(--seg-dur) linear forwards;
-  }
-  .home-hero-band-rail-fill-static {
-    animation: none;
-    width: var(--fill-from);
-  }
-}
-
-/* desktop fill advance (absolute column-pitch units) */
-@keyframes heroSegGrid {
-  from {
-    width: var(--fill-from);
-  }
-  to {
-    width: var(--fill-to);
-  }
-}
-
-/* ---- reduced motion: static fill, no advance, no slide-transition ---------
- * The active segment is shown FULL instantly; completed stay full; future
- * stay empty. Autoplay is already disabled in JS. */
-@media (prefers-reduced-motion: reduce) {
-  .home-hero-band-track {
-    transition: none;
-  }
-  /* progress segment never advances — fills only to the active node. The
-   *  static WIDTH is already correct per breakpoint (.railFill base = mobile
-   *  fraction; the desktop block = column-pitch); here we only kill the
-   *  advance animation defensively (JS also adds .railFillStatic). */
-  .home-hero-band-rail-fill {
-    animation: none;
-  }
-  .home-hero-band-dot {
-    transition: none;
-  }
-}
-
-/* CategoryLauncher — mobile round-icon vertical grid. Hidden ≥768. Tokens only. */
-
-.home-category-launcher-launcher {
-  display: block;
-}
-
-.home-category-launcher-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--space-3) var(--space-2);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.home-category-launcher-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  text-decoration: none;
-  color: var(--text);
-  /* ≥44px row; the icon disc is the visual target */
-  min-height: var(--tap-min);
-  padding: var(--space-1) 0;
-}
-
-.home-category-launcher-icon-wrap {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-pill);
-  display: grid;
-  place-items: center;
-  /* gold is the glyph and the hairline only; the disc is a neutral step */
-  color: var(--brand-accent-fg);
-  background: var(--surface-3);
-  border: 1px solid var(--brand-accent-hairline);
-  transition: transform var(--dur-fast) var(--ease-standard),
-    border-color var(--dur-fast) var(--ease-standard);
-}
-
-/* icon affordance = scale(1.10) */
-.home-category-launcher-item:hover .home-category-launcher-icon-wrap {
-  transform: scale(1.1);
-  border-color: var(--brand-accent);
-}
-
-.home-category-launcher-item:active .home-category-launcher-icon-wrap {
-  transform: scale(0.96);
-}
-
-.home-category-launcher-item:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-  border-radius: var(--radius-md);
-}
-
-.home-category-launcher-label {
-  font-size: var(--t-micro);
-  line-height: var(--lh-tight);
-  color: var(--text-mid);
-  text-align: center;
-}
-
-/* desktop hands off to the Tier-2 CategoryRail */
-@media (min-width: 768px) {
-  .home-category-launcher-launcher {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-category-launcher-icon-wrap,
-  .home-category-launcher-item:hover .home-category-launcher-icon-wrap,
-  .home-category-launcher-item:active .home-category-launcher-icon-wrap {
-    transition: none;
-    transform: none;
-  }
-}
-
-/* StatsBar — settled social-proof strip. Equal salience, tokens only. */
-
-.home-stats-bar-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-6);
-  margin: 0;
-  padding: var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-
-.home-stats-bar-stat {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-}
-
-.home-stats-bar-label {
-  font-size: var(--t-micro);
-  color: var(--text-mid);
-}
-
-.home-stats-bar-value {
-  margin: 0;
-  font-family: var(--type-num-md-family);
-  font-size: var(--type-num-md-size);
-  line-height: var(--type-num-md-leading);
-  font-weight: var(--type-num-md-weight);
-  color: var(--text-hi);
-  font-variant-numeric: tabular-nums;
-}
 
 /* DevAuthToggle — fixed top-left, clear of the sticky header. Tokens only. */
 
@@ -566,7 +38,7 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  width: 160px;
+  width: calc(var(--space-8) * 3 + var(--space-4));
   border-radius: var(--radius-lg);
   background: var(--surface-3);
   border: 1px dashed var(--brand-accent-hairline);
@@ -618,535 +90,1674 @@
   color: var(--text-mid);
 }
 
+
 /* ============================================================================
- * HOME / LOBBY — page layout.
- * Mobile-first @375: a single vertical stack of bands. ≥1240 (--frame-w): the
- * desktop right rail (RightRail surfaces) sits beside the main column; below
- * 1240 those figures fold inline at their authored band positions (so the rail
- * is simply not rendered on mobile).
- *
- * Tokens only — no raw hex/px/duration. The page body never scrolls
- * horizontally (globals.css); wide strips scroll inside their own Scroller.
+ * Home page layout. One column of sections inside the chrome's main container,
+ * which owns the width and the side padding. The gap owns all vertical rhythm:
+ * sections set no margin of their own, so a section that renders nothing
+ * leaves no hole. The page body never scrolls sideways; wide rows scroll
+ * inside their own rail.
  * ==========================================================================*/
 
-.home-page {
-  display: block;
-}
-
-/* main column: the authored band stack — band beat = 16px (the dominant gap,
- * NOT 32px). The flex gap owns ALL vertical band rhythm; bands set no own margin,
- * so an omitted band collapses the gap rather than leaving a hole. */
-.home-main {
+.home-root {
   display: flex;
   flex-direction: column;
-  gap: var(--band-gap);
+  gap: var(--home-section-gap);
   min-width: 0;
 }
 
-/* footer wrapper — must span the FULL 1424 frame (.footer-box{width:1424px}),
- * so on the desktop grid it stretches across BOTH the main column and the rail.
- * On mobile (.page is display:block) it is naturally full width. The top gap to
- * the last band is the standard 16px band beat. */
-.home-footer-full {
-  margin-top: var(--band-gap);
-}
+/* ============================================================================
+ * Home primitives (hp-): section header, game card, badge, data chip, buttons,
+ * rail, state blocks, crest and league shield. Sizes come from the --home-*
+ * density tokens, so default, compact and mobile need no rule of their own
+ * unless the layout itself changes. Motion is transform and opacity only.
+ * ==========================================================================*/
 
-/* desktop two-column: main + right rail at the fixed frame (1424). Rail gutter
- * = the 16px gap, not 24px. The footer row spans both columns. */
-@media (min-width: 1424px) {
-  .home-page {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--rail-w);
-    gap: var(--band-gap);
-    align-items: start;
-  }
-  .home-footer-full {
-    grid-column: 1 / -1;
-  }
-}
-
-/* ---- generic section scaffold reused by bands ---- */
-.home-section {
+/* ---- section and header --------------------------------------------------- */
+.hp-section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--home-row-gap);
+  min-width: 0;
+}
+/* A stale section keeps its last values on screen, muted. */
+.hp-section[data-stale='true'] [data-live] {
+  color: var(--text-mid);
 }
 
-.home-section-head {
+.hp-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--tap-min);
 }
-
-.home-section-link {
-  font-size: var(--t-sm);
-  color: var(--brand-accent-fg);
+.hp-head-title {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--home-type-display-family);
+  font-size: var(--home-t-section);
+  font-weight: var(--home-type-section-weight);
+  line-height: 1.35;
+  color: var(--text-hi);
+}
+.hp-head-link {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   min-height: var(--tap-min);
+  border-radius: var(--home-radius-chip);
+  color: inherit;
   text-decoration: none;
 }
-
-/* ---- skeleton scaffolds (loading.tsx) ---- */
-.home-skel-row {
-  display: flex;
-  gap: var(--space-3);
-  overflow: hidden;
-}
-
-/* skeleton mirrors the lobby column ladder: 3-up @375 → 4-up → 6-up → 8-up */
-.home-skel-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--band-gap);
-}
-.home-skel-grid > * {
-  height: var(--tile-h);
-}
-
-@media (min-width: 768px) {
-  .home-skel-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-@media (min-width: 992px) {
-  .home-skel-grid {
-    grid-template-columns: repeat(6, 1fr);
-  }
-}
-@media (min-width: 1424px) {
-  .home-skel-grid {
-    grid-template-columns: repeat(8, 1fr);
-  }
-}
-
-/* ============================================================================
- * ProviderGameGrid — FIXED-TILE game lobby.
- * Reference: `.game-list{grid-template-columns:repeat(8,1fr);gap:16px}` with each `li`
- * a FIXED height (--tile-h), radius 8, the --tile surface, art object-fit:cover. Feature
- * tiles span 2×2 (.iSlot) or 2-wide (.fishing). The grid pins every cell so a
- * tile is ONE physical size — never viewport÷column-count fluid.
- * Column ladder: 3-up @375 → 4-up @768 → 6-up @992 → 8-up @1424.
- * ==========================================================================*/
-
-.home-provider-game-grid-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--band-gap);
-}
-
-/* lobby grid — fixed-height rows (each row = one --tile-h). grid-auto-rows
- * pins the row height so 1fr columns give ~164px width at the 1424 frame, and
- * 2×2 feature tiles span exactly two rows of the same fixed height. */
-.home-provider-game-grid-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: var(--tile-h);
-  gap: var(--band-gap);
-  /* dense backfill: with a 2×2 row-spanning hero (.featureBig) under default
-   * auto-flow:row the renderer leaves a hole beside the hero, so the trailing
-   * filler count maps to a non-rectangular layout and the LAST ROW still shows
-   * ragged empty space. `dense` backfills those holes, so the (already correct)
-   * cell-count fill lands every breakpoint on complete rows. */
-  grid-auto-flow: row dense;
-}
-
-/* the cell — a tile fills its fixed-height row edge to edge (no width:100% fluid) */
-.home-provider-game-grid-cell {
-  min-width: 0;
-}
-
-/* feature tiles: 2×2 hero (.iSlot) + 2-wide strip (.fishing). On the narrow
- * 3-up ladder a 2×2 would overflow, so spans only engage from 4-up upward. */
-.home-provider-game-grid-feature-big,
-.home-provider-game-grid-feature-wide {
-  grid-column: span 2;
-}
-
-@media (min-width: 768px) {
-  .home-provider-game-grid-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .home-provider-game-grid-feature-big {
-    grid-row: span 2; /* .iSlot 2×2 */
-  }
-}
-
-@media (min-width: 992px) {
-  .home-provider-game-grid-grid {
-    grid-template-columns: repeat(6, 1fr);
-  }
-}
-
-@media (min-width: 1424px) {
-  .home-provider-game-grid-grid {
-    grid-template-columns: repeat(8, 1fr); /* .game-list — the 8-up lobby */
-  }
-}
-
-/* SportsMatchCard — COMPACT match card on the DS card tokens: --card-bg, the
- * --border hairline and the level-1 --lift shadow. Gold is the kicker and the
- * CTA fill only; odds read as ivory figures on the odds surface. */
-
-.home-sports-match-card-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-card);
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  box-shadow: var(--lift);
-  /* EQUAL HEIGHT: every card is pinned to the same height so all 4 align in
-   * the row regardless of content (live score vs VS, league length). The
-   * fixture/center rows below reserve fixed space so nothing reflows. */
-  height: 100%;
-  min-height: 168px;
-  box-sizing: border-box;
-  /* The fixture row measures the CARD, not the viewport: the same card sits
-   * 4-up beside the rail on desktop and much wider on mobile. */
-  container-type: inline-size;
-}
-
-/* league kicker */
-.home-sports-match-card-league {
-  font-size: var(--t-micro);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: var(--weight-semi);
-  color: var(--brand-accent-fg);
-  overflow-wrap: break-word;
-}
-
-/* fixture row: Team A · centre · Team B */
-.home-sports-match-card-fixture {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--space-1);
-}
-.home-sports-match-card-team {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-}
-.home-sports-match-card-team[data-side="away"] {
-  flex-direction: row-reverse;
-  text-align: right;
-}
-.home-sports-match-card-flag {
-  font-size: var(--t-body);
-  line-height: 1;
-  flex: none;
-}
-/* team names wrap in full (never clipped) */
-.home-sports-match-card-team-name {
-  font-size: var(--t-sm);
-  font-weight: var(--weight-semi);
-  color: var(--text-hi);
-  line-height: var(--lh-tight);
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-
-/* A narrow card leaves each team column only a few characters wide, so names
- * would break mid-word. Stack the fixture instead (home / centre / away): each
- * name gets the full card width and wraps only between words. */
-@container (width < 20rem) {
-  .home-sports-match-card-fixture {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-  .home-sports-match-card-team[data-side="away"] {
-    flex-direction: row;
-    text-align: left;
-  }
-  .home-sports-match-card-fixture .home-sports-match-card-center {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: var(--space-2);
-    height: auto;
-    min-width: 0;
-  }
-}
-
-/* centre status block — VS (pre) or Live + score */
-.home-sports-match-card-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 48px;
-  /* Reserve fixed height: a live "TRỰC TIẾP" + score (2 rows) and a "VS"
-   * (1 row) occupy the SAME vertical space → uniform card height. */
-  height: 38px;
-}
-.home-sports-match-card-vs {
-  font-size: var(--t-sm);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.06em;
-  color: var(--text-mid);
-}
-.home-sports-match-card-live-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--t-micro);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.03em;
-  color: var(--text-hi);
-}
-.home-sports-match-card-live-dot {
-  width: var(--space-1);
-  height: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--loss);
-}
-.home-sports-match-card-score {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 2px;
-  font-family: var(--type-num-sm-family);
-  font-size: var(--type-num-sm-size);
-  line-height: var(--type-num-sm-leading);
-  font-weight: var(--type-num-sm-weight);
-  color: var(--text-hi);
-  font-variant-numeric: tabular-nums;
-}
-.home-sports-match-card-score-sep {
-  color: var(--text-mid);
-}
-
-/* a betting market = tiny heading + 3 tight cells */
-.home-sports-match-card-market {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-.home-sports-match-card-market-name {
-  font-size: var(--t-micro);
-  color: var(--text-mid);
-  font-weight: var(--weight-semi);
-}
-.home-sports-match-card-cells {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-1);
-}
-.home-sports-match-card-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  padding: var(--space-1);
-  border-radius: var(--radius-sm);
-  /* DS odds cell: surface.2 fill, control edge, secondary label, ivory value */
-  background: var(--surface-2);
-  border: 1px solid var(--line-default);
-  min-height: 34px;
-}
-/* DS odds.suspended: the surface.1 fill with muted text */
-.home-sports-match-card-cell[data-suspended] {
-  background: var(--surface);
-  border-color: var(--border);
-}
-.home-sports-match-card-cell[data-suspended] .home-sports-match-card-cell-label,
-.home-sports-match-card-cell[data-suspended] .home-sports-match-card-cell-price {
-  color: var(--text-mid);
-}
-/* cell labels (team names, lines) wrap in full (never clipped) */
-.home-sports-match-card-cell-label {
-  font-size: var(--type-caption-size);
-  line-height: var(--type-caption-leading);
-  font-weight: var(--type-caption-weight);
-  color: var(--text);
-  text-align: center;
-  max-width: 100%;
-  overflow-wrap: break-word;
-}
-.home-sports-match-card-cell-price {
-  font-family: var(--type-num-sm-family);
-  font-size: var(--type-num-sm-size);
-  line-height: var(--type-num-sm-leading);
-  font-weight: var(--type-num-sm-weight);
-  color: var(--text-hi);
-  font-variant-numeric: tabular-nums;
-}
-
-/* small gold CTA — full-width, compact */
-.home-sports-match-card-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  /* push the CTA to the bottom so it bottom-aligns across all 4 cards when a
-   * card grows to the shared height */
-  margin-top: auto;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--brand-accent-grad);
-  color: var(--brand-on-accent);
-  font-size: var(--t-sm);
-  font-weight: var(--weight-bold);
-  text-decoration: none;
-  letter-spacing: 0.02em;
-  /* hover is a COLOUR shift + the uniform button scale — not a filter. A
-   * brightness() filter is depth-adjacent styling and it also cannot be
-   * re-skinned by a brand, whereas --brand-accent-2 follows [data-brand]. */
-  transition: transform var(--dur-fast) var(--ease-standard),
-    background var(--dur-fast) var(--ease-standard);
-}
-.home-sports-match-card-cta:hover {
-  background: var(--brand-accent-2);
-  transform: scale(1.05);
-}
-.home-sports-match-card-cta:active {
-  background: var(--brand-accent-2);
-  transform: scale(0.98);
-}
-.home-sports-match-card-cta:focus-visible {
+.hp-head-link:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
-
+.hp-head-chevron {
+  flex: none;
+  color: var(--text-mid);
+  transition: transform var(--home-dur-lift) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hp-head-link:hover .hp-head-chevron {
+    color: var(--brand-accent);
+    transform: translateX(var(--space-1));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .home-sports-match-card-cta,
-  .home-sports-match-card-cta:hover,
-  .home-sports-match-card-cta:active {
+  .hp-head-link:hover .hp-head-chevron {
     transform: none;
   }
 }
-
-/* SportsLifestyle — lifestyle cards, each with a compact match card. Tokens only. */
-
-.home-sports-lifestyle-section {
+.hp-head-meta {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--home-t-card-meta);
+  color: var(--text-mid);
+}
+.hp-head-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
 }
 
-/* section heading = the h3 role (MAPPING type row --t-h2) */
-.home-sports-lifestyle-title {
-  font-family: var(--type-h3-family);
-  font-size: var(--type-h3-size);
-  line-height: var(--type-h3-leading);
-  font-weight: var(--type-h3-weight);
-  color: var(--text-hi);
+/* ---- buttons -------------------------------------------------------------- */
+/* The outlined ghost of the home page, on top of the shared ghost button. */
+.hp-btn-ghost {
+  border-color: var(--home-border-strong);
 }
-
-/* 4 columns; each column stacks {lifestyle card + compact match card} */
-.home-sports-lifestyle-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--gutter);
-}
-
-@media (min-width: 768px) {
-  .home-sports-lifestyle-grid {
-    grid-template-columns: repeat(2, 1fr);
+@media (hover: hover) and (pointer: fine) {
+  .hp-btn-ghost:hover:not(:disabled) {
+    border-color: var(--brand-accent);
+    background: transparent;
   }
 }
 
-@media (min-width: 1024px) {
-  .home-sports-lifestyle-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-/* a single column: lifestyle card on top, one compact match card beneath.
- * The grid stretches every column to equal height; the match slot grows to
- * fill the leftover space so all 4 match cards bottom-align (equal height). */
-.home-sports-lifestyle-column {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gutter);
-}
-/* the match-card slot absorbs the column's slack so cards equalize; the
- * lifestyle card above keeps its fixed 16/9 aspect ratio untouched. */
-.home-sports-lifestyle-match-slot {
-  flex: 1 1 auto;
-  display: flex;
-}
-.home-sports-lifestyle-match-slot > * {
-  flex: 1 1 auto;
-}
-
-/* lifestyle entry cards — filled image SLOTS (user key-art, object-fit:cover) */
-/* Every lifestyle card is the same 16:9 grid cell and hovers to the SAME
- * scale(1.02) — no card is enlarged by what it links to. Background, the
- * --border hairline, the --lift shadow and transition come from the Card base
- * (.ui-card, .ui-card-promo, .ui-card-interactive). The promo variant has no
- * padding, so the inset is set here; display is overridden to flex so the
- * kicker and title stack on the card floor, over the scrim and clear of the
- * key-art. Gold is the kicker text and the hover edge. */
-.home-sports-lifestyle-life-card {
+/* Icon-only control. The element is the 44 px hit box; the disc drawn inside
+ * it is the visual size, so two neighbours keep their gap between hit boxes. */
+.hp-icon-btn {
+  --hp-icon-btn-size: var(--tap-min);
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--space-1);
-  padding: var(--space-3);
-  aspect-ratio: 16 / 9;
-  text-decoration: none;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--text-hi);
-  overflow: hidden;
+  cursor: pointer;
 }
-.home-sports-lifestyle-life-card:hover {
-  transform: scale(1.02);
-  border-color: var(--brand-accent);
+.hp-icon-btn[data-size='40'] {
+  --hp-icon-btn-size: calc(var(--tap-min) - var(--space-1));
 }
-.home-sports-lifestyle-life-card:focus-visible {
+.hp-icon-btn[data-size='32'] {
+  --hp-icon-btn-size: calc(var(--tap-min) - var(--space-3));
+}
+.hp-icon-btn::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--tap-min) - var(--hp-icon-btn-size)) / 2);
+  border: 1px solid var(--home-border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--home-control-scrim);
+}
+.hp-icon-btn > svg {
+  position: relative;
+}
+.hp-icon-btn:focus-visible {
+  outline: none;
+}
+.hp-icon-btn:focus-visible::before {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
-.home-sports-lifestyle-life-img {
+.hp-icon-btn:disabled {
+  color: var(--text-dim);
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hp-icon-btn:hover:not(:disabled) {
+    color: var(--brand-accent-fg);
+  }
+}
+.hp-icon-btn:active:not(:disabled)::before {
+  background: var(--home-raised);
+}
+/* A favourite that is on: the filled heart in the warm tone. */
+.hp-heart[aria-pressed='true'] {
+  color: var(--loss);
+}
+
+/* ---- badge and data chip -------------------------------------------------- */
+.hp-badge,
+.hp-chip,
+.hp-stale {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  height: var(--home-badge-h);
+  padding-inline: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--home-t-badge);
+  font-weight: var(--home-type-strong-weight);
+  line-height: 1;
+  white-space: nowrap;
+}
+.hp-badge-icon,
+.hp-chip-icon {
+  flex: none;
+}
+.hp-badge[data-badge='new'] {
+  border-color: var(--brand-accent);
+  background: var(--brand-accent);
+  color: var(--brand-on-accent);
+}
+.hp-badge[data-badge='hot'] {
+  border-color: var(--home-danger);
+  background: var(--home-danger);
+  color: var(--home-on-danger);
+}
+.hp-badge[data-badge='jackpot'] {
+  border-color: var(--home-border-gold);
+  background: var(--home-chip-scrim);
+  color: var(--home-amount);
+}
+
+/* Positioned, so the hidden spoken text inside it has a positioned ancestor. */
+.hp-chip {
+  position: relative;
+  background: var(--home-chip-scrim);
+  font-variant-numeric: tabular-nums;
+}
+.hp-chip[data-chip='players'] {
+  border-color: var(--home-live-border);
+  color: var(--text-hi);
+}
+.hp-chip[data-chip='players'] .hp-chip-icon {
+  color: var(--home-live-fg);
+}
+.hp-chip[data-chip='rtp'] {
+  border-color: var(--home-border-gold);
+  color: var(--home-amount);
+}
+.hp-chip[data-frozen='true'],
+.hp-chip[data-frozen='true'] .hp-chip-icon,
+.hp-chip:has([data-stale='true']),
+.hp-chip:has([data-stale='true']) .hp-chip-icon {
+  border-color: var(--home-border-strong);
+  color: var(--text-mid);
+}
+.hp-chip-short {
+  display: none;
+}
+
+.hp-stale {
+  border-color: var(--home-border-strong);
+  color: var(--text-mid);
+}
+
+/* ---- game card ------------------------------------------------------------ */
+/* Positioned: the stretched link and every hidden label resolve against it. */
+.hp-card {
+  --hp-card-poster-h: calc(var(--home-card-w) * 1.25);
+  --hp-title-lh: calc(var(--home-t-card-title) * 1.45);
+  --hp-meta-lh: calc(var(--home-t-card-meta) * 1.45);
+  position: relative;
+  width: var(--home-card-w);
+  min-width: 0;
+}
+.hp-card-poster {
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+/* The frame is what scales on hover; the art inside it clips the image. */
+.hp-card-frame {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--home-dur-card-hover) var(--home-ease-hero);
+}
+.hp-card-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--home-radius-card);
+  box-shadow: var(--home-shadow-card);
+  opacity: 0;
+  transition: opacity var(--home-dur-card-hover) var(--ease-standard);
+}
+.hp-card-art {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--home-radius-card);
+  background: var(--surface);
+}
+.hp-card-img {
+  object-fit: cover;
+}
+/* Key art is 3:2 with its title drawn across the lower middle; a 4:5 poster
+   keeps a little over half of its width. Each file is placed so that the
+   middle of its title is the middle of the poster. */
+.hp-card-img[data-art='baccarat'] {
+  object-position: 48% 50%;
+}
+.hp-card-img[data-art='roulette'] {
+  object-position: 46% 50%;
+}
+.hp-card-img[data-art='sicbo'] {
+  object-position: 50% 50%;
+}
+.hp-card-img[data-art='taixiu'] {
+  object-position: 48% 50%;
+}
+.hp-card-img[data-art='keno'] {
+  object-position: 46% 50%;
+}
+.hp-card-placeholder,
+.hp-card-shade,
+.hp-card-sheen {
+  position: absolute;
+  inset: 0;
+}
+.hp-card-placeholder {
+  background: var(--home-wash-ivory);
+}
+.hp-card-shade {
+  background: var(--home-scrim-up);
+  opacity: 0;
+  transition: opacity var(--home-dur-card-hover) var(--ease-standard);
+}
+/* Parked off the left edge; it has no transition here, so it resets at once. */
+.hp-card-sheen {
+  background: var(--home-sheen);
+  transform: translateX(-100%);
+}
+
+.hp-card-badge,
+.hp-card-chip {
+  position: absolute;
+  top: var(--space-2);
+  pointer-events: none;
+}
+.hp-card-badge {
+  left: var(--space-2);
+}
+.hp-card-chip {
+  right: var(--space-2);
+  display: flex;
+}
+.hp-card-rank-art {
+  display: none;
+}
+
+.hp-card-caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-top: var(--space-2);
+}
+.hp-card-text {
+  flex: 1;
+  min-width: 0;
+}
+/* Title and provider: exactly one line each, so every caption is equally tall. */
+.hp-card-link,
+.hp-card-provider {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hp-card-link {
+  font-size: var(--home-t-card-title);
+  font-weight: var(--home-type-strong-weight);
+  line-height: var(--hp-title-lh);
+  color: var(--text-hi);
+  text-decoration: none;
+}
+.hp-card-provider {
+  font-size: var(--home-t-card-meta);
+  line-height: var(--hp-meta-lh);
+  color: var(--text-mid);
+}
+/* The stretched link: the title link covers the whole card. */
+.hp-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-content);
+  border-radius: var(--home-radius-card);
+}
+.hp-card-link:focus-visible {
+  outline: none;
+}
+.hp-card-link:focus-visible::after {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+/* The numeral column is two digits wide on every card, so "10" moves nothing. */
+.hp-card-rank {
+  flex: none;
+  min-width: 2ch;
+  min-height: 1em;
+  font-family: var(--home-type-num-family);
+  font-size: var(--home-rank-size);
+  font-weight: var(--home-type-strong-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--home-rank);
+}
+
+/* Call to action: a sibling of the link, above it, across the foot of the
+ * poster inside its padding. */
+.hp-card-cta {
+  position: absolute;
+  z-index: calc(var(--z-content) + 1);
+  top: calc(var(--hp-card-poster-h) - var(--space-2) - var(--home-card-cta-h));
+  left: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--home-card-cta-h);
+  padding-inline: var(--space-1);
+  border-radius: var(--home-radius-button);
+  background: var(--brand-accent);
+  font-size: var(--home-t-card-title);
+  font-weight: var(--home-type-strong-weight);
+  white-space: nowrap;
+  color: var(--brand-on-accent);
+  text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--home-dur-card-hover) var(--ease-standard);
+}
+.hp-card-cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+/* Pressed: the deeper gold step. */
+.hp-card-cta:active {
+  background: var(--home-gold-pressed);
+}
+
+/* Keyboard focus inside the card shows the shade and the call to action. A
+ * tap does not: focus from a pointer is not `:focus-visible`. */
+.hp-card:has(:focus-visible) .hp-card-shade {
+  opacity: 1;
+}
+.hp-card:has(:focus-visible) .hp-card-cta {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hp-card:hover .hp-card-shade,
+  .hp-card:hover .hp-card-frame::before {
+    opacity: 1;
+  }
+  .hp-card:hover .hp-card-cta {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .hp-card-cta:hover {
+    background: var(--home-gold-hover);
+  }
+}
+/* Scale and sheen are pointer-only and off under reduced motion. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hp-card:hover .hp-card-frame {
+    transform: scale(1.04);
+  }
+  .hp-card:hover .hp-card-sheen {
+    transform: translateX(100%);
+    transition: transform var(--home-dur-sheen) linear;
+  }
+}
+
+/* ---- rail ----------------------------------------------------------------- */
+.hp-rail {
+  /* the buttons sit at half the poster height of a game card; the list's
+   * top padding is cancelled by its margin, so the poster starts at the top */
+  --hp-rail-btn-y: calc(var(--home-card-w) * 0.625);
+  position: relative;
+  min-width: 0;
+}
+/* Padding with a matching negative margin, so a scaled poster is not clipped. */
+.hp-rail-list {
+  gap: var(--home-row-gap);
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) 0;
+  padding: var(--space-2) var(--space-1) var(--space-3);
+  list-style: none;
+  scroll-padding-inline: var(--space-1);
+  scroll-behavior: smooth;
+}
+.hp-rail-list-static {
+  overflow: hidden;
+}
+.hp-rail-item {
+  flex: 0 0 auto;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.hp-rail-btn {
+  position: absolute;
+  top: var(--hp-rail-btn-y);
+  z-index: calc(var(--z-content) + 2);
+  margin-top: calc(var(--tap-min) / -2);
+  opacity: 0;
+  transition: opacity var(--home-dur-lift) var(--ease-standard);
+}
+.hp-rail-prev {
+  left: var(--space-1);
+}
+.hp-rail-next {
+  right: var(--space-1);
+}
+.hp-rail-btn:disabled {
+  pointer-events: none;
+}
+.hp-rail:hover .hp-rail-btn:not(:disabled),
+.hp-rail:focus-within .hp-rail-btn:not(:disabled) {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-rail-list {
+    scroll-behavior: auto;
+  }
+}
+/* Touch has no hover to reveal the buttons; swiping is the control there. */
+@media (hover: none) {
+  .hp-rail-btn {
+    display: none;
+  }
+}
+
+/* ---- state blocks --------------------------------------------------------- */
+.hp-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  padding: var(--space-5) var(--space-4);
+  border: 1px solid var(--home-border-subtle);
+  border-radius: var(--home-radius-card);
+  background: var(--home-sunken);
+  text-align: center;
+}
+/* As tall as a row of game cards: poster, gap, two caption lines, foot padding. */
+.hp-state[data-fit='rail'] {
+  min-height: calc(
+    var(--home-card-w) * 1.25 + var(--space-2) +
+      (var(--home-t-card-title) + var(--home-t-card-meta)) * 1.45 + var(--space-3)
+  );
+}
+.hp-state-icon {
+  color: var(--text-dim);
+}
+.hp-state-text {
+  margin: 0;
+  font-size: var(--home-t-body);
+  line-height: var(--home-type-body-leading);
+  color: var(--text);
+}
+.hp-state-loading {
+  position: relative;
+}
+.hp-skel {
+  display: block;
+}
+.hp-skel-poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  z-index: 0;
 }
-/* legibility scrim so the kicker/title read over any key-art. Kept as a
- * gradient on purpose: it is a full-bleed image overlay (the permitted
- * "background decoration" class) and it is load-bearing for text contrast —
- * a flat scrim would either hide the art or fail AA on the title. The dark
- * stop reads the --scrim token. */
-.home-sports-lifestyle-life-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, transparent 30%, var(--scrim) 100%);
-  pointer-events: none;
+.hp-skel-line {
+  display: flex;
+  align-items: center;
 }
-.home-sports-lifestyle-life-kicker,
-.home-sports-lifestyle-life-title {
-  position: relative;
-  z-index: 2;
+.hp-skel-line-title {
+  height: var(--hp-title-lh);
 }
-.home-sports-lifestyle-life-kicker {
-  font-size: var(--t-micro);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--brand-accent-fg);
-  font-weight: var(--weight-semi);
-}
-/* card title = the h4 role (MAPPING type row --t-h3) */
-.home-sports-lifestyle-life-title {
-  font-family: var(--type-h4-family);
-  font-size: var(--type-h4-size);
-  line-height: var(--type-h4-leading);
-  font-weight: var(--type-h4-weight);
+.hp-skel-line-meta {
+  height: var(--hp-meta-lh);
 }
 
+/* ---- team crest and league shield ----------------------------------------- */
+/* The hairline is a share of the label colour, so it shows on every fill. */
+.hp-crest {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--home-crest-size);
+  height: var(--home-crest-size);
+  overflow: hidden;
+  border: 1px solid var(--home-crest-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--home-t-tab);
+  font-weight: var(--home-type-strong-weight);
+  line-height: 1;
+}
+.hp-crest-img {
+  object-fit: contain;
+}
+.hp-league {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: var(--home-league-w);
+  height: var(--home-league-h);
+  padding: 0 var(--space-1) calc(var(--space-1) / 2);
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+  font-size: var(--home-t-tab);
+  font-weight: var(--home-type-strong-weight);
+  line-height: 1;
+  color: var(--home-crest-on-dark);
+}
+.hp-crest[data-on='on-dark'] {
+  color: var(--home-crest-on-dark);
+}
+.hp-crest[data-on='on-light'] {
+  color: var(--home-crest-on-light);
+}
+.hp-crest[data-tone='crest-1'] {
+  background: var(--home-crest-1);
+}
+.hp-crest[data-tone='crest-2'] {
+  background: var(--home-crest-2);
+}
+.hp-crest[data-tone='crest-3'] {
+  background: var(--home-crest-3);
+}
+.hp-crest[data-tone='crest-4'] {
+  background: var(--home-crest-4);
+}
+.hp-crest[data-tone='crest-5'] {
+  background: var(--home-crest-5);
+}
+.hp-crest[data-tone='crest-6'] {
+  background: var(--home-crest-6);
+}
+.hp-league[data-tone='league-1'] {
+  background: var(--home-league-1);
+}
+.hp-league[data-tone='league-2'] {
+  background: var(--home-league-2);
+}
+.hp-league[data-tone='league-3'] {
+  background: var(--home-league-3);
+}
+.hp-league[data-tone='league-4'] {
+  background: var(--home-league-4);
+}
+.hp-league[data-tone='league-5'] {
+  background: var(--home-league-5);
+}
+
+/* ---- narrow screens (up to 767) ------------------------------------------- */
+@media (max-width: 767px) {
+  /* The rail bleeds to both screen edges; there are no buttons. */
+  .hp-rail-list {
+    margin-inline: calc(-1 * var(--home-pad-x));
+    padding-inline: var(--home-pad-x);
+    scroll-padding-inline: var(--home-pad-x);
+  }
+  .hp-rail-btn {
+    display: none;
+  }
+
+  /* Top 10: the numeral moves onto the poster and the badge gives way to it. */
+  .hp-card-rank,
+  .hp-card[data-ranked] .hp-card-badge {
+    display: none;
+  }
+  .hp-card-rank-art {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: block;
+    box-sizing: border-box;
+    /* as tall as the numeral, and dark for as far as the numeral runs */
+    height: calc(var(--home-rank-size) + var(--space-5));
+    padding: var(--space-2) var(--space-2) 0;
+    border-radius: var(--home-radius-card) var(--home-radius-card) 0 0;
+    background: linear-gradient(180deg, var(--home-chip-scrim) 70%, transparent);
+    font-family: var(--home-type-num-family);
+    font-size: var(--home-rank-size);
+    font-weight: var(--home-type-strong-weight);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--home-rank-on-art);
+    text-shadow: var(--home-shadow-rank);
+    pointer-events: none;
+  }
+
+  /* A badge and an RTP chip do not fit side by side on a 120 px poster, so on
+   * a card with no rank the chip sits at the foot, on the left. A ranked card
+   * has no badge here and keeps its chip at the top right. */
+  .hp-badge {
+    padding-inline: var(--space-1);
+  }
+  .hp-card:not([data-ranked]) .hp-card-chip {
+    top: auto;
+    right: auto;
+    bottom: var(--space-2);
+    left: var(--space-2);
+  }
+
+  /* The player count is abbreviated so chip and numeral never touch. */
+  .hp-chip {
+    padding-inline: var(--space-1);
+  }
+  .hp-chip-full {
+    display: none;
+  }
+  .hp-chip-short {
+    display: inline;
+  }
+}
+
+/* ============================================================================
+ * Home sections (hs-): the top row, hero slider, promo tiles and win ticker.
+ * The game rails need no rule of their own: they are built from the rail and
+ * the game card above. Sizes come from the --home-* density tokens. Motion is
+ * transform and opacity only, and every animation stops under reduced motion.
+ * ==========================================================================*/
+
+/* ---- shared ---------------------------------------------------------------- */
+/* Hero and promo tiles show no title; the heading stays for assistive
+ * technology. Positioned, so the hidden heading resolves against its section. */
+.hs-hero,
+.hs-promos {
+  position: relative;
+}
+.hs-hero > .hp-head,
+.hs-promos > .hp-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The slot of art that does not exist yet. */
+.hs-art-slot {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 1px dashed var(--home-border-strong);
+  border-radius: var(--home-radius-card);
+  background: var(--home-control-scrim-soft);
+}
+
+@keyframes hs-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---- top row: hero beside the promo tiles ------------------------------------ */
+.hs-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--home-hero-gap);
+  min-width: 0;
+}
+.hs-top > .hs-hero {
+  flex: 999 1 calc(var(--home-wallet-panel-w) * 2);
+}
+.hs-top > .hs-promos {
+  flex: 1 1 var(--home-wallet-panel-w);
+}
+/* With neither the hero nor the promo tiles the row leaves no gap behind. */
+.hs-top:not(:has(> .hp-section)) {
+  display: none;
+}
+
+/* ---- hero -------------------------------------------------------------------- */
+.hs-hero-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.hs-hero-viewport {
+  position: relative;
+  min-width: 0;
+}
+.hs-hero-clip {
+  overflow: hidden;
+  touch-action: pan-y;
+}
+/* One step is the slide plus the gap: the track's own width minus the trim.
+ * A touch drag adds its own offset while the finger is down. A move glides;
+ * a jump sets the glide to zero for that one move. */
+.hs-hero-track {
+  display: flex;
+  gap: var(--home-hero-gap);
+  transition: transform var(--hs-hero-glide, var(--home-dur-hero-slide)) var(--home-ease-hero);
+  transform: translateX(
+    calc(
+      (100% - var(--home-hero-step-trim)) * -1 * var(--hs-hero-pos, 0) + var(--hs-hero-drag, 0px)
+    )
+  );
+}
+.hs-hero-track[data-dragging='true'] {
+  transition: none;
+}
+/* Let go short of a swipe: the track glides back to its place. */
+.hs-hero-track[data-dragging='release'] {
+  transition: transform var(--home-dur-hero-slide) var(--home-ease-hero);
+}
+/* border-box: the border is inside the percentage width, so the step is exact. */
+.hs-hero-slide {
+  position: relative;
+  flex: 0 0 calc(100% - var(--home-hero-slide-trim));
+  box-sizing: border-box;
+  height: var(--home-hero-h);
+  overflow: hidden;
+  border: 1px solid var(--home-border-subtle);
+  border-radius: var(--home-radius-hero);
+  background: var(--surface);
+  opacity: var(--home-opacity-inactive);
+  transition: opacity var(--home-dur-hero-slide) var(--home-ease-hero);
+}
+.hs-hero-slide[data-active='true'] {
+  opacity: 1;
+}
+.hs-hero-track[data-single] .hs-hero-slide {
+  flex-basis: 100%;
+}
+.hs-hero-slide[data-bg='hero-1'] {
+  background: var(--home-bg-hero-1);
+}
+.hs-hero-slide[data-bg='hero-2'] {
+  background: var(--home-bg-hero-2);
+}
+.hs-hero-slide[data-bg='hero-3'] {
+  background: var(--home-bg-hero-3);
+}
+.hs-hero-slide[data-bg='hero-4'] {
+  background: var(--home-bg-hero-4);
+}
+
+.hs-hero-banner {
+  object-fit: cover;
+  object-position: left center;
+}
+.hs-hero-banner-slot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--home-wash-ivory);
+  text-align: center;
+}
+
+/* The text column. It is the element that animates in, never the art. */
+.hs-hero-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  height: 100%;
+  /* never wider than the slide less the shown part of the art */
+  max-width: min(
+    calc(var(--home-hero-text-max) + 2 * var(--space-8)),
+    calc(100% - var(--home-hero-art-h) * 0.6 - var(--space-8))
+  );
+  padding: var(--space-5) var(--space-8);
+}
+.hs-hero-slide[data-active='true'] .hs-hero-copy {
+  animation: hs-hero-copy-in var(--home-dur-hero-in) var(--home-ease-hero) both;
+}
+@keyframes hs-hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--home-rise-hero));
+  }
+}
+.hs-hero-eyebrow {
+  margin: 0;
+  font-size: var(--home-t-eyebrow);
+  font-weight: var(--home-type-strong-weight);
+  line-height: 1.45;
+  letter-spacing: var(--home-t-eyebrow-track);
+  text-transform: uppercase;
+  color: var(--brand-accent-fg);
+}
+.hs-hero-heading {
+  margin: 0;
+  font-family: var(--home-type-display-family);
+  font-size: var(--home-t-hero);
+  font-weight: var(--home-type-hero-weight);
+  line-height: var(--home-type-hero-leading);
+  text-wrap: balance;
+  color: var(--text-hi);
+}
+.hs-hero-sub {
+  margin: 0;
+  font-family: var(--home-type-display-family);
+  font-size: var(--home-t-hero-sub);
+  line-height: 1.45;
+  color: var(--text-hi);
+}
+.hs-hero-body {
+  margin: 0;
+  font-size: var(--home-t-body);
+  line-height: var(--home-type-body-leading);
+  color: var(--text);
+}
+/* Outlined: the one filled gold button of the first fold is in the header. */
+.hs-hero-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--tap-min);
+  margin-top: var(--space-2);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--brand-accent);
+  border-radius: var(--home-radius-button);
+  font-size: var(--home-t-body);
+  font-weight: var(--home-type-strong-weight);
+  white-space: nowrap;
+  color: var(--brand-accent-fg);
+  text-decoration: none;
+}
+.hs-hero-cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-hero-cta:hover {
+    border-color: var(--home-gold-hover);
+    background: var(--home-control-scrim);
+  }
+}
+.hs-hero-cta:active {
+  border-color: var(--home-gold-pressed);
+  background: var(--home-raised);
+}
+
+/* Placed with offsets only: no transform, so nothing can override its place. */
+.hs-hero-art {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-8);
+  height: var(--home-hero-art-h);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+/* The art is an opaque picture, not a cut-out: it fills the box and is shown
+   from 45% of its width on, fading in. The text column ends before that
+   (`.hs-hero-copy`), so no text lies over the picture. */
+.hs-hero-art-img {
+  border-radius: var(--home-radius-card);
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 45%, var(--text-hi) 85%);
+  mask-image: linear-gradient(90deg, transparent 45%, var(--text-hi) 85%);
+}
+
+.hs-hero-arrows {
+  position: absolute;
+  right: calc(var(--home-hero-slide-trim) + var(--space-4));
+  /* 18 from the foot of the slide: no single size token holds it */
+  bottom: calc(var(--space-4) + var(--space-1) / 2);
+  z-index: calc(var(--z-content) + 2);
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* The row of the tabs. */
+.hs-hero-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+/* One row of equal tabs. When they do not all fit, the strip scrolls sideways
+ * instead of wrapping, so the slider is as tall as its skeleton. The padding,
+ * taken back by the margin, leaves room for the focus ring inside the scroller. */
+.hs-hero-tabs {
+  flex: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--home-partner-min), 1fr);
+  gap: var(--space-2);
+  min-width: 0;
+  margin: calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.hs-hero-tabs::-webkit-scrollbar {
+  display: none;
+}
+.hs-hero-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: var(--space-3) 0 var(--space-1);
+  border: 0;
+  border-radius: var(--home-radius-chip);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--text-mid);
+  cursor: pointer;
+}
+.hs-hero-tab[aria-selected='true'] {
+  color: var(--text-hi);
+}
+.hs-hero-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.hs-hero-tab-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--home-border-strong);
+}
+.hs-hero-tab-fill {
+  display: block;
+  height: 100%;
+  background: var(--brand-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.hs-hero-tab[aria-selected='true'] .hs-hero-tab-fill {
+  transform: scaleX(1);
+}
+/* The fill of the active tab runs for one hold. While autoplay is held it
+ * stops where it is and goes on from there. */
+.hs-hero-tab-fill[data-running] {
+  animation: hs-hero-fill var(--home-dur-hero-hold) linear both;
+}
+.hs-hero-tab-fill[data-running='false'] {
+  animation-play-state: paused;
+}
+@keyframes hs-hero-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.hs-hero-tab-thumb {
+  position: relative;
+  flex: none;
+  width: var(--home-hero-thumb);
+  height: var(--home-hero-thumb);
+  overflow: hidden;
+  border-radius: var(--home-radius-chip);
+  background: var(--home-wash-ivory);
+}
+.hs-hero-tab-img {
+  object-fit: cover;
+}
+.hs-hero-tab-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--home-t-card-meta);
+  line-height: 1.45;
+}
+.hs-hero-tab-title,
+.hs-hero-tab-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hs-hero-tab-title {
+  font-weight: var(--home-type-strong-weight);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-hero-tab:hover {
+    color: var(--text-hi);
+  }
+}
+
+/* Loading and error keep the box of the loaded slider. */
+.hs-hero > .hp-state {
+  min-height: var(--home-hero-h);
+  border-radius: var(--home-radius-hero);
+}
+.hs-hero-skel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.hs-hero-skel-row {
+  display: flex;
+  gap: var(--home-hero-gap);
+  height: var(--home-hero-h);
+}
+.hs-hero-skel-slide,
+.hs-hero-skel-peek {
+  height: 100%;
+  border-radius: var(--home-radius-hero);
+}
+.hs-hero-skel-slide {
+  flex: 1;
+}
+.hs-hero-skel-peek {
+  flex: 0 0 calc(var(--home-hero-slide-trim) - var(--home-hero-gap));
+}
+.hs-hero-skel-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.hs-hero-skel-tab {
+  height: calc(var(--home-hero-thumb) + var(--space-4));
+}
+
+/* ---- promo tiles --------------------------------------------------------------- */
+/* Two tiles that stack in the narrow column beside the hero and sit side by
+ * side when the row is wide. Stacked, they are as tall as the hero together. */
+.hs-promos-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--home-hero-gap);
+  min-width: 0;
+}
+.hs-promo,
+.hs-promo-slot {
+  flex: 1 1 calc(var(--home-wallet-panel-w) * 0.8);
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: calc((var(--home-hero-h) - var(--home-hero-gap)) / 2);
+  border-radius: var(--home-radius-hero);
+}
+.hs-promo-skel {
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  border-radius: var(--home-radius-hero);
+}
+.hs-promo-slot.hp-state-loading > [aria-hidden] {
+  height: 100%;
+  min-height: inherit;
+}
+.hs-promo {
+  --hs-promo-fg: var(--brand-accent-fg);
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  padding: var(--home-promo-pad);
+  border: 1px solid var(--home-border-subtle);
+  background: var(--surface);
+  color: var(--text-hi);
+  text-decoration: none;
+  transition: transform var(--home-dur-lift) var(--ease-standard);
+}
+.hs-promo[data-tint='tint-tournament'] {
+  --hs-promo-fg: var(--home-tint-tournament-fg);
+  border-color: var(--home-tint-tournament-border);
+  background: var(--home-tint-tournament);
+}
+.hs-promo[data-tint='tint-offers'] {
+  --hs-promo-fg: var(--home-tint-offers-fg);
+  border-color: var(--home-tint-offers-border);
+  background: var(--home-tint-offers);
+}
+.hs-promo[data-tint='tint-first-deposit'] {
+  --hs-promo-fg: var(--home-tint-first-deposit-fg);
+  border-color: var(--home-tint-first-deposit-border);
+  background: var(--home-tint-first-deposit);
+}
+.hs-promo:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-promo:hover {
+    border-color: var(--home-border-gold-mid);
+    transform: translateY(var(--home-lift-y));
+  }
+}
+.hs-promo:active {
+  border-color: var(--home-border-gold-mid);
+  transform: none;
+}
+.hs-promo-art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: var(--home-promo-art-h);
+  max-height: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+/* Opaque too: it fills the box and is shown from half of its width on, fading
+   in. The text keeps clear of that half, so no text lies over the picture. */
+.hs-promo-art-img {
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 50%, var(--text-hi) 85%);
+  mask-image: linear-gradient(90deg, transparent 50%, var(--text-hi) 85%);
+}
+.hs-promo-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-right: calc(var(--home-promo-art-h) * 0.55);
+}
+.hs-promo-title {
+  font-size: var(--home-t-mini-title);
+  font-weight: var(--home-type-strong-weight);
+  line-height: 1.45;
+}
+.hs-promo-line {
+  font-size: var(--home-t-card-title);
+  line-height: 1.45;
+  color: var(--text);
+}
+.hs-promo-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-top: auto;
+}
+.hs-promo-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--home-t-eyebrow);
+  line-height: 1.45;
+  color: var(--text);
+}
+/* At zero the count says the tournament has started; "starts in" goes. */
+.hs-promo-foot:has([data-ended='true']) .hs-promo-label-text {
+  display: none;
+}
+.hs-promo-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-family: var(--home-type-num-family);
+  font-size: var(--home-t-countdown);
+  font-weight: var(--home-type-strong-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: pre;
+  color: var(--hs-promo-fg);
+}
+.hs-promo-pending,
+.hs-promo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--home-t-card-title);
+  font-weight: var(--home-type-strong-weight);
+  line-height: 1.45;
+  color: var(--hs-promo-fg);
+}
+.hs-promo-dot {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  animation: hs-pulse var(--home-dur-live-pulse) var(--ease-ambient) infinite;
+}
+/* The paused note is taller than the line it sits on; its margins take the
+ * difference back, so a stale tile is as tall as a live one. */
+.hs-promo-label .hp-stale {
+  margin-block: calc((var(--home-t-eyebrow) * 1.45 - var(--home-badge-h)) / 2);
+}
+.hs-promo-pending {
+  flex-wrap: wrap;
+}
+.hs-promo-pending .hp-stale {
+  margin-block: calc((var(--home-t-card-title) * 1.45 - var(--home-badge-h)) / 2);
+}
+/* Stale: the last values stay, muted. */
+.hs-promo[data-stale='true'] .hs-promo-count,
+.hs-promo[data-stale='true'] .hs-promo-pending {
+  color: var(--text-mid);
+}
+
+/* ---- win ticker ---------------------------------------------------------------- */
+/* The section root is the bar. Its header is dissolved into the bar: the
+ * title is the label on the left, the paused note follows it, then the
+ * track. */
+.hs-ticker {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-height: var(--home-ticker-h);
+  padding-inline: var(--space-4) var(--space-1);
+  border-radius: var(--home-radius-card);
+  background: var(--home-sunken);
+}
+.hs-ticker > .hp-head {
+  display: contents;
+}
+.hs-ticker .hp-head-title {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: inherit;
+  font-size: var(--home-t-card-title);
+  font-weight: var(--home-type-strong-weight);
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.hs-ticker .hp-head-title::before {
+  content: "";
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--text-dim);
+}
+/* The dot is lit only while the feed is live: not while it loads, fails, is
+ * empty or has gone stale. It pulses only while the marquee runs. */
+.hs-ticker:has(> .hs-ticker-view):not([data-stale]) .hp-head-title::before {
+  background: var(--home-live);
+}
+.hs-ticker:has(.hs-ticker-track[data-running='true']) .hp-head-title::before {
+  animation: hs-pulse var(--home-dur-live-pulse) var(--ease-ambient) infinite;
+}
+.hs-ticker .hp-head-meta {
+  flex: none;
+}
+.hs-ticker-view,
+.hs-ticker > .hp-state,
+.hs-ticker > .hp-state-loading {
+  order: 1;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.hs-ticker-view {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--text-hi) var(--space-6),
+    var(--text-hi) calc(100% - var(--space-6)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--text-hi) var(--space-6),
+    var(--text-hi) calc(100% - var(--space-6)),
+    transparent
+  );
+}
+/* Two equal halves; one loop moves the track by exactly one of them. */
+.hs-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: hs-ticker-marquee var(--home-dur-ticker) linear infinite;
+}
+.hs-ticker-track[data-running='false'],
+.hs-ticker:focus-within .hs-ticker-track {
+  animation-play-state: paused;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-ticker:hover .hs-ticker-track {
+    animation-play-state: paused;
+  }
+}
+@keyframes hs-ticker-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.hs-ticker-list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0 var(--space-5) 0 0;
+  list-style: none;
+}
+.hs-ticker-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--home-t-card-title);
+  line-height: 1.45;
+  white-space: nowrap;
+  color: var(--text);
+}
+.hs-ticker-thumb {
+  position: relative;
+  flex: none;
+  width: var(--home-ticker-thumb);
+  height: var(--home-ticker-thumb);
+  overflow: hidden;
+  border-radius: var(--home-radius-chip);
+  background: var(--home-wash-ivory);
+}
+.hs-ticker-thumb-img {
+  object-fit: cover;
+}
+.hs-ticker-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+.hs-ticker-name {
+  font-weight: var(--home-type-strong-weight);
+  color: var(--text-hi);
+}
+.hs-ticker-amount {
+  font-weight: var(--home-type-strong-weight);
+  font-variant-numeric: tabular-nums;
+  color: var(--home-amount);
+}
+.hs-ticker-game {
+  color: var(--text-mid);
+}
+.hs-ticker-game::before {
+  content: "· ";
+}
+.hs-ticker[data-stale='true'] .hs-ticker-text > * {
+  color: var(--text-mid);
+}
+/* Error and empty: one line inside the bar, after the label. */
+.hs-ticker > .hp-state {
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  gap: var(--space-1) var(--space-3);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.hs-ticker-skel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  overflow: hidden;
+}
+.hs-ticker-skel > * {
+  flex: none;
+}
+
+/* ---- from 768 up ---------------------------------------------------------------- */
+@media (min-width: 768px) {
+  /* The ticker sits close under the hero. */
+  .hs-ticker {
+    margin-top: calc(-1 * var(--space-4));
+  }
+}
+
+/* ---- narrow screens (up to 767) -------------------------------------------------- */
+@media (max-width: 767px) {
+  /* The slider bleeds to both screen edges. The track is padded on the left,
+   * and its step already allows for that padding. */
+  .hs-hero-clip {
+    margin-inline: calc(-1 * var(--home-pad-x));
+  }
+  .hs-hero-track {
+    padding-left: var(--home-pad-x);
+  }
+  .hs-hero-track[data-single] {
+    padding-right: var(--home-pad-x);
+  }
+  .hs-hero-copy {
+    gap: 0;
+    max-width: min(
+      calc(var(--home-hero-text-max) + 2 * var(--space-4)),
+      calc(100% - var(--home-hero-art-h) * 0.6)
+    );
+    padding: var(--space-2) var(--space-4);
+  }
+  /* One line. The padding keeps the marks of the tight display line unclipped. */
+  .hs-hero-heading {
+    max-width: 100%;
+    margin-block: calc(-1 * var(--space-1));
+    padding-block: var(--space-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hs-hero-sub {
+    font-family: inherit;
+    color: var(--text);
+  }
+  .hs-hero-body {
+    display: none;
+  }
+  /* Drawn shorter; the hit area stays 44 px. */
+  .hs-hero-cta {
+    min-height: var(--home-mobile-btn-h);
+    margin-top: var(--space-1);
+    padding: 0 var(--space-4);
+  }
+  .hs-hero-cta::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--home-mobile-btn-h) - var(--tap-min)) / 2) 0;
+  }
+  /* Centred with auto margins, not with a transform. */
+  .hs-hero-art {
+    top: 0;
+    right: calc(-1 * var(--space-1));
+    bottom: 0;
+    margin: auto 0;
+  }
+  .hs-hero-arrows {
+    display: none;
+  }
+
+  /* The tab strip becomes a row of dots; the active one is a short bar. */
+  .hs-hero-tabs {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .hs-hero-tab {
+    flex: none;
+    justify-content: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    padding: 0;
+  }
+  .hs-hero-tab-thumb,
+  .hs-hero-tab-text {
+    display: none;
+  }
+  .hs-hero-tab-bar {
+    position: static;
+    width: var(--home-meter-h);
+    height: var(--home-meter-h);
+  }
+  .hs-hero-tab[aria-selected='true'] .hs-hero-tab-bar {
+    width: var(--space-5);
+  }
+  .hs-hero-skel-tabs {
+    display: flex;
+  }
+  .hs-hero-skel-tab {
+    width: var(--tap-min);
+    height: var(--tap-min);
+  }
+  .hs-hero-skel-peek {
+    flex-basis: calc(var(--home-hero-slide-trim) - var(--home-hero-gap) - var(--home-pad-x));
+  }
+
+  /* Two tiles side by side, equal height. */
+  .hs-promos-list {
+    flex-wrap: nowrap;
+    gap: var(--home-row-gap);
+  }
+  .hs-promo,
+  .hs-promo-slot {
+    flex: 1 1 0;
+    min-height: var(--home-promo-h);
+  }
+  .hs-promo-slot.hp-state {
+    padding: var(--space-2);
+  }
+  /* The art is a small corner here: only the foot row lies beside it. */
+  .hs-promo-body {
+    padding-right: 0;
+  }
+  .hs-promo-foot {
+    padding-right: calc(var(--home-promo-art-h) * 0.55);
+  }
+  .hs-promo-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--home-t-body);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .hs-promo-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The countdown never runs on one line here: days over the clock. */
+  .hs-promo-count {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .hs-promo-count-days {
+    font-size: var(--home-t-card-title);
+    line-height: 1.45;
+  }
+  .hs-promo-count-clock {
+    line-height: 1.2;
+  }
+
+  .hs-ticker {
+    gap: var(--space-2);
+    padding-left: var(--space-3);
+  }
+  /* Error and empty stay inside the bar's height: no icon, the message in
+   * the small size on up to two lines, and the retry button beside it with
+   * its 44 px hit box reaching past the bar. */
+  .hs-ticker > .hp-state {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .hs-ticker > .hp-state .hp-state-icon,
+  .hs-ticker > .hp-state .ui-btn svg {
+    display: none;
+  }
+  .hs-ticker > .hp-state .hp-state-text {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--home-t-card-meta);
+    line-height: 1.45;
+  }
+  .hs-ticker > .hp-state .ui-btn {
+    flex: none;
+    margin-block: calc(-1 * var(--space-1));
+    padding-inline: var(--space-2);
+  }
+
+  /* A promo tile that failed keeps the tile's height: no icon, small text. */
+  .hs-promo-slot .hp-state-icon {
+    display: none;
+  }
+  .hs-promo-slot .hp-state-text {
+    font-size: var(--home-t-card-meta);
+    line-height: 1.45;
+  }
+}
+
+/* ---- reduced motion --------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .home-sports-lifestyle-life-card,
-  .home-sports-lifestyle-life-card:hover {
+  .hs-hero-track,
+  .hs-hero-track[data-dragging='release'],
+  .hs-hero-slide,
+  .hs-promo {
+    transition: none;
+  }
+  .hs-hero-slide[data-active='true'] .hs-hero-copy,
+  .hs-hero-tab-fill[data-running],
+  .hs-promo-dot,
+  .hs-ticker:has(.hs-ticker-track[data-running='true']) .hp-head-title::before,
+  .hs-ticker-track {
+    animation: none;
+  }
+  .hs-promo:hover {
     transform: none;
+  }
+  /* Nothing moves: one copy of the list in a plain scroller, faded at its end. */
+  .hs-ticker-copy {
+    display: none;
+  }
+  .hs-ticker-view {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, var(--text-hi) calc(100% - var(--space-6)), transparent);
+    mask-image: linear-gradient(90deg, var(--text-hi) calc(100% - var(--space-6)), transparent);
   }
 }

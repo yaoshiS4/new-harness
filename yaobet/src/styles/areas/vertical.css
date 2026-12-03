@@ -6,13 +6,8 @@
  * ==========================================================================*/
 
 /* CategoryGrid — tab strip + filter/sort bar + game grid. 3/4/6 responsive.
+ * The section itself is the home section (.hp-section owns its row rhythm).
  * Tokens only; the page never scrolls horizontally (strips scroll in Scroller). */
-
-.vertical-category-grid-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
 
 /* ---- filter / sort bar ---- */
 .vertical-category-grid-toolbar {
@@ -79,7 +74,8 @@
 }
 
 /* ---- FIXED-TILE game grid: pinned 205px rows, 8-up at the frame ----
- * Mirrors the home lobby (.game-list repeat(8,1fr) gap16, li height 205px).
+ * Mirrors the home lobby (.game-list repeat(8,1fr), li height 205px) with the
+ * home row gap between tiles.
  * grid-auto-rows pins the cell height so a tile is one physical size — never
  * width:100% fluid in a 1fr grid. Ladder: 3 → 4 → 6 → 8. */
 .vertical-category-grid-grid {
@@ -89,7 +85,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-auto-rows: var(--tile-h);
-  gap: var(--band-gap);
+  gap: var(--home-row-gap);
 }
 .vertical-category-grid-cell {
   min-width: 0;
@@ -125,22 +121,8 @@
   }
 }
 
-/* LiveOddsBoard — inline truthful live-odds board. Tokens only. */
-
-.vertical-live-odds-board-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-/* section heading = the h3 role (MAPPING type row --t-h2) */
-.vertical-live-odds-board-title {
-  font-family: var(--type-h3-family);
-  font-size: var(--type-h3-size);
-  line-height: var(--type-h3-leading);
-  font-weight: var(--type-h3-weight);
-  color: var(--text-hi);
-}
+/* LiveOddsBoard — inline truthful live-odds board: a home section (.hp-section
+ * and its header) over one Card panel. Tokens only. */
 
 .vertical-live-odds-board-board {
   display: flex;
@@ -243,7 +225,7 @@
 .vertical-route-page {
   display: flex;
   flex-direction: column;
-  gap: var(--band-gap);
+  gap: var(--home-section-gap);
   min-width: 0;
 }
 
@@ -257,7 +239,7 @@
 .vertical-route-grid-skel {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--band-gap);
+  gap: var(--home-row-gap);
 }
 .vertical-route-grid-skel > * {
   height: var(--tile-h);
@@ -279,14 +261,18 @@
   }
 }
 
-/* ---- not-found ---- */
+/* ---- not-found: the home state block (sunken band, subtle hairline) ----
+ * The chrome main gives the page gutters; the block keeps its own inset. */
 .vertical-route-not-found {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-8) var(--gutter);
+  padding: var(--space-8) var(--space-4);
   text-align: center;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
 }
 /* the 404 figure = the num-lg role, gold as a text accent */
 .vertical-route-code {
@@ -320,38 +306,37 @@
 /* CategoryPage — vertical-landing content column. Mobile-first @375 stack.
  * Tokens only; the page body never scrolls horizontally (strips use Scroller). */
 
-/* band beat = 16px (the dominant gap), not 32px — the flex gap owns all
- * vertical band rhythm so an omitted band collapses rather than leaving a hole. */
+/* band beat = the home section gap — the flex gap owns all vertical band
+ * rhythm so an omitted band collapses rather than leaving a hole. */
 .vertical-category-page-page {
   display: flex;
   flex-direction: column;
-  gap: var(--band-gap);
+  gap: var(--home-section-gap);
   min-width: 0;
 }
 
-/* CategoryBanner — token-derived gradient SLOT hero. Tokens only. */
+/* CategoryBanner — the home panel (Card) over a token-derived SLOT. The
+ * panel carries the home edge (1px --border); gold stays the glyph accent,
+ * never a fill or an edge. Tokens only. */
 
 .vertical-category-banner-banner {
-  position: relative;
+  min-width: 0;
+}
+
+.vertical-category-banner-panel {
   display: flex;
   align-items: flex-end;
   min-height: 140px;
-  padding: var(--space-5) var(--gutter);
-  border-radius: var(--radius-card);
-  border: 1px solid var(--brand-accent-hairline);
-  overflow: hidden;
+  padding: var(--space-5) var(--space-4);
   isolation: isolate;
 }
 
-/* the placeholder art slot — the ivory corner sheen (--card-sheen-grad) over
- * the surface ladder. Gold stays an accent (hairline and glyph), never a fill. */
+/* the placeholder art slot — a quiet surface ladder under the content */
 .vertical-category-banner-slot {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    var(--card-sheen-grad),
-    linear-gradient(135deg, var(--surface) 0%, var(--surface-3) 100%);
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-3) 100%);
 }
 
 .vertical-category-banner-content {
@@ -367,14 +352,15 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1px solid var(--brand-accent-hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   color: var(--brand-accent-fg);
 }
 
 /* page title = the h1 role (fluid size, so no breakpoint step) */
 .vertical-category-banner-title {
+  margin: 0;
   font-family: var(--type-h1-family);
   font-size: var(--type-h1-size);
   line-height: var(--type-h1-leading);
@@ -383,13 +369,14 @@
 }
 
 .vertical-category-banner-kicker {
+  margin: 0;
   font-size: var(--t-body);
   color: var(--text-mid);
 }
 
 @media (min-width: 768px) {
-  .vertical-category-banner-banner {
+  .vertical-category-banner-panel {
     min-height: 200px;
-    padding: var(--space-6) var(--space-6);
+    padding: var(--space-6);
   }
 }

@@ -1,13 +1,15 @@
 /* ============================================================================
  * Yaobet — :root TOKEN CONTRACT
  * ----------------------------------------------------------------------------
- * Three tiers, Wine-Gold values (docs/design/wine-gold/):
+ * Three tiers. Colour values come from the home palette (--hm-*); type,
+ * spacing and motion keep the Wine-Gold primitives (docs/design/wine-gold/):
  *
  *   PRIMITIVE  — --wg-* literals, declared once in the first :root block below.
  *                Read ONLY by tokens.css, themes.css and brands.css; components
  *                never read a --wg-* var.
  *   SEMANTIC   — the existing names (--canvas, --surface*, --text-*, --t-*,
- *                --space-*, --radius-*, --dur-* ...) re-pointed to var(--wg-*).
+ *                --space-*, --radius-*, --dur-* ...) re-pointed to var(--hm-*)
+ *                for colour and radius, var(--wg-*) for the rest.
  *   COMPONENT  — --header-bg, --progress-*, --input-*, --modal-* ... read the
  *                semantic names.
  *
@@ -17,13 +19,14 @@
  *              FORBIDDEN inside any [data-brand] block (lint A1).
  *   GROUP B  — Brand-overridable indirection. Splits into:
  *                (i)  RAW RAMP source values (--gold-*, --cta*, --font-body/-num,
- *                     --text-on-gold) — default-brand source values; components must
- *                     NOT read these directly (lint A2).
+ *                     --text-on-gold); components must NOT read these directly
+ *                     (lint A2). The colour names are kept with no reader and
+ *                     are listed in TOKEN-MAP for a later clean-up.
  *                (ii) --brand-* INDIRECTION vars — the ONLY tokens a [data-brand]
  *                     block re-points and the ONLY brand-tinted vars components read.
  *
  * PINNED-to-neutral (§0.2): --focus-ring, --win, --loss, --error are standalone
- * LOCKED constants. They read a --wg-* primitive and MUST NOT reference any
+ * LOCKED constants. They read a --hm-* primitive and MUST NOT reference any
  * --brand-* or RAW-RAMP token (lint A3).
  *
  * Components read brand/semantic/locked vars — NEVER raw ramp literals.
@@ -133,50 +136,52 @@
    * GROUP A — LOCKED BASE  (forbidden inside [data-brand])
    * ==================================================================== */
 
-  /* §1 — Color: canvas & surfaces — Wine-Gold warm near-black ladder
+  /* §1 — Color: canvas & surfaces — the home near-black ladder
    * ---------------------------------------------------------------------
    * Monotone-ascending: canvas/shell < surface/tile < surface-2 < surface-3,
    * so "more elevated" is always "lighter". Depth comes from the step,
    * the --border hairline and the --lift/--shadow-2/--halo elevation shadows.
-   * Muted text on --surface-3 uses --fg-muted-raised (--text-mid misses AA
-   * there). [data-theme="obsidian"] (themes.css) keeps the previous ladder. */
-  --canvas:           var(--wg-color-neutral-900); /* page background (the .app-main analog) — the ONE root bg */
-  --shell:            var(--wg-color-neutral-900); /* deeper shell behind the canvas; own slot so obsidian can differ */
-  --surface:          var(--wg-color-neutral-850); /* dominant surface: card/panel/button-default base */
-  --surface-2:        var(--wg-color-neutral-800); /* module card bg (.list/.rule-wrap) */
-  --surface-3:        var(--wg-color-neutral-750); /* raised panel / table head; modal, toast, tooltip */
-  --tile:             var(--wg-color-neutral-850); /* game-tile bg (.game-item/.game_bg) — fixed-tile surface */
-  --surface-hover:    var(--wg-color-neutral-750); /* hover / active menu item (ghost hover) */
-  --surface-disabled: var(--wg-color-neutral-800);
-  --scrim:            var(--wg-color-scrim-modal); /* modal scrim — SOLID, never backdrop-filter:blur */
+   * The values are the --hm-* home primitives, so every route shares the home
+   * palette. [data-theme="obsidian"] (themes.css) keeps the previous ladder. */
+  --canvas:           var(--hm-bg-page); /* page background (the .app-main analog) — the ONE root bg */
+  --shell:            var(--hm-bg-page); /* deeper shell behind the canvas; own slot so obsidian can differ */
+  --surface:          var(--hm-bg-surface); /* dominant surface: card/panel/button-default base */
+  --surface-2:        var(--hm-bg-pill); /* module card bg (.list/.rule-wrap) */
+  --surface-3:        var(--hm-bg-raised); /* raised panel / table head; modal, toast, tooltip */
+  --tile:             var(--hm-bg-surface); /* game-tile bg (.game-item/.game_bg) — fixed-tile surface */
+  --surface-hover:    var(--hm-bg-raised); /* hover / active menu item (ghost hover) */
+  --surface-sunken:   var(--hm-bg-surface-2); /* sunken band under a state block (empty, error) */
+  --surface-disabled: var(--hm-bg-pill);
+  --scrim:            var(--hm-scrim-modal); /* modal scrim — SOLID, never backdrop-filter:blur */
   --surface-wine-deep: var(--wg-color-wine-700); /* deep wine surface (VIP card fill) */
 
   /* §3 — Semantic: EXACT win/loss + focus (PINNED neutral) ---------- */
-  --win:        var(--wg-color-green-400);  /* win/positive amount — luminance-matched to --loss (within 5%). PINNED */
-  --loss:       var(--wg-color-red-300);    /* equal-salience loss. PINNED */
-  --error:      var(--wg-color-red-400);    /* danger (validation, not outcomes). PINNED */
-  --green:      var(--wg-color-green-400);  /* flat positive accent (feedback success). PINNED */
+  --win:        color-mix(in srgb, var(--hm-live-500) 75%, var(--hm-live-300)); /* win/positive amount — L 0.4063 vs --loss 0.4080 (0.4%, rule <= 5%); 8.44:1 on --canvas, 7.80:1 on --surface, 7.41:1 on --surface-2, 7.18:1 on --surface-3. PINNED */
+  --loss:       var(--hm-down);    /* equal-salience loss — L 0.4080; 8.48:1 on --canvas, 7.83:1 on --surface, 7.43:1 on --surface-2, 7.21:1 on --surface-3. PINNED */
+  --error:      var(--hm-danger-300);    /* danger (validation, not outcomes). PINNED */
+  --green:      var(--hm-live-500);  /* flat positive accent (feedback success). PINNED */
   --info:       var(--wg-color-blue-400);   /* info */
   --caution:    var(--wg-color-orange-400); /* amber "allowed-but-costs-more" — NOT a reward (gold) nor a block (red/error). LOCKED neutral. PINNED */
   --on-caution: var(--wg-color-orange-900); /* text on a solid --caution fill (solid caution badge) */
-  --focus-ring: var(--wg-color-ivory-100);  /* AA focus indicator — LOCKED neutral ivory, gap = --canvas. PINNED */
+  --focus-ring: var(--hm-focus-ring);  /* AA focus indicator — LOCKED neutral ivory, gap = --canvas. PINNED */
 
   /* §3 — Text ladder on dark — ivory, not white
    * ---------------------------------------------------------------------
    * --text-hi is the primary ivory, --text the secondary step, --text-mid the
    * muted step. --text-dim keeps its slot for obsidian and maps to the same
    * AA muted step, so no functional copy falls below AA. */
-  --text-hi:  var(--wg-color-ivory-100);   /* primary text */
-  --text:     var(--wg-color-neutral-300); /* strong secondary */
-  --text-mid: var(--wg-color-neutral-400); /* muted — on --surface-3 use --fg-muted-raised */
-  --text-dim: var(--wg-color-neutral-400); /* hint text — same AA muted step */
-  --fg-muted-raised: var(--wg-color-neutral-300); /* muted copy on --surface-3 and wine surfaces */
+  --text-hi:  var(--hm-text-primary);   /* primary text */
+  --text:     var(--hm-text-secondary); /* strong secondary */
+  --text-mid: var(--hm-text-muted); /* muted — on --surface-3 use --fg-muted-raised */
+  --text-dim: var(--hm-text-faint); /* hint text — same AA muted step */
+  --fg-muted-raised: var(--hm-text-secondary); /* muted copy on --surface-3 and wine surfaces */
 
   /* Card hairline: a decorative divider. The surface step plus the --lift
    * shadow carry the card edge, so this hairline is not load-bearing. */
-  --border:   var(--wg-color-neutral-700); /* hairline */
-  --line-default: var(--wg-color-neutral-500); /* control edge: the edge of modal, toast and tooltip */
-  --tint:     var(--wg-color-neutral-800); /* subtle warm surface step (opaque) */
+  --border:   var(--hm-border-default); /* hairline */
+  --line-default: var(--hm-border-strong); /* control edge; modal, toast and tooltip take the stronger --modal-border */
+  --border-subtle: var(--hm-border-subtle); /* quiet hairline around a state block (empty, error) */
+  --tint:     var(--hm-bg-pill); /* subtle warm surface step (opaque) */
 
   /* §4 — Typography: scale (fluid clamp, Wine-Gold role ramp) ---------- */
   --t-micro:   var(--wg-type-size-caption); /* dense caption */
@@ -260,19 +265,19 @@
   --field-rhythm: var(--wg-space-24); /* .input-item margin-bottom analog */
 
   /* §6 — Radii: controls take the control step, content holders the surface step */
-  --radius-sm:   var(--wg-radius-control);
-  --radius-md:   var(--wg-radius-surface);
-  --radius-lg:   var(--wg-radius-surface);
-  --radius-card: var(--wg-radius-surface);
+  --radius-sm:   var(--hm-radius-12);
+  --radius-md:   var(--hm-radius-14);
+  --radius-lg:   var(--hm-radius-18);
+  --radius-card: var(--hm-radius-14);
   --radius-pill: var(--wg-radius-full);
 
   /* §6 — Elevation: three shadow levels --------------------------------
    * One shadow level per branch of the tree (no nested lifted cards).
    * GROUP-A, so a [data-brand] block can never redefine them (lint A1). */
-  --glow-gold: var(--wg-color-gold-300); /* kept as a gold colour slot with no box-shadow use: the active state is a gold border-color change */
+  --glow-gold: var(--hm-gold-300); /* kept as a gold colour slot with no box-shadow use: the active state is a gold border-color change */
   --halo:      var(--wg-shadow-3); /* level 3: modal, toast, hero */
   --lift:      var(--wg-shadow-1); /* level 1: cards */
-  /* Level 2: menus and the QuickActionRail, which reads var(--shadow-2, …). */
+  /* Level 2: menus, dropdown panels and the home card hover. */
   --shadow-2:  var(--wg-shadow-2);
 
   /* §6 — Z-index: named ladder ----------------------------------------- */
@@ -283,10 +288,10 @@
   --z-toast:    3000;
 
   /* §6 — Layout / chrome (FIXED-TILE system) ----- */
-  --header-h:    72px;   /* tier-1 logo/identity (120px = 72 + 48 nav) */
-  --nav-h:       48px;   /* tier-2 category row (.routers-list 48px) */
+  --header-h:    72px;   /* offset that keeps the dev auth toggle clear of the sticky header */
+  --nav-h:       48px;   /* 48px spacing step (theme alias; no chrome row reads it) */
   --logo-h:      44px;   /* main logo height inside a 170×60 lockup box */
-  --header-bg:   var(--canvas); /* sticky header — OPAQUE page canvas, same as the body (NOT the .8 blur) */
+  --header-bg:   var(--hm-scrim-header); /* sticky header — translucent page colour; the home header adds the blur */
   --rail-w:      304px;  /* member left rail */
   --frame-w:     1424px; /* fixed content frame (.home_wrapper 1424px) */
   --frame-min:   1150px; /* min-width clamp (.routers-list min-width) */
@@ -369,8 +374,8 @@
   --balance-text: var(--text-hi);
   --t-balance: var(--wg-type-size-num-lg); /* hero balance size — the num-lg role */
 
-  /* Membership progress track: the deep wine groove, with a thin gold fill. */
-  --progress-track: var(--surface-wine-deep);
+  /* Membership progress track: the raised groove, with a thin gold fill. */
+  --progress-track: var(--hm-bg-raised);
   --progress-fill: var(--brand-accent-fg); /* filled portion keyed to the brand text accent */
   /* The app's ONLY `background-image:` call-site, so this one MUST stay in
    * <image> syntax — a bare <color> would make the declaration invalid and the
@@ -393,7 +398,7 @@
   /* "tạm dừng" (paused) status: distinct from danger and from loss. The label
    * carries the state; the fill is decorative. */
   --status-paused-fg: var(--text);
-  --status-paused-bg: var(--wg-color-neutral-700);
+  --status-paused-bg: var(--hm-bg-medal);
 
   /* §10 — Component colour tokens: each reads a semantic name ------------ */
   --accent-secondary-fg:   var(--brand-accent-fg); /* secondary (outline) button label */
@@ -411,44 +416,38 @@
   --input-error-text:      var(--error);
   --tab-text-rest:         var(--text);
   --tab-text-active:       var(--brand-accent-fg); /* paired with the tab indicator */
-  --odds-up:               var(--win);  /* pair with an up arrow, never colour alone */
-  --odds-down:             var(--loss); /* pair with a down arrow */
+  --odds-up:               var(--hm-odds-up);  /* pair with an up arrow, never colour alone */
+  --odds-down:             var(--hm-odds-down); /* pair with a down arrow */
   --vip-bg:                var(--surface-wine-deep);
   --vip-header-bg:         var(--header-bg);      /* header surface */
-  --modal-border:          var(--line-default);
+  --modal-border:          color-mix(in srgb, var(--hm-text-faint) 65%, var(--hm-border-strong)); /* 3.27:1 on --surface-3 (ui >= 3:1); same value for toast and tooltip */
   --modal-meta:            var(--fg-muted-raised);
-  --toast-border:          var(--line-default);
+  --toast-border:          color-mix(in srgb, var(--hm-text-faint) 65%, var(--hm-border-strong));
   --toast-meta:            var(--fg-muted-raised);
-  --tooltip-border:        var(--line-default);
+  --tooltip-border:        color-mix(in srgb, var(--hm-text-faint) 65%, var(--hm-border-strong));
   --tooltip-meta:          var(--fg-muted-raised);
   --feedback-bg-paused:    var(--status-paused-bg);
 
   /* ======================================================================
    * GROUP B — RAW RAMP (default-brand source values)
-   * Components must NOT read these directly — only the --brand-* aliases below.
-   * An alternate [data-brand] block bypasses these entirely by re-pointing
-   * the --brand-* aliases to its own hex.
+   * Components must NOT read these directly. The colour names below keep
+   * their Wine-Gold values and have no reader: the --brand-* aliases read the
+   * home primitives instead. They are kept, and listed in TOKEN-MAP for a
+   * later clean-up.
    * ==================================================================== */
 
   /* §2 — Gold accent ---------------------------------------------------- */
-  --gold-500:      var(--wg-color-gold-500); /* primary accent fill (VIP, prices, active tabs) */
+  --gold-500:      var(--wg-color-gold-500);
   --gold-600:      var(--wg-color-gold-600); /* pressed/darker step */
-  /* The flat primary fallback. The primary button sheen is --brand-accent-grad;
-   * this stays a SOLID COLOUR so every `background:` call-site that reads it
-   * keeps a valid flat fill. */
-  --gold-grad:     var(--wg-color-gold-500);
+  --gold-grad:     var(--wg-color-gold-500); /* a solid colour, not a gradient */
   --gold-hairline: var(--wg-color-gold-800); /* decorative gold hairline */
-  --text-on-gold:  var(--wg-color-wine-700); /* deep wine ink on the gold fill (AA at rest, hover and pressed) */
+  --text-on-gold:  var(--wg-color-wine-700); /* deep wine ink on the gold fill */
 
-  /* §3 — Secondary roles (the CTA fills are the gold primary)
-   *   --cta        → the gold text accent (links, auth focus border).
-   *   --cta-grad   → the gold primary fill (.ui-btn-primary), not a
-   *                  separate secondary fill.
-   *   --cta-accent → the gold primary fill (Register). */
-  --cta:        var(--wg-color-gold-300); /* link / focus border — gold text accent */
-  --cta-grad:   var(--wg-color-gold-500); /* primary fill — solid, not a gradient */
-  --cta-accent: var(--wg-color-gold-500); /* register accent — the gold primary */
-  --blue-soft:  var(--wg-color-neutral-300); /* soft nav text / links — secondary text */
+  /* §3 — Secondary roles (no reader) */
+  --cta:        var(--wg-color-gold-300); /* gold text accent */
+  --cta-grad:   var(--wg-color-gold-500); /* gold fill — solid, not a gradient */
+  --cta-accent: var(--wg-color-gold-500); /* gold fill */
+  --blue-soft:  var(--wg-color-neutral-300); /* secondary text */
 
   /* §4 — Font stack (Vietnamese-first) ---------------------------------
    * All faces are loaded by next/font/google in app/layout.tsx and injected
@@ -464,17 +463,21 @@
 
   /* ======================================================================
    * GROUP B — BRAND INDIRECTION  (the ONLY vars a [data-brand] re-points;
-   * the ONLY brand-tinted vars components consume). ALIAS MAP → RAW RAMP.
+   * the ONLY brand-tinted vars components consume). The default brand reads
+   * the home gold primitives here; the [data-brand="yaobet"] block in
+   * brands.css declares no colour, so these values hold under it. The colour
+   * names of the raw ramp above keep their Wine-Gold values and no alias reads
+   * them (docs/sitewide-reskin/TOKEN-MAP.md).
    * ==================================================================== */
-  --brand-accent:          var(--gold-500);      /* → --gold-500    flat accent fill — VIP, prices, active tabs */
-  --brand-accent-fg:       var(--wg-color-gold-300); /* → gold text accent (the DS splits fill and text) */
-  --brand-accent-2:        var(--gold-600);      /* → --gold-600    pressed/darker accent step */
-  --brand-accent-grad:     linear-gradient(180deg, var(--wg-color-gold-400), var(--wg-color-gold-sheen-end)); /* primary button sheen */
-  --brand-accent-hairline: var(--gold-hairline); /* → --gold-hairline  card hairline in brand accent */
-  --brand-on-accent:       var(--text-on-gold);  /* → --text-on-gold   on-accent text (≥4.5:1 on --brand-accent) */
-  --brand-cta:             var(--cta);           /* → --cta         primary CTA text accent */
-  --brand-cta-grad:        var(--cta-grad);      /* → --cta-grad    primary CTA fill */
-  --brand-cta-accent:      var(--cta-accent);    /* → --cta-accent  register accent */
+  --brand-accent:          var(--hm-gold-500);       /* flat accent fill — VIP, prices, active tabs */
+  --brand-accent-fg:       var(--hm-gold-300);       /* gold text accent (the DS splits fill and text) */
+  --brand-accent-2:        var(--hm-gold-600);       /* pressed/darker accent step */
+  --brand-accent-grad:     linear-gradient(var(--hm-gold-500), var(--hm-gold-500)); /* flat fill, kept in image syntax */
+  --brand-accent-hairline: var(--hm-gold-border-1); /* card hairline in brand accent */
+  --brand-on-accent:       var(--hm-on-gold);        /* on-accent text (≥4.5:1 on --brand-accent) */
+  --brand-cta:             var(--hm-gold-300);       /* primary CTA text accent */
+  --brand-cta-grad:        var(--hm-gold-500);       /* primary CTA fill */
+  --brand-cta-accent:      var(--hm-gold-500);       /* register accent */
   --brand-font-body:       var(--font-body);     /* → --font-body   brand body face (VN-diacritic complete) */
   --brand-font-num:        var(--font-num);      /* → --font-num    brand tabular-numeral face */
   --brand-font-head:       var(--font-head);     /* → --font-head   brand display/heading face (VN-complete) */
@@ -541,4 +544,486 @@
    * and heading are distinct roles, and the emerald brand re-points it to its
    * own face (brands.css). */
   --brand-font-display: var(--font-head);
+}
+
+/* ---- PRIMITIVE tier: home palette --hm-* ------------------------------------
+ * Values of the home redesign. Read only by the token definition files: the
+ * semantic tier above re-points its colour and radius names to these, and the
+ * --home-* component tokens below read them. Components never read --hm-*.
+ * Every translucent value is a color-mix() of a primitive, never rgba(). */
+:root {
+  /* colour: page and surfaces */
+  --hm-bg-page:      #0C0D10;
+  --hm-bg-footer:    #090A0C;
+  --hm-bg-surface:   #15171B; /* cards, inputs, popovers */
+  --hm-bg-surface-2: #111215; /* sunken band: ticker, partner strip */
+  --hm-bg-pill:      #1A1C21; /* partner pill */
+  --hm-bg-raised:    #1C1F24; /* odds buttons, avatar */
+  --hm-bg-medal:     #23262C; /* unranked medal */
+
+  /* colour: borders */
+  --hm-border-subtle:  #22252B; /* dividers, header bottom */
+  --hm-border-default: #2A2D33; /* card borders */
+  --hm-border-strong:  #3A3D44; /* ghost button */
+
+  /* colour: text ramp (ivory) */
+  --hm-text-primary:   #F2EDE3;
+  --hm-text-secondary: #C9C3B8;
+  --hm-text-muted:     #A8A296;
+  --hm-text-faint:     #8F897E;
+  --hm-text-rank:      #6E6A62; /* large rank numeral only */
+  --hm-white:          #FFFFFF;
+
+  /* colour: gold ramp */
+  --hm-gold-300:      #E8D3A4; /* secondary gold text */
+  --hm-gold-400:      #E4CB93; /* gold hover */
+  --hm-gold-500:      #D6B97C; /* primary actions, active states */
+  --hm-gold-600:      color-mix(in srgb, var(--hm-gold-500) 86%, var(--hm-on-gold)); /* pressed step */
+  --hm-gold-amount:   #F7D27A; /* money amounts */
+  --hm-gold-border-1: #6B5D3E;
+  --hm-gold-border-2: #4A4335;
+  --hm-gold-border-3: #3A3426;
+  --hm-on-gold:       #14110A; /* text on gold */
+
+  /* colour: live, danger, odds */
+  --hm-live-500:   #3FB58A; /* live and online states only */
+  --hm-live-300:   #7FD9B2; /* live text */
+  --hm-danger-500: #C9363B; /* fills only: too dark for text */
+  --hm-rec:        #E5484D; /* pulsing live dot */
+  --hm-danger-300: color-mix(in srgb, var(--hm-rec) 78%, var(--hm-text-primary)); /* error text: AA on raised surfaces */
+  --hm-down:       #F0937A;
+  --hm-odds-up:    var(--hm-live-300); /* always paired with an up arrow */
+  --hm-odds-down:  var(--hm-down);     /* always paired with a down arrow */
+
+  /* colour: medals */
+  --hm-medal-silver: #C9CED6;
+  --hm-medal-bronze: #C9875A;
+
+  /* colour: focus ring (standalone ivory) */
+  --hm-focus-ring: #F2EDE3;
+
+  /* colour: alpha steps of the page colour */
+  --hm-scrim-header:       color-mix(in srgb, var(--hm-bg-page) 90%, transparent);
+  --hm-scrim-chip:         color-mix(in srgb, var(--hm-bg-page) 82%, transparent); /* floor for text over art */
+  --hm-scrim-modal:        color-mix(in srgb, var(--hm-bg-page) 72%, transparent);
+  --hm-scrim-control:      color-mix(in srgb, var(--hm-bg-page) 70%, transparent);
+  --hm-scrim-control-soft: color-mix(in srgb, var(--hm-bg-page) 55%, transparent); /* icon-only controls */
+  --hm-live-border:        color-mix(in srgb, var(--hm-live-500) 50%, transparent);
+
+  /* colour: mini-game tints (opaque mixes over the card surface) */
+  --hm-tint-gold-bg:    color-mix(in srgb, var(--hm-gold-500) 10%, var(--hm-bg-surface));
+  --hm-tint-gold-line:  color-mix(in srgb, var(--hm-gold-500) 30%, var(--hm-border-default));
+  --hm-tint-ember-bg:   color-mix(in srgb, var(--hm-medal-bronze) 10%, var(--hm-bg-surface));
+  --hm-tint-ember-line: color-mix(in srgb, var(--hm-medal-bronze) 30%, var(--hm-border-default));
+  --hm-tint-steel-bg:   color-mix(in srgb, var(--hm-medal-silver) 8%, var(--hm-bg-surface));
+  --hm-tint-steel-line: color-mix(in srgb, var(--hm-medal-silver) 24%, var(--hm-border-default));
+
+  /* radius */
+  --hm-radius-8:  8px;
+  --hm-radius-12: 12px;
+  --hm-radius-14: 14px;
+  --hm-radius-16: 16px;
+  --hm-radius-18: 18px;
+  --hm-radius-20: 20px;
+  --hm-radius-22: 22px;
+
+  /* type: the one weight step the semantic tier does not name */
+  --hm-type-weight-medium: 500;
+}
+
+/* ---- COMPONENT tier: home --home-* -------------------------------------------
+ * Declared once with the default-density desktop values. The compact block and
+ * the mobile block below override the same names; no component branches on
+ * density. Each token reads a semantic name or an --hm-* primitive. Weights 700
+ * and 800 of the design are 600 here (no heavier face ships). Changing numbers
+ * keep the numeric face: the display face has no tabular figures. */
+:root {
+  /* colour: surfaces and borders */
+  --home-footer-bg:        var(--hm-bg-footer);
+  --home-sunken:           var(--hm-bg-surface-2);
+  --home-raised:           var(--hm-bg-raised);
+  --home-pill-bg:          var(--hm-bg-pill);
+  --home-border-subtle:    var(--hm-border-subtle);
+  --home-border-strong:    var(--hm-border-strong);
+  --home-border-gold:      var(--hm-gold-border-1); /* jackpot badge, RTP chip */
+  --home-border-gold-mid:  var(--hm-gold-border-2); /* lift hover */
+  --home-border-gold-deep: var(--hm-gold-border-3); /* jackpot panel */
+
+  /* colour: accents */
+  --home-gold-hover:   var(--hm-gold-400);
+  --home-gold-pressed: var(--hm-gold-600); /* gold button held down */
+  --home-amount:       var(--hm-gold-amount); /* jackpot, RTP, ticker and leaderboard amounts */
+  --home-live:         var(--hm-live-500);
+  --home-live-fg:      var(--hm-live-300);
+  --home-live-border:  var(--hm-live-border);
+  --home-danger:       var(--hm-danger-500);
+  --home-on-danger:    var(--hm-white);
+  --home-rec:          var(--hm-rec);
+  --home-rank:         var(--hm-text-rank);
+  --home-rank-on-art:  var(--hm-white);
+  --home-medal-gold:   var(--hm-gold-500);
+  --home-medal-silver: var(--hm-medal-silver);
+  --home-medal-bronze: var(--hm-medal-bronze);
+  --home-medal-rest:   var(--hm-bg-medal);
+
+  /* colour: scrims over art */
+  --home-chip-scrim:         var(--hm-scrim-chip);
+  --home-control-scrim:      var(--hm-scrim-control);
+  --home-control-scrim-soft: var(--hm-scrim-control-soft);
+  --home-scrim-up:   linear-gradient(0deg, var(--hm-scrim-chip), transparent);   /* dark at the bottom */
+  --home-scrim-down: linear-gradient(180deg, var(--hm-scrim-chip), transparent); /* dark at the top */
+  --home-scrim-side: linear-gradient(90deg, var(--hm-scrim-chip), transparent);  /* dark at the left */
+  --home-sheen: linear-gradient(115deg, transparent 40%, color-mix(in srgb, var(--hm-text-primary) 14%, transparent) 50%, transparent 60%);
+
+  /* colour: mini-game cards (status text is 4.5:1 or better on its tint) */
+  --home-mini-gacha-bg:       var(--hm-tint-ember-bg);
+  --home-mini-gacha-border:   var(--hm-tint-ember-line);
+  --home-mini-gacha-fg:       var(--hm-medal-bronze);
+  --home-mini-scratch-bg:     var(--hm-tint-steel-bg);
+  --home-mini-scratch-border: var(--hm-tint-steel-line);
+  --home-mini-scratch-fg:     var(--hm-medal-silver);
+  --home-mini-wheel-bg:       var(--hm-tint-gold-bg);
+  --home-mini-wheel-border:   var(--hm-tint-gold-line);
+  --home-mini-wheel-fg:       var(--hm-gold-300);
+
+  /* colour: panel washes over the card surface */
+  --home-wash-gold:    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--hm-gold-500) 16%, transparent) 0%, transparent 60%), var(--hm-bg-surface);
+  --home-wash-emerald: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--hm-live-500) 18%, transparent) 0%, transparent 60%), var(--hm-bg-surface);
+  --home-wash-ember:   radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--hm-medal-bronze) 16%, transparent) 0%, transparent 60%), var(--hm-bg-surface);
+  --home-wash-steel:   radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--hm-medal-silver) 12%, transparent) 0%, transparent 60%), var(--hm-bg-surface);
+  --home-wash-ivory:   radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--hm-text-primary) 14%, transparent) 0%, transparent 60%), var(--hm-bg-surface); /* neutral; lit from the far corner so it does not read as steel */
+  --home-jackpot-bg:    var(--home-wash-gold);
+  --home-tournament-bg: var(--home-wash-emerald);
+
+  /* colour: data-key tokens; a component builds the name from the key alone */
+  /* hero slide backgrounds (background values) */
+  --home-bg-hero-1: var(--home-wash-gold);
+  --home-bg-hero-2: var(--home-wash-ember);
+  --home-bg-hero-3: var(--home-wash-steel);
+  --home-bg-hero-4: var(--home-wash-ivory);
+  /* league shields: generic steps, all dark; label text is --home-crest-on-dark */
+  --home-league-1: color-mix(in srgb, var(--hm-gold-500) 40%, var(--hm-bg-surface));
+  --home-league-2: color-mix(in srgb, var(--hm-medal-silver) 34%, var(--hm-bg-surface));
+  --home-league-3: color-mix(in srgb, var(--hm-medal-bronze) 40%, var(--hm-bg-surface));
+  --home-league-4: var(--hm-border-strong);
+  --home-league-5: var(--hm-gold-border-1);
+  /* team crests: generic steps; 2 and 5 are light fills, the rest dark */
+  --home-crest-1: var(--hm-border-strong);
+  --home-crest-2: var(--hm-medal-silver);
+  --home-crest-3: var(--hm-gold-border-2);
+  --home-crest-4: color-mix(in srgb, var(--hm-text-rank) 85%, var(--hm-bg-page));
+  --home-crest-5: var(--hm-medal-bronze);
+  --home-crest-6: var(--hm-gold-border-1);
+  --home-crest-on-dark:  var(--hm-text-primary); /* 4.5:1 or better on crests 1, 3, 4, 6 and every league fill */
+  --home-crest-on-light: var(--hm-bg-page);      /* 4.5:1 or better on crests 2 and 5 */
+  --home-crest-border:   var(--home-border-strong); /* 1px edge of every crest */
+  /* card tints (background values); each has a border and a text colour, text is 4.5:1 or better on its tint */
+  --home-tint-gacha:                var(--home-mini-gacha-bg);
+  --home-tint-gacha-border:         var(--home-mini-gacha-border);
+  --home-tint-gacha-fg:             var(--home-mini-gacha-fg);
+  --home-tint-scratch:              var(--home-mini-scratch-bg);
+  --home-tint-scratch-border:       var(--home-mini-scratch-border);
+  --home-tint-scratch-fg:           var(--home-mini-scratch-fg);
+  --home-tint-wheel:                var(--home-mini-wheel-bg);
+  --home-tint-wheel-border:         var(--home-mini-wheel-border);
+  --home-tint-wheel-fg:             var(--home-mini-wheel-fg);
+  --home-tint-tournament:           var(--home-tournament-bg);
+  --home-tint-tournament-border:    var(--home-live-border);
+  --home-tint-tournament-fg:        var(--home-live-fg);
+  --home-tint-offers:               var(--home-wash-ember);
+  --home-tint-offers-border:        var(--hm-tint-ember-line);
+  --home-tint-offers-fg:            var(--hm-medal-bronze);
+  --home-tint-first-deposit:        var(--home-wash-gold);
+  --home-tint-first-deposit-border: var(--hm-tint-gold-line);
+  --home-tint-first-deposit-fg:     var(--hm-gold-300);
+
+  /* elevation */
+  --home-shadow-card: var(--shadow-2); /* card hover */
+  --home-shadow-pop:  var(--halo);     /* popovers, sheet */
+  --home-shadow-rank: 0 1px 2px var(--hm-scrim-chip); /* text-shadow of a numeral over art */
+
+  /* radius */
+  --home-radius-chip:   var(--hm-radius-8);
+  --home-radius-button: var(--hm-radius-12);
+  --home-radius-card:   var(--hm-radius-14); /* posters, match cards, ticker */
+  --home-radius-dock:   var(--hm-radius-16);
+  --home-radius-tile:   var(--hm-radius-18); /* mini, sports and stream tiles */
+  --home-radius-hero:   var(--hm-radius-20); /* hero slides, promo cards */
+  --home-radius-panel:  var(--hm-radius-22); /* jackpot, leaderboard */
+  --home-radius-search: var(--hm-radius-22);
+
+  /* layout */
+  --home-container:   1280px;
+  --home-pad-x:       32px;
+  --home-section-gap: 32px;
+  --home-row-gap:     16px;
+
+  /* header */
+  --home-header-pad-y: 18px;
+  --home-header-h:     auto; /* a fixed row on mobile only */
+  --home-header-sticky-h: 108px; /* measured height of the sticky header from 768 up */
+  --home-header-blur:  14px;
+  --home-logo:         24px;
+  --home-wordmark:     24px;
+  --home-nav-pad-y:    12px;
+  --home-nav-icon:     18px;
+  --home-search-h:     44px;
+  --home-search-max:   420px;
+
+  /* hero and promo cards */
+  --home-hero-h:          360px;
+  --home-hero-art-h:      272px;
+  --home-hero-thumb:      44px;
+  --home-hero-gap:        16px;
+  --home-hero-slide-trim: 56px; /* slide width = 100% minus this */
+  --home-hero-step-trim:  40px; /* track step = 100% minus this */
+  --home-hero-text-max:   440px;
+  --home-promo-h:         auto; /* shares the hero height; fixed on mobile */
+  --home-promo-art-h:     170px;
+  --home-promo-pad:       22px;
+
+  /* ticker */
+  --home-ticker-h:     52px;
+  --home-ticker-thumb: 26px;
+
+  /* game card */
+  --home-card-w:     188px;
+  --home-card-cta-h: 44px;
+  --home-badge-h:    22px;
+  --home-rank-size:  40px;
+
+  /* mini game */
+  --home-mini-img-h:  200px;
+  --home-mini-card-w: 300px; /* grid column floor; rail card width on mobile */
+
+  /* livestream */
+  --home-stream-h:     340px;
+  --home-stream-ratio: auto;
+  --home-room-thumb-w: 120px;
+  --home-room-thumb-h: 68px;
+  --home-stream-tab-h: 36px;
+
+  /* jackpot and leaderboard */
+  --home-panel-pad:       24px;
+  --home-board-pad:       22px;
+  --home-jackpot-col-min:  220px; /* column floor of the three largest pots */
+  --home-jackpot-rest-min: 140px; /* column floor of ranks four to eight */
+  --home-jackpot-row-min: 194px;
+  --home-jackpot-img-min: 150px;
+  --home-jackpot-rank:    56px;
+  --home-jackpot-strip-h: 44px;
+  --home-board-row-pad:   8px;
+  --home-board-avatar:    34px;
+  --home-board-medal:     26px;
+
+  /* sports */
+  --home-league-w:       20px; /* shield badge, same at every density */
+  --home-league-h:       22px;
+  --home-crest-size:     26px;
+  --home-sports-row-min: 196px;
+  --home-odds-h:         40px;
+  --home-match-pad-y:    10px;
+  --home-match-pad-x:    14px;
+
+  /* genres, partners, footer, floating actions */
+  --home-genre-h:      96px;
+  --home-partner-h:    56px;
+  --home-partner-min:  140px;
+  --home-footer-pad-y: 48px;
+  --home-footer-pad-x: 32px;
+  --home-footer-col-min: 220px; /* footer grid column floor */
+  --home-dock-w:       64px;
+  --home-fab:          68px;
+  --home-dock-right:   20px;
+  --home-dock-gutter:  96px; /* right gutter the chrome keeps for the dock from 1024 to 1499 */
+
+  /* popovers, dock panels, mobile sheet */
+  --home-wallet-panel-w: 320px;
+  --home-mini-panel-w:   300px;
+  --home-qr-panel-w:     200px;
+  --home-qr-slot:        96px; /* square slot for the app-download code */
+  --home-meter-h:        6px;
+  --home-sheet-bottom:   82px; /* above the tab bar; the safe-area inset is added on top */
+
+  /* count dots */
+  --home-count-tab:  16px; /* tab bar */
+  --home-count-bell: 18px; /* header bell */
+  --home-count-fab:  20px; /* dock launcher */
+
+  /* mobile clearances and controls (used up to 767 only) */
+  --home-body-pad-bottom:   96px;  /* clears the tab bar; the safe-area inset is added on top */
+  --home-scroll-pad-bottom: 212px; /* clears the tab bar and the floating pair */
+  --home-mobile-btn-h:      36px;  /* header and banner buttons; the hit area stays 44 */
+
+  /* loading bars of the chrome */
+  --home-bar-h:        16px;
+  --home-bar-amount-w: 72px;
+
+  /* type: display roles (static text only) */
+  --home-type-display-family: var(--brand-font-display);
+  --home-type-num-family:     var(--brand-font-num);
+  --home-type-section-weight: var(--hm-type-weight-medium);
+  --home-type-hero-weight:    var(--weight-semi);
+  --home-type-hero-leading:   1.08;
+  --home-t-section:        24px;
+  --home-t-hero:           48px;
+  --home-t-hero-sub:       26px;
+  --home-t-jackpot:        44px; /* a ticking total: numeric face, not the display face */
+  --home-t-wordmark-track: 0.2em;
+
+  /* type: UI roles */
+  --home-type-strong-weight: var(--weight-semi);
+  --home-type-body-leading:  1.5;
+  --home-t-body:          15px;
+  --home-t-card-title:    14px;
+  --home-t-card-meta:     12px;
+  --home-t-eyebrow:       12px;
+  --home-t-eyebrow-track: 0.16em;
+  --home-t-badge:         11px;
+  --home-t-mini-title:    17px;
+  --home-t-countdown:     24px;
+  --home-t-amount:        18px;
+  --home-t-tab:           10px;
+
+  /* motion: transform and opacity only */
+  --home-ease-hero:        cubic-bezier(0.2, 0.7, 0.2, 1);
+  --home-dur-hero-hold:    6000ms; /* per slide; also the progress-bar fill */
+  --home-dur-hero-slide:   750ms;
+  --home-dur-hero-in:      800ms;
+  --home-rise-hero:        14px;
+  --home-dur-card-hover:   250ms;
+  --home-dur-sheen:        700ms;
+  --home-dur-tile-hover:   400ms;
+  --home-dur-lift:         180ms;
+  --home-lift-y:           -3px;
+  --home-dur-ticker:       60s;
+  --home-dur-partners:     45s;
+  --home-dur-match-hold:   5000ms;
+  --home-dur-match-in:     600ms;
+  --home-slide-match:      18px;
+  --home-dur-live-pulse:   1.6s;
+  --home-dur-row-in:       600ms;
+  --home-drop-row:         10px;
+  --home-dur-count:        600ms; /* player-count tween */
+  --home-dur-tuck:         150ms; /* mobile floating pair */
+  --home-opacity-inactive: 0.45;  /* inactive hero slide */
+}
+
+/* Compact density: the compact column of the design's density table. */
+:root:has([data-density='compact']) {
+  --home-section-gap:     22px;
+  --home-row-gap:         12px;
+  --home-header-pad-y:    10px;
+  --home-header-sticky-h: 99px;
+  --home-logo:            20px;
+  --home-nav-pad-y:       8px;
+  --home-hero-h:          296px;
+  --home-hero-art-h:      214px;
+  --home-hero-thumb:      34px;
+  --home-radius-hero:     var(--hm-radius-18);
+  --home-promo-art-h:     136px;
+  --home-ticker-h:        42px;
+  --home-card-w:          150px;
+  --home-rank-size:       32px;
+  --home-mini-img-h:      136px;
+  --home-stream-h:        270px;
+  --home-room-thumb-w:    100px;
+  --home-room-thumb-h:    56px;
+  --home-jackpot-rest-min: 120px;
+  --home-jackpot-row-min: 150px;
+  --home-jackpot-img-min: 112px;
+  --home-jackpot-rank:    44px;
+  --home-board-row-pad:   5px;
+  --home-board-avatar:    28px;
+  --home-sports-row-min:  150px;
+  --home-odds-h:          34px;
+  --home-partner-h:       42px;
+  --home-partner-min:     120px;
+  --home-footer-pad-y:    32px;
+  --home-footer-pad-x:    24px;
+  --home-t-section:       20px;
+  --home-t-hero:          38px;
+  --home-t-jackpot:       34px;
+}
+
+/* Mobile (up to 767). Listed for both densities so it wins over compact. */
+@media (max-width: 767px) {
+  :root,
+  :root:has([data-density='compact']) {
+    --home-pad-x:           16px;
+    --home-section-gap:     20px;
+    --home-row-gap:         10px;
+    --home-header-pad-y:    0px;
+    --home-header-h:        56px;
+    --home-logo:            24px;
+    --home-wordmark:        16px;
+    --home-hero-h:          150px;
+    --home-hero-art-h:      118px;
+    --home-hero-gap:        10px;
+    --home-hero-slide-trim: 48px;
+    --home-hero-step-trim:  54px;
+    --home-hero-text-max:   224px;
+    --home-radius-hero:     var(--hm-radius-16);
+    --home-radius-panel:    var(--hm-radius-18);
+    --home-promo-h:         132px;
+    --home-promo-art-h:     56px;
+    --home-promo-pad:       12px;
+    --home-ticker-h:        42px;
+    --home-card-w:          120px;
+    --home-badge-h:         18px;
+    --home-rank-size:       34px;
+    --home-mini-img-h:      136px;
+    --home-mini-card-w:     260px;
+    --home-stream-h:        auto;
+    --home-stream-ratio:    16 / 9;
+    --home-room-thumb-w:    100px;
+    --home-room-thumb-h:    56px;
+    --home-panel-pad:       16px;
+    --home-board-pad:       16px;
+    --home-jackpot-row-min: 194px;
+    --home-jackpot-img-min: 150px;
+    --home-jackpot-rank:    44px;
+    --home-board-row-pad:   8px;
+    --home-board-avatar:    34px;
+    --home-sports-row-min:  140px;
+    --home-odds-h:          40px;
+    --home-genre-h:         72px;
+    --home-partner-h:       42px;
+    --home-partner-min:     120px;
+    --home-footer-pad-y:    32px;
+    --home-footer-pad-x:    16px;
+    --home-fab:             58px;
+    --home-t-section:       21px;
+    --home-t-hero:          20px;
+    --home-t-hero-sub:      12px;
+    --home-t-jackpot:       28px;
+    --home-t-body:          14px;
+    --home-t-card-title:    12px;
+    --home-t-card-meta:     11px;
+    --home-t-eyebrow:       10px;
+    --home-t-mini-title:    15px;
+    --home-t-countdown:     20px;
+  }
+}
+
+/* Reduced motion: home transitions and offsets go to zero; marquees and
+ * autoplay are stopped by their components. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --home-dur-hero-slide: 0ms;
+    --home-dur-hero-in:    0ms;
+    --home-dur-card-hover: 0ms;
+    --home-dur-sheen:      0ms;
+    --home-dur-tile-hover: 0ms;
+    --home-dur-lift:       0ms;
+    --home-dur-match-in:   0ms;
+    --home-dur-live-pulse: 0ms;
+    --home-dur-row-in:     0ms;
+    --home-dur-count:      0ms;
+    --home-dur-tuck:       0ms;
+    --home-rise-hero:      0px;
+    --home-lift-y:         0px;
+    --home-slide-match:    0px;
+    --home-drop-row:       0px;
+  }
 }

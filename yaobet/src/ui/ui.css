@@ -17,6 +17,7 @@
   align-items: center;
   gap: var(--space-1);
   padding: 2px var(--space-2);
+  border: 1px solid transparent; /* every variant keeps the 1px edge, so subtle and solid share one height */
   border-radius: var(--radius-pill);
   font-size: var(--t-micro);
   font-weight: var(--weight-semi);
@@ -29,69 +30,68 @@
  * property of the Badge and not of the surface it lands on. Every subtle tone
  * is light-on-dark, so the darkest ground gives each ratio its most headroom.
  * A `currentColor` hairline keeps the chip's shape legible on any parent.
- * The ratios below are each tone on --shell; the lowest is --error at 6.40:1. */
+ * The ratios below are each tone on --shell; the lowest is --error at 6.29:1. */
 .ui-badge-subtle {
   background: var(--shell);
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
 }
 .ui-badge-subtle.ui-badge-neutral {
-  color: var(--text); /* 8.08:1 */
+  color: var(--text); /* 11.09:1 */
 }
 .ui-badge-subtle.ui-badge-gold {
   /* Gold text reads the text accent; --brand-accent is a fill. */
-  color: var(--brand-accent-fg); /* 10.71:1 */
+  color: var(--brand-accent-fg); /* 13.22:1 */
 }
 .ui-badge-subtle.ui-badge-info {
-  color: var(--info); /* 6.91:1 */
+  color: var(--info); /* 7.73:1 */
 }
 .ui-badge-subtle.ui-badge-win {
-  color: var(--win); /* 7.86:1 */
+  color: var(--win); /* 7.58:1 */
 }
 .ui-badge-subtle.ui-badge-loss {
-  color: var(--loss); /* 7.88:1 */
+  color: var(--loss); /* 8.48:1 */
 }
 .ui-badge-subtle.ui-badge-caution {
-  color: var(--caution); /* 6.99:1 */
+  color: var(--caution); /* 7.82:1 */
 }
 /* The tightest subtle pair: --error on --shell. --error is GROUP-A PINNED
  * and owned by src/styles. */
 .ui-badge-subtle.ui-badge-danger {
-  color: var(--error); /* 6.40:1 */
+  color: var(--error); /* 6.29:1 */
 }
 
 /* ---- solid --------------------------------------------------------------
  * Every light chromatic fill takes the dark --shell ink, so no tone is a
  * special case. The warning tone is the exception: it reads as --caution text
- * on the warning tint (MAPPING colour row --on-caution). Ratios are ink on
- * fill. */
+ * on the warning tint --on-caution. Ratios are ink on fill. */
 .ui-badge-solid.ui-badge-neutral {
   background: var(--surface-3);
-  color: var(--text-hi); /* 10.93:1 */
+  color: var(--text-hi); /* 14.16:1 */
 }
 .ui-badge-solid.ui-badge-gold {
   background: var(--brand-accent);
-  color: var(--brand-on-accent); /* 7.97:1, MAPPING colour row --text-on-gold */
+  color: var(--brand-on-accent); /* 9.95:1 */
 }
 .ui-badge-solid.ui-badge-info {
   background: var(--info);
-  color: var(--shell); /* 6.91:1 */
+  color: var(--shell); /* 7.73:1 */
 }
 .ui-badge-solid.ui-badge-win {
   background: var(--win);
-  color: var(--shell); /* 7.86:1 */
+  color: var(--shell); /* 7.58:1 */
 }
 .ui-badge-solid.ui-badge-loss {
   background: var(--loss);
-  color: var(--shell); /* 7.88:1 */
+  color: var(--shell); /* 8.48:1 */
 }
 .ui-badge-solid.ui-badge-caution {
   /* --on-caution holds the warning tint step (feedback.tint.warning). */
   background: var(--on-caution);
-  color: var(--caution); /* 5.84:1, MAPPING colour row --on-caution */
+  color: var(--caution); /* 5.84:1 on --on-caution */
 }
 .ui-badge-solid.ui-badge-danger {
   background: var(--error);
-  color: var(--shell); /* 6.40:1 */
+  color: var(--shell); /* 6.29:1 */
 }
 
 /* ---- Button ---- */
@@ -169,9 +169,8 @@
 }
 
 /* ---- variant: gold (premium / claim / VIP CTA) --------------------------
- * A flat --brand-accent fill; the sheen belongs to .ui-btn-primary only
- * (MAPPING colour row --brand-accent-grad). Hover = colour shift; :active =
- * the pressed step. */
+ * A flat --brand-accent fill; the sheen (--brand-accent-grad) belongs to
+ * .ui-btn-primary only. Hover = colour shift; :active = the pressed step. */
 .ui-btn-gold {
   background: var(--brand-accent);
   color: var(--brand-on-accent);
@@ -186,11 +185,11 @@
 
 /* ---- variant: primary (the gold primary — login/submit) ----------------
  * The sheen (--brand-accent-grad) paints over the flat --brand-accent fill,
- * which is also the fallback. The label is --brand-on-accent: 7.97:1 on the
- * fill (MAPPING colour rows --text-on-gold and --cta-grad). Hover drops the
+ * which is also the fallback. The label is --brand-on-accent: 9.95:1 on the
+ * fill. Hover drops the
  * sheen and lifts the flat fill 15% toward --text-hi (a colour shift that
- * survives reduced motion; label 8.76:1); :active takes the pressed step
- * --brand-accent-2 (6.31:1). */
+ * survives reduced motion; label 10.75:1); :active takes the pressed step
+ * --brand-accent-2 (7.56:1). */
 .ui-btn-primary {
   background-color: var(--brand-accent);
   background-image: var(--brand-accent-grad);
@@ -208,7 +207,7 @@
 
 /* ---- variant: danger (the register accent) -----------------------------
  * Fills with --brand-cta-accent, the gold primary under the default brand.
- * The ink is --shell: 8.33:1 on that fill (MAPPING colour row --cta-accent). */
+ * The ink is --shell: 10.26:1 on that fill. */
 .ui-btn-danger {
   background: var(--brand-cta-accent);
   color: var(--shell);
@@ -222,9 +221,9 @@
 
 /* ---- variant: destructive (logout, delete, irreversible actions) -------
  * An outline in the danger hue on a transparent fill, so it never competes
- * with the gold primary. Label and edge read --error: 6.40:1 on --canvas,
- * 5.83:1 on --surface, 4.61:1 on --surface-3. Hover and :active fill solid
- * --error under a --shell label (6.40:1 on every surface, the solid danger
+ * with the gold primary. Label and edge read --error: 6.29:1 on --canvas,
+ * 5.81:1 on --surface, 5.35:1 on --surface-3. Hover and :active fill solid
+ * --error under a --shell label (6.29:1 on every surface, the solid danger
  * badge pairing); the edge stays --error and focus is the shared ring and
  * gap. */
 .ui-btn-destructive {
@@ -251,9 +250,11 @@
   border-color: transparent;
   color: var(--text-hi);
 }
-.ui-btn-ghost:hover:not(:disabled) {
-  background: var(--surface-hover);
-  border-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .ui-btn-ghost:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: transparent;
+  }
 }
 .ui-btn-ghost:active:not(:disabled) {
   transform: scale(0.98);
@@ -263,8 +264,8 @@
 /* Disabled labels on this surface carry REAL information — "Tạm hết hàng",
  * "Hết lượt đổi", "Thiếu 10.750 điểm" — so they are read, not skipped, and the
  * WCAG 1.4.3 exemption for inactive controls is the wrong thing to lean on.
- * On --surface-disabled, --text-mid alone measures 4.68:1; the 75% --text-mid
- * + 25% --text-hi mix measures 6.18:1 and still reads as muted. Both inputs
+ * On --surface-disabled, --text-mid alone measures 6.72:1; the 75% --text-mid
+ * + 25% --text-hi mix measures 8.34:1 and still reads as muted. Both inputs
  * are semantic tokens, so this follows a re-brand or re-theme. */
 .ui-btn:disabled {
   background: var(--surface-disabled);
@@ -310,23 +311,14 @@
   position: relative;
   box-sizing: border-box;
   background: var(--card-bg);
-  /* Decorative hairline: the surface step and the --lift shadow carry the
-   * edge (MAPPING colour row --border). */
+  /* The home panel: a flat surface whose 1px --border carries the edge. It
+   * takes no shadow, so a card never reads as lifted off another surface. */
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  box-shadow: var(--lift); /* elevation level 1 */
   color: var(--text-hi);
   text-align: left;
   text-decoration: none;
   overflow: hidden;
-}
-
-/* One shadow level per branch: a card inside a card, a modal or a sheet sits
- * on an elevated parent and takes no shadow of its own. */
-.ui-card .ui-card,
-.ui-modal-panel .ui-card,
-.ui-sheet-panel .ui-card {
-  box-shadow: none;
 }
 
 /* button reset when card renders as <button> */
@@ -354,7 +346,7 @@ button.ui-card {
 }
 .ui-card-tile {
   padding: 0;
-  border-radius: var(--radius-md); /* game-tile corner = 8px (not 12) */
+  border-radius: var(--radius-md); /* game-tile corner = 14px, the home card corner */
 }
 
 /* ---- interactive -------------------------------------------------------- */
@@ -437,23 +429,17 @@ button.ui-card {
   white-space: nowrap;
   cursor: pointer;
   transition:
-    transform var(--dur-fast) var(--ease-standard),
-    background-color var(--dur-fast) var(--ease-standard),
     border-color var(--dur-fast) var(--ease-standard),
     color var(--dur-fast) var(--ease-standard);
 }
 
-/* Pill renders a <button>, so it takes the UNIFORM button hover: scale(1.05)
- * plus a colour shift. Same values as Button — no per-component variation. */
+/* The home chip: hover is a colour shift only, the edge turns gold. Gated
+ * like the Tabs hover, so a tap leaves no sticky gold edge on touch. */
 @media (hover: hover) and (pointer: fine) {
   .ui-pill:hover:not(:disabled) {
-    transform: scale(1.05);
+    border-color: var(--brand-accent);
+    color: var(--text-hi);
   }
-}
-
-.ui-pill:hover:not(:disabled) {
-  border-color: var(--brand-accent-hairline);
-  color: var(--text-hi);
 }
 
 .ui-pill:focus-visible {
@@ -462,11 +448,10 @@ button.ui-card {
   box-shadow: 0 0 0 2px var(--canvas); /* focus gap */
 }
 
-/* Selected chip: a 12% accent film over --surface-2 (a solid computed colour,
- * not a gradient) under the gold text accent, 6.93:1. Accent gold, never
- * --focus-ring: the focus ring is reserved for focus. */
+/* Selected chip, as the home tab: the same fill, a gold edge and the gold
+ * text accent, 11.60:1. Accent gold, never --focus-ring: the focus ring is
+ * reserved for focus. */
 .ui-pill-active {
-  background: color-mix(in srgb, var(--brand-accent) 12%, var(--surface-2));
   border-color: var(--brand-accent);
   color: var(--brand-accent-fg);
 }
@@ -483,9 +468,6 @@ button.ui-card {
 @media (prefers-reduced-motion: reduce) {
   .ui-pill {
     transition: none;
-  }
-  .ui-pill:hover:not(:disabled) {
-    transform: none;
   }
 }
 
@@ -611,12 +593,12 @@ button.ui-card {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-7) var(--space-4);
+  padding: var(--space-5) var(--space-4);
   text-align: center;
-  background: var(--surface-2);
-  /* The --surface-2 step lifts the panel off --canvas; the --border hairline
-   * is decorative. The panel takes no shadow, so it can sit inside a card. */
-  border: 1px solid var(--border);
+  /* The home state block: the sunken band under a subtle hairline, no shadow,
+   * so it reads as a slot in the page or in a card, never as a second card. */
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
   color: var(--text-mid);
 }
@@ -651,12 +633,11 @@ button.ui-card {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-7) var(--space-4);
+  padding: var(--space-5) var(--space-4);
   text-align: center;
-  background: var(--surface-2);
-  /* Same edge treatment as EmptyState: the surface step plus a decorative
-   * --border hairline, no shadow. */
-  border: 1px solid var(--border);
+  /* Same home state block as EmptyState. */
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
 }
 
@@ -681,6 +662,19 @@ button.ui-card {
 
 .ui-error-action {
   margin-top: var(--space-3);
+}
+
+/* The retry and reset actions take the outlined ghost of the home page. */
+.ui-empty-action,
+.ui-error-action {
+  border-color: var(--line-default);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ui-empty-action:hover:not(:disabled),
+  .ui-error-action:hover:not(:disabled) {
+    border-color: var(--brand-accent);
+    background: transparent;
+  }
 }
 
 /* ---- Countdown ---- */
@@ -805,6 +799,9 @@ button.ui-card {
 }
 
 /* ---- Tabs ---- */
+/* The home pill tabs. The button is the 44 px hit box; the pill drawn inside
+ * it is the visual size, so the strip keeps the home rhythm and every tab
+ * keeps a full tap target inside a scrolling rail. */
 .ui-tabs {
   width: 100%;
 }
@@ -812,42 +809,63 @@ button.ui-card {
 .ui-tabs-list {
   display: flex;
   gap: var(--space-2);
-  border-bottom: 1px solid var(--border);
 }
 
 .ui-tabs-tab {
   position: relative;
+  isolation: isolate;
+  flex: none;
   display: inline-flex;
   align-items: center;
+  min-width: var(--tap-min);
   min-height: var(--tap-min);
   padding: 0 var(--space-4);
   background: transparent;
   border: none;
-  border-bottom: 2px solid transparent;
   color: var(--tab-text-rest);
   font-family: var(--brand-font-body);
-  font-size: var(--t-body);
+  font-size: var(--t-sm);
   font-weight: var(--weight-semi);
+  line-height: var(--lh-tight);
   white-space: nowrap;
   cursor: pointer;
   transition: color var(--dur-fast) var(--ease-standard);
 }
 
-.ui-tabs-tab:hover:not(:disabled) {
-  color: var(--text-hi);
+.ui-tabs-tab::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--space-1) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  transition: border-color var(--dur-fast) var(--ease-standard);
 }
 
-/* Inset ring: the gap sits inside the outline, in the focus gap colour. */
+@media (hover: hover) and (pointer: fine) {
+  .ui-tabs-tab:hover:not(:disabled) {
+    color: var(--text-hi);
+  }
+  .ui-tabs-tab:hover:not(:disabled)::before {
+    border-color: var(--brand-accent);
+  }
+}
+
+/* The ring sits on the pill, inset, so a rail never clips it. */
 .ui-tabs-tab:focus-visible {
+  outline: none;
+}
+.ui-tabs-tab:focus-visible::before {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 4px var(--canvas);
 }
 
 .ui-tabs-active {
   color: var(--tab-text-active);
-  border-bottom-color: var(--brand-accent);
+}
+.ui-tabs-active::before {
+  border-color: var(--brand-accent);
 }
 
 .ui-tabs-tab:disabled {
@@ -856,7 +874,8 @@ button.ui-card {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-tabs-tab {
+  .ui-tabs-tab,
+  .ui-tabs-tab::before {
     transition: none;
   }
 }
@@ -1070,11 +1089,10 @@ button.ui-card {
   animation: ui-fade var(--dur-base) var(--ease-standard);
 }
 
-/* Muted copy inside a modal or sheet sits on --surface-3, where --text-mid
- * misses AA. Both panels re-point it to --fg-muted-raised, the muted step for
- * that surface (tokens.css text ladder). */
-.ui-modal-panel,
-.ui-sheet-panel {
+/* Muted copy inside a modal sits on --surface-3, where --text-mid misses AA.
+ * The panel re-points it to --fg-muted-raised, the muted step for that
+ * surface (tokens.css text ladder). */
+.ui-modal-panel {
   --text-mid: var(--fg-muted-raised);
 }
 
@@ -1192,113 +1210,6 @@ button.ui-card {
     transition: none;
   }
   .ui-modal-close-btn:hover {
-    transform: none;
-  }
-}
-
-/* ---- Sheet ---- */
-.ui-sheet {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-/* SOLID scrim — never backdrop-filter:blur (lint). */
-.ui-sheet-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--scrim);
-  animation: ui-fade var(--dur-base) var(--ease-standard);
-}
-
-.ui-sheet-panel {
-  position: relative;
-  width: 100%;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  /* Same surface, edge and level 3 shadow as the modal panel. Only the top
-   * edge shows; the other three sides sit at the viewport edge. */
-  background: var(--surface-3);
-  border-top-left-radius: var(--radius-card);
-  border-top-right-radius: var(--radius-card);
-  border-top: 1px solid var(--modal-border);
-  box-shadow: var(--halo); /* elevation level 3 */
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  animation: ui-slide-up var(--dur-base) var(--ease-entrance);
-  outline: none;
-}
-
-.ui-sheet-handle {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-3) 0 var(--space-2);
-  touch-action: none;
-  cursor: grab;
-}
-
-.ui-sheet-grip {
-  width: 36px;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--modal-border);
-}
-
-.ui-sheet-close-btn {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-3);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--tap-min);
-  min-height: var(--tap-min);
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-pill);
-  color: var(--modal-meta); /* muted copy on the overlay surface, 5.83:1 */
-  cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease-standard),
-    background-color var(--dur-fast) var(--ease-standard),
-    color var(--dur-fast) var(--ease-standard);
-}
-/* UNIFORM button hover: scale(1.05) + a colour shift — same as every Button. */
-.ui-sheet-close-btn:hover {
-  color: var(--text-hi);
-  background: var(--surface-hover);
-  transform: scale(1.05);
-}
-.ui-sheet-close-btn:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--canvas); /* focus gap */
-}
-
-.ui-sheet-content {
-  overflow-y: auto;
-  padding: 0 var(--gutter) var(--space-5);
-}
-
-/* Reduced-motion: instant mount, no slide. */
-.ui-sheet[data-reduced] .ui-sheet-panel,
-.ui-sheet[data-reduced] .ui-sheet-scrim {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ui-sheet-panel,
-  .ui-sheet-scrim {
-    animation: none;
-  }
-  .ui-sheet-close-btn {
-    transition: none;
-  }
-  .ui-sheet-close-btn:hover {
     transform: none;
   }
 }

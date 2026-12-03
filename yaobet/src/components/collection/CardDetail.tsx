@@ -39,6 +39,7 @@ import Link from "next/link";
 import { formatPercent } from "@/lib/format";
 import type { HeldCard } from "@/lib/collection";
 import { ratesBySet, setById, type DemoCard } from "@/lib/collection/fixtures/epl";
+import { Button } from "@/ui";
 import { Overlay } from "@/components/layout/_internal/Overlay";
 import { CardArt } from "./CardArt";
 // One formatter, one clock reading. `Nhận lần đầu` and a history row must never
@@ -72,9 +73,9 @@ export function CardDetail({ card, held, onClose }: Props) {
           <h2 id={titleId} className="m-[0] text-t-h2 font-weight-bold text-text-hi leading-lh-tight wrap-anywhere min-w-[0]">
             {card.name}
           </h2>
-          <button type="button" className="flex-[0_0_auto] min-h-tap-min [padding:0_var(--space-4)] rounded-md [border:1px_solid_var(--border)] [background:var(--surface-2)] text-text-mid text-t-sm font-weight-semi cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:text-text hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[2px] motion-reduce:[transition:none] motion-reduce:hover:[transform:none]" onClick={onClose}>
+          <Button variant="ghost" size="sm" className="hp-btn-ghost flex-[0_0_auto]" onClick={onClose}>
             Đóng
-          </button>
+          </Button>
         </header>
 
         <div className="w-full max-w-[300px] [margin:0_auto_var(--space-2)]">
@@ -88,7 +89,7 @@ export function CardDetail({ card, held, onClose }: Props) {
         {/* — the holding. `Trong đó N thẻ trùng.` only at count ≥ 2; a card
             held once is not a card with zero duplicates, it is just a card. */}
         {held ? (
-          <div className="grid gap-space-1 p-space-4 [border:1px_solid_var(--brand-accent-hairline)] rounded-lg [background:var(--surface-2)]">
+          <div className="grid gap-space-1 py-space-2 [border-top:1px_solid_var(--border)]">
             <p className="m-[0] text-t-sm text-text-mid leading-lh-body [&_strong]:text-text-hi [&_strong]:font-weight-semi [&_strong]:tabular-nums">
               Đang giữ: <strong>{count} thẻ</strong>
             </p>
@@ -100,7 +101,7 @@ export function CardDetail({ card, held, onClose }: Props) {
             </p>
           </div>
         ) : (
-          <div className="grid gap-space-1 p-space-4 [border:1px_solid_var(--brand-accent-hairline)] rounded-lg [background:var(--surface-2)]">
+          <div className="grid gap-space-1 py-space-2 [border-top:1px_solid_var(--border)]">
             <p className="m-[0] text-t-sm text-text-mid leading-lh-body [&_strong]:text-text-hi [&_strong]:font-weight-semi [&_strong]:tabular-nums">Chưa có thẻ này.</p>
           </div>
         )}

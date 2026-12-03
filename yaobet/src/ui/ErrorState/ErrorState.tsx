@@ -56,7 +56,7 @@ export function ErrorState({
 
   return (
     <div className={["ui-error", className].filter(Boolean).join(" ")} role="alert">
-      <Icon name="warning" size={40} className="ui-error-icon" />
+      <Icon name="warning" size={24} className="ui-error-icon" />
       <p className="ui-error-title">{title}</p>
       <p className="ui-error-message">{resolvedMessage}</p>
       {onRetry && (

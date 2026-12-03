@@ -27,7 +27,8 @@ import {
   formatPresetChip,
   formatVnd,
 } from "@/lib/format";
-import { Card, Button, Tabs, Pill, Icon, MoneyValue } from "@/ui";
+import { Button, Tabs, Pill, Icon, MoneyValue } from "@/ui";
+import { WalletSection } from "./WalletSection";
 
 export interface DepositPanelProps {
   /** copyable bank-transfer destination (server-sourced). */
@@ -90,22 +91,20 @@ export function DepositPanel({ bankMemo, offer, isFirstDeposit }: DepositPanelPr
 
   if (!allowed) {
     return (
-      <Card variant="default" className="flex flex-col gap-space-4 p-space-4">
-        <h2 className="text-t-h3 text-text-hi font-weight-semi">{vi.deposit.title}</h2>
+      <WalletSection title={vi.deposit.title}>
         <div className="flex flex-col items-start gap-space-3">
           <p className="text-t-sm text-text-mid">{vi.auth.login} để nạp tiền.</p>
-          <Button variant="primary" size="md" onClick={() => promptAuth({ action: "deposit", isFirstDeposit })}>
+          <Button variant="ghost" size="md" className="hp-btn-ghost" onClick={() => promptAuth({ action: "deposit", isFirstDeposit })}>
             {vi.auth.login}
           </Button>
         </div>
-      </Card>
+      </WalletSection>
     );
   }
 
   if (phase === "pending") {
     return (
-      <Card variant="default" className="flex flex-col gap-space-4 p-space-4">
-        <h2 className="text-t-h3 text-text-hi font-weight-semi">{vi.deposit.title}</h2>
+      <WalletSection title={vi.deposit.title}>
         <div className="flex flex-col items-center text-center gap-space-3 py-space-5 px-space-3" role="status">
           <span className="inline-flex items-center justify-center w-[56px] h-[56px] rounded-pill [background:var(--surface-3)] text-brand-accent-fg" aria-hidden="true">
             <Icon name="history" size={28} />
@@ -119,17 +118,15 @@ export function DepositPanel({ bankMemo, offer, isFirstDeposit }: DepositPanelPr
             Quay lại
           </Button>
         </div>
-      </Card>
+      </WalletSection>
     );
   }
 
   return (
-    <Card variant="default" className="flex flex-col gap-space-4 p-space-4">
-      <h2 className="text-t-h3 text-text-hi font-weight-semi">{vi.deposit.title}</h2>
-
+    <WalletSection title={vi.deposit.title}>
       {/* first-deposit offer — server-sourced T&C, no hardcoded % */}
       {isFirstDeposit && offer && (
-        <div className="flex flex-col gap-space-1 p-space-3 border border-brand-accent-hairline rounded-md [background:var(--tint)]">
+        <div className="flex flex-col gap-space-1 pb-space-4 border-b border-b-border">
           <p className="text-t-body text-brand-accent-fg font-weight-semi">{offer.title}</p>
           <p className="text-t-sm text-text-mid leading-lh-body">{offer.body}</p>
           <p className="text-t-sm text-text inline-flex gap-space-1 items-baseline">
@@ -172,7 +169,7 @@ export function DepositPanel({ bankMemo, offer, isFirstDeposit }: DepositPanelPr
 
       {/* rail-specific surface */}
       {rail === "bank" && (
-        <div className="flex flex-col gap-space-3 pt-space-2 border-t border-t-border">
+        <div className="flex flex-col gap-space-4 pt-space-4 border-t border-t-border">
           <div className="flex flex-col gap-space-1">
             <span className="text-t-micro text-text-mid">Ngân hàng</span>
             <span className="text-t-body text-text-hi font-weight-semi font-brand-font-num">{bankMemo.bank}</span>
@@ -193,30 +190,30 @@ export function DepositPanel({ bankMemo, offer, isFirstDeposit }: DepositPanelPr
           <p className="text-t-micro text-text-mid leading-lh-body">
             Chuyển khoản đúng nội dung trên để hệ thống tự động đối soát.
           </p>
-          <Button variant="primary" size="lg" fullWidth onClick={submit}>
+          <Button variant="primary" size="lg" fullWidth className="mt-space-2" onClick={submit}>
             {vi.deposit.iHaveTransferred}
           </Button>
         </div>
       )}
 
       {(rail === "momo" || rail === "viettelpay") && (
-        <div className="flex flex-col gap-space-3 pt-space-2 border-t border-t-border">
+        <div className="flex flex-col gap-space-4 pt-space-4 border-t border-t-border">
           {/* QR/deep-link PLACEHOLDER SLOT — token-derived, awaiting real asset */}
-          <div className="flex items-center justify-center w-[160px] h-[160px] self-center border border-dashed border-border rounded-md [background:var(--surface-2)] text-text-mid" aria-hidden="true">
+          <div className="flex items-center justify-center w-[160px] h-[160px] self-center border border-dashed border-border rounded-md text-text-mid" aria-hidden="true">
             <Icon name="grid" size={40} />
           </div>
           <p className="text-t-micro text-text-mid leading-lh-body">
             Quét mã QR hoặc mở ứng dụng {rail === "momo" ? "Momo" : "ViettelPay"} để
             hoàn tất. Mã sẽ hiển thị tại đây khi sẵn sàng.
           </p>
-          <Button variant="primary" size="lg" fullWidth onClick={submit}>
+          <Button variant="primary" size="lg" fullWidth className="mt-space-2" onClick={submit}>
             {vi.deposit.iHaveTransferred}
           </Button>
         </div>
       )}
 
       {rail === "card" && (
-        <div className="flex flex-col gap-space-3 pt-space-2 border-t border-t-border">
+        <div className="flex flex-col gap-space-3 pt-space-4 border-t border-t-border">
           <label className="text-t-sm text-input-label font-weight-semi" htmlFor="card-serial">
             Số seri
           </label>
@@ -245,6 +242,7 @@ export function DepositPanel({ bankMemo, offer, isFirstDeposit }: DepositPanelPr
             variant="primary"
             size="lg"
             fullWidth
+            className="mt-space-2"
             disabled={!serial || !pin}
             onClick={submit}
           >
@@ -252,6 +250,6 @@ export function DepositPanel({ bankMemo, offer, isFirstDeposit }: DepositPanelPr
           </Button>
         </div>
       )}
-    </Card>
+    </WalletSection>
   );
 }

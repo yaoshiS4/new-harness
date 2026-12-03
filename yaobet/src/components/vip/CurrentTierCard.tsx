@@ -112,9 +112,10 @@ export function CurrentTierCard({ tiers, progress }: CurrentTierCardProps) {
           <p className="text-t-body leading-lh-body text-text-mid max-w-[38ch]">{vipCopy.guestCopy}</p>
         </div>
         <Button
-          variant="gold"
+          variant="ghost"
           size="lg"
           fullWidth
+          className="hp-btn-ghost"
           onClick={() =>
             openAuthModal({ mode: "register", resumeIntent: { action: "none" } })
           }

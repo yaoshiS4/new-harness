@@ -65,8 +65,8 @@ function SelectFilter({
         label={panelLabel}
         placement="bottom-start"
         trigger={
-          <button type="button" className="group flex items-center gap-space-2 w-full min-h-tap-min py-space-2 px-space-3 [background:var(--surface)] [border:1px_solid_var(--border)] rounded-md text-text-hi font-brand-font-body text-t-sm cursor-pointer [transition:background-color_var(--dur-fast)_var(--ease-standard),border-color_var(--dur-fast)_var(--ease-standard)] hover:[background:var(--surface-hover)] hover:border-brand-accent-hairline focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transition:none]">
-            <span className="text-text-mid group-hover:text-fg-muted-raised flex-[0_0_auto]">{small}</span>
+          <button type="button" className="flex items-center gap-space-2 w-full min-h-tap-min py-space-2 px-space-4 [background:var(--surface)] [border:1px_solid_var(--border)] rounded-pill text-text-hi font-brand-font-body text-t-sm cursor-pointer [transition:border-color_var(--dur-fast)_var(--ease-standard)] hover:border-brand-accent focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transition:none]">
+            <span className="text-text-mid flex-[0_0_auto]">{small}</span>
             <span className="flex-[1_1_auto] min-w-[0] text-left wrap-anywhere font-weight-semi">{current}</span>
             <Icon name="chevronDown" aria-hidden className="flex-[0_0_auto] text-text-mid text-t-body" />
           </button>

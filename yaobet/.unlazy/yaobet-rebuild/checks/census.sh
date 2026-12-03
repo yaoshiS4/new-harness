@@ -4,6 +4,6 @@
 LEAF=census; PORT=0
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-eq census-css 'src/app/globals.css src/styles/areas/auth.css src/styles/areas/collection.css src/styles/areas/home.css src/styles/areas/lottery.css src/styles/areas/member.css src/styles/areas/promo.css src/styles/areas/shell.css src/styles/areas/store.css src/styles/areas/vertical.css src/styles/areas/vip.css src/styles/brands.css src/styles/keyframes.css src/styles/motion.css src/styles/reset.css src/styles/stub.css src/styles/themes.css src/styles/tokens.css src/styles/tw-theme.css src/styles/typography.css src/ui/ui.css ' "$(rg --files src -g "*.css" | LC_ALL=C sort | tr "\n" " ")"
+eq census-css 'src/app/globals.css src/styles/areas/auth.css src/styles/areas/collection.css src/styles/areas/home-chrome.css src/styles/areas/home-panels.css src/styles/areas/home.css src/styles/areas/lottery.css src/styles/areas/member.css src/styles/areas/promo.css src/styles/areas/shell.css src/styles/areas/store.css src/styles/areas/vertical.css src/styles/areas/vip.css src/styles/brands.css src/styles/keyframes.css src/styles/motion.css src/styles/reset.css src/styles/stub.css src/styles/themes.css src/styles/tokens.css src/styles/tw-theme.css src/styles/typography.css src/ui/ui.css ' "$(rg --files src -g "*.css" | LC_ALL=C sort | tr "\n" " ")"
 
 finish

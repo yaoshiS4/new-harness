@@ -18,7 +18,8 @@ import { useState } from "react";
 import type { Transaction, TransactionType } from "@/lib/types";
 import { vi } from "@/lib/i18n";
 import { useRequireAuth } from "@/lib/auth";
-import { Card, DeltaAmount, EmptyState, Tabs, Button } from "@/ui";
+import { DeltaAmount, EmptyState, Tabs, Button } from "@/ui";
+import { WalletSection } from "./WalletSection";
 
 export interface WalletHistoryProps {
   records: Transaction[];
@@ -65,15 +66,11 @@ export function WalletHistory({ records, limit = 6 }: WalletHistoryProps) {
   const shown = filtered.slice(0, limit);
 
   return (
-    <Card variant="default" className="flex flex-col gap-space-4 p-space-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-t-h3 text-text-hi font-weight-semi">{vi.wallet.history}</h2>
-      </div>
-
+    <WalletSection title={vi.wallet.history}>
       {!allowed ? (
         <div className="flex flex-col items-start gap-space-3">
           <p className="text-t-sm text-text-mid">{vi.auth.login} để xem lịch sử giao dịch.</p>
-          <Button variant="primary" size="sm" onClick={() => promptAuth()}>
+          <Button variant="ghost" size="sm" className="hp-btn-ghost" onClick={() => promptAuth()}>
             {vi.auth.login}
           </Button>
         </div>
@@ -122,6 +119,6 @@ export function WalletHistory({ records, limit = 6 }: WalletHistoryProps) {
           )}
         </>
       )}
-    </Card>
+    </WalletSection>
   );
 }

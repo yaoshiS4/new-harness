@@ -9,12 +9,13 @@
  * composition. This is the SC-by-default seam: the client islands can only
  * render a figure the server handed them.
  *
- * Unknown slug → notFound() (the [vertical]/not-found.tsx 404 surface). Static
- * sibling routes (khuyen-mai, cua-hang, the (member) group) take precedence over
- * this dynamic segment, so the dynamic route only ever resolves real verticals.
+ * Unknown slug → notFound(). layout.tsx runs that check first, so the request
+ * gets a real 404 and the root not-found page; the guard here narrows the type.
+ * Static sibling routes (khuyen-mai, cua-hang, the (member) group) take
+ * precedence over this dynamic segment, so it only ever resolves real verticals.
  *
- * The shared shell (Header + CategoryRail/Sheet + BottomTabBar) is mounted by
- * the ROOT layout; this page renders only the content column.
+ * The shared chrome (HomeHeader, HomeFooter, HomeDock, HomeTabBar) is mounted
+ * by the ROOT layout; this page renders only the content column.
  * ==========================================================================*/
 
 import type { Metadata } from "next";
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
 export default async function VerticalLanding({ params }: RouteParams) {
   const { vertical: slug } = await params;
 
-  // resolve the vertical from the slug — unknown → 404 (not-found.tsx).
+  // resolve the vertical from the slug — unknown → 404 (layout.tsx catches it first).
   const vertical = await resolveVertical(slug);
   if (!vertical) notFound();
 

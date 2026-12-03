@@ -8,10 +8,9 @@
  * intentionally NOT imported here — they still power /tier and the (member)
  * layout and must remain untouched. New data lives in @/lib/vip.
  *
- * The shell (Header + CategoryRail + BottomTab + AuthModal) is mounted once by
- * the root layout; this page is the swapped content column. The warm-near-black
- * luxury palette is scoped to a .vipPalette wrapper inside VipProgram (a visible
- * seam vs the app-canvas shell chrome is accepted & flagged to design).
+ * The shell (home header, footer, tab bar + AuthModal) is mounted once by
+ * the root layout; this page is the swapped content column, on the same canvas
+ * and semantic palette as the home page.
  * ==========================================================================*/
 
 import { VipProgram } from "@/components/vip/VipProgram";

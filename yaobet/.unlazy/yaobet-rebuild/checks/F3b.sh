@@ -4,7 +4,7 @@
 LEAF=F3b; PORT=3115
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-ts F3b-bell '34 6 f01' 'const m=await load("src/lib/mock/index.ts"); const b=await m.getNotificationBell(); return b.length+" "+b.filter(x=>!x.read).length+" "+b[0].id'
+absent F3b-bell src/lib/mock/notification-feed.ts
 ts F3b-catalogue 240 'const m=await load("src/lib/mock/index.ts"); return String((await m.getContributionCatalogue()).length)'
 ts F3b-providers '19 BTi' 'const c=await load("src/lib/mock/contribution.ts"); const m=await load("src/lib/mock/index.ts"); const d=c.deriveProviders(await m.getContributionCatalogue()); return d.length+" "+(typeof d[0]==="string"?d[0]:d[0].name)'
 ts F3b-restricted 30 'const m=await load("src/lib/mock/index.ts"); return String((await m.getRestrictedGames()).games.length)'

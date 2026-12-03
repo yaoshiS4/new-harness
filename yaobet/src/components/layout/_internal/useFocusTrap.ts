@@ -1,7 +1,7 @@
 /* ============================================================================
  * useFocusTrap — focus-trap + Esc + return-focus for overlays (focus-return
  * contract). Shell-local helper for the layout/auth overlays
- * (Overlay, AuthModal, CategorySheet) until the shared ui/Sheet|Dialog land.
+ * (Overlay, AuthModal).
  *
  * - On open: records the trigger (activeElement), moves focus to the first
  *   focusable inside the container (or an explicit initialFocus ref).

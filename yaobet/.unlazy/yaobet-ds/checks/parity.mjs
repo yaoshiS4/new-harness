@@ -326,10 +326,17 @@ function breakpointRow(r) {
   const id = `MAPPING.md:${r.line}`;
   const widths = [...bare(r.cells[0]).matchAll(/\b(\d{3,4})\b/g)].map((m) => m[1]);
   if (!widths.length) return report(id, "breakpoint widths", bare(r.cells[0]));
+  /* Widths named after "retired" in the Map cell must have no @media query left. */
+  const map = bare(r.cells.at(-1));
+  const cut = map.search(/\bretired\b/i);
+  const retired = cut < 0 ? [] : [...map.slice(cut).matchAll(/\b(\d{3,4})\b/g)].map((m) => m[1]);
   let pass = true;
+  for (const w of retired) if (!widths.includes(w)) pass = report(`${id} ${w}px`, "a retired width listed in the Width cell", "not listed");
   for (const w of widths) {
     const re = new RegExp(`\\b(min|max)-width:\\s*${w}px|width\\s*[<>]=?\\s*${w}px`);
-    if (![...mediaPreludes].some((c) => /^@media/.test(c) && re.test(c))) pass = report(`${id} ${w}px`, `an @media query at ${w}px in the built CSS`, "absent");
+    const found = [...mediaPreludes].some((c) => /^@media/.test(c) && re.test(c));
+    if (retired.includes(w)) { if (found) pass = report(`${id} ${w}px`, `no @media query at ${w}px in the built CSS (retired)`, "present"); }
+    else if (!found) pass = report(`${id} ${w}px`, `an @media query at ${w}px in the built CSS`, "absent");
   }
   return pass;
 }

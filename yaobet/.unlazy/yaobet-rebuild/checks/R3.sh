@@ -8,10 +8,10 @@ has R3-s1 'Hành trình VIP' src/components/vip src/lib/vip src/app/vip
 has R3-s2 'Bạn ở đây' src/components/vip src/lib/vip src/app/vip
 has R3-s3 'Cược tuần' src/components/vip src/lib/vip src/app/vip
 has R3-s4 'Làm sao để thăng hạng VIP?' src/components/vip src/lib/vip src/app/vip
-has R3-ring-grad vipRingGrad src/components/vip/LevelRing.tsx
+lacks R3-ring-grad vipRingGrad src/components/vip
 has R3-drag 'DRAG_PER_CARD = 120' src/components/vip/TierDeck.tsx
 has R3-page-bg-token vip-page-bg src/styles/tokens.css
-count R3-hero-bg-classes ge 2 '^\s*\.vip-hero-(guest|member)-bg\b' src/styles/areas/vip.css
+lacks R3-hero-bg-classes 'vip-hero-(guest|member)-bg' src/styles/areas/vip.css src/components/vip
 serve dev "$PORT" /vip
 code R3-vip-200 /vip 200
 

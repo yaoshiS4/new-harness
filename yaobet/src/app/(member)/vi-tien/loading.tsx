@@ -9,8 +9,10 @@ import { Skeleton } from "@/ui";
 
 export default function WalletLoading() {
   return (
-    <section className="flex flex-col gap-space-5 min-w-[0]" aria-busy="true" aria-label="Đang tải ví">
-      <h1 className="text-t-h1 text-text-hi font-weight-bold">Ví tiền</h1>
+    <section className="hp-section" aria-busy="true" aria-label="Đang tải ví">
+      <div className="hp-head">
+        <h1 className="hp-head-title">Ví tiền</h1>
+      </div>
       {/* balance hero */}
       <Skeleton shape="block" width="100%" height={168} />
       {/* deposit / withdraw pair */}

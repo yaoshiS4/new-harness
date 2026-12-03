@@ -62,7 +62,6 @@ export function LogoutButton() {
         fullWidth
         icon="account"
         onClick={() => setConfirming(true)}
-        className="mt-space-2"
       >
         {vi.auth.logout}
       </Button>

@@ -94,7 +94,7 @@ export function CategoryGrid({ verticalId, providers, games }: CategoryGridProps
   };
 
   return (
-    <section className="vertical-category-grid-section" aria-label="Trò chơi">
+    <section className="hp-section" aria-label="Trò chơi">
       {/* provider tab strip — scrolls @375 via the Scroller-backed Tabs */}
       <Tabs
         items={tabItems}

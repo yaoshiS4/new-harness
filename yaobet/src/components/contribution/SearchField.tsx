@@ -127,8 +127,8 @@ export function SearchField({
         {vi.contribution.searchLabel}
       </label>
 
-      <div className="relative flex items-center h-tap-bar p-[1px] [background:var(--surface-3)] [border:1px_solid_var(--border)] rounded-md [transition:border-color_var(--dur-fast)_var(--ease-standard)] focus-within:[border-width:2px] focus-within:border-focus-ring focus-within:p-[0] motion-reduce:[transition:none]">
-        <span className="inline-flex items-center justify-center px-space-3 text-text-mid text-t-body flex-[0_0_auto]" aria-hidden="true">
+      <div className="relative flex items-center h-tap-bar p-[1px] [background:var(--surface)] [border:1px_solid_var(--border)] rounded-pill [transition:border-color_var(--dur-fast)_var(--ease-standard)] hover:[border-color:var(--line-default)] focus-within:[border-width:2px] focus-within:border-focus-ring focus-within:p-[0] motion-reduce:[transition:none]">
+        <span className="inline-flex items-center justify-center ps-space-4 pe-space-3 text-text-mid text-t-body flex-[0_0_auto]" aria-hidden="true">
           <Icon name="search" />
         </span>
         <input
@@ -137,7 +137,7 @@ export function SearchField({
           inputMode="search"
           autoComplete="off"
           data-search-input
-          className="flex-[1_1_auto] min-w-[0] h-full ps-[0] pe-space-3 [border:0] [background:transparent] text-text-hi font-brand-font-body text-t-body leading-lh-body placeholder:text-fg-muted-raised placeholder:opacity-100 disabled:cursor-not-allowed"
+          className="flex-[1_1_auto] min-w-[0] h-full ps-[0] pe-space-3 [border:0] [background:transparent] text-text-hi font-brand-font-body text-t-body leading-lh-body placeholder:text-text-mid placeholder:opacity-100 disabled:cursor-not-allowed"
           placeholder={vi.contribution.searchPlaceholder}
           value={value}
           disabled={offline}
@@ -148,7 +148,7 @@ export function SearchField({
         {showClear && (
           <button
             type="button"
-            className="flex-[0_0_auto] inline-flex items-center justify-center w-tap-min h-tap-min me-space-1 [background:transparent] [border:0] rounded-md text-text-mid cursor-pointer [transition:color_var(--dur-fast)_var(--ease-standard),transform_var(--dur-fast)_var(--ease-standard)] hover:text-text-hi hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[-2px] motion-reduce:[transition:none] motion-reduce:hover:[transform:none]"
+            className="flex-[0_0_auto] inline-flex items-center justify-center w-tap-min h-tap-min me-space-1 [background:transparent] [border:0] rounded-pill text-text-mid cursor-pointer [transition:color_var(--dur-fast)_var(--ease-standard),transform_var(--dur-fast)_var(--ease-standard)] hover:text-text-hi hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-[-2px] motion-reduce:[transition:none] motion-reduce:hover:[transform:none]"
             aria-label={vi.contribution.searchClear}
             onClick={clear}
           >

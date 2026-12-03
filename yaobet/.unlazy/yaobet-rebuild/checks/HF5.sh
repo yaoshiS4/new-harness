@@ -14,7 +14,7 @@ has   i1-menu-closed "nohtml I1-S2-member-menu-closed / 'href=\"/cau-lac-bo\"'" 
 lacks i1-no-ssr13  "html I1-S2-ssr-13 " "$I1"
 has   gp-menu-closed "I1-S2-member-menu-closed" "$GP"
 for k in 1 2 3 4 5 6 7 8 9 10 11 12; do has "i1-ssr-$k" "html I1-S2-ssr-$k /" "$I1"; done
-has   i1-dai-ly "html I1-S2-ssr-12 / 'href=\"/dai-ly\"'" "$I1"
+has   i1-dai-ly "html I1-S2-ssr-12 / 'href=\"/gioi-thieu\"'" "$I1"
 
 # identity box: the div.identity cluster right after the utility list
 sel=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["boxes"]["identity"]["selector"])' "$BX") || sel="(unreadable)"

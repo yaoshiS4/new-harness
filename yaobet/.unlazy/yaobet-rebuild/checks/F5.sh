@@ -8,7 +8,7 @@ count F5-font-subsets eq 4 'U\+1EA0-1EF9, U\+20AB",$' src/app/layout.tsx
 eq F5-favicon-size 25931 "$(wc -c < src/app/favicon.ico | tr -d " ")"
 cmp -s "$ORIG_WEB/src/app/favicon.ico" src/app/favicon.ico && ok || fail F5-favicon-bytes "byte-equal to the original" differs
 has F5-shell-import 'from "@/components/layout"' src/app/layout.tsx
-has F5-rail-import 'from "@/components/layout/QuickActionRail"' src/app/layout.tsx
+lacks F5-no-rail-import QuickActionRail src/app/layout.tsx
 run F5-fonts 'CHECKS OK fonts' bash "$CHECKS_DIR/fonts-preflight.sh"
 
 finish

@@ -7,6 +7,8 @@
  *     info strip with a "clear filters" reset. Never reads "excluded / banned".
  *   · "error" — the client search index failed to build; --caution (amber
  *     "attention", NOT a loss / not red) with a retry.
+ * It is an unframed line on the page (icon, sentence, ghost action), so the
+ * table Card below stays the one panel of the view.
  * The icon is an aria-hidden <Icon> sibling, never a glyph baked into a string.
  * Carries no percentage, no banned string.
  * ==========================================================================*/
@@ -28,7 +30,7 @@ export function FilterNotice({
 }) {
   const isError = variant === "error";
   return (
-    <div className="flex items-start gap-space-3 [background:var(--surface-2)] [border:1px_solid_var(--border)] rounded-md py-space-3 px-space-4">
+    <div className="flex items-start gap-space-3 min-w-[0]">
       <span className={`flex-[0_0_auto] inline-flex text-t-body leading-[1] mt-space-1 ${isError ? "text-caution" : "text-text-mid"}`} aria-hidden="true">
         <Icon name={isError ? "warning" : "info"} />
       </span>

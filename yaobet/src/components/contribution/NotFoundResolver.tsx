@@ -11,9 +11,9 @@
  * banned "games not in the list count 100%" banner appears in no wording. There
  * is no position:fixed / visualViewport machinery — keyboard occlusion is solved
  * by placement (the field scrolls to top, the chips sit directly beneath).
- * The title reads the h4 type role (body face): it heads this block one step
- * under the page h1. The block is one surface step in the page column, a
- * sibling of the table frame, never nested in a card.
+ * The block is a home section: its title sits in the home head, the chips and
+ * lines follow on the section rhythm, unframed, so the table Card below stays
+ * the one panel of the view (never nested in a card).
  * ==========================================================================*/
 
 import Link from "next/link";
@@ -31,8 +31,10 @@ export function NotFoundResolver({
   onPick: (id: string) => void;
 }) {
   return (
-    <section className="flex flex-col gap-space-3 [background:var(--surface-2)] [border:1px_solid_var(--border)] rounded-md p-space-4" aria-label={vi.contribution.notFoundTitle}>
-      <p className="type-h4 text-text-hi">{vi.contribution.notFoundTitle}</p>
+    <section className="hp-section" aria-label={vi.contribution.notFoundTitle}>
+      <div className="hp-head">
+        <p className="hp-head-title">{vi.contribution.notFoundTitle}</p>
+      </div>
       <p className="text-text text-t-body leading-lh-body">{vi.contribution.notFoundResolve}</p>
 
       <div className="flex flex-wrap gap-space-2">

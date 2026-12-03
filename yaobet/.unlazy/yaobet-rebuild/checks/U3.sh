@@ -7,7 +7,7 @@ LEAF=U3; PORT=3130
 has U3-s1 'Nhận huy hiệu' src/components/account src/lib/i18n.ts
 has U3-s2 'Đã sao chép' src/components/account src/lib/i18n.ts
 has U3-s3 'Nạp tích lũy' src/components/account src/lib/i18n.ts
-has U3-s4 'Số dư: 0 ₫' src/components/account src/lib/i18n.ts
+lacks U3-s4 'Số dư: 0 ₫' src/components/account src/lib/i18n.ts
 has U3-s5 'Cửa hàng điểm' src/components/account src/lib/i18n.ts
 has U3-s6 'Trung tâm nhiệm vụ' src/components/account src/lib/i18n.ts
 has U3-s7 'Chờ mở khóa' src/components/account src/lib/i18n.ts
@@ -22,8 +22,8 @@ has U3-s15 'Liên kết thẻ ngân hàng' src/components/account src/lib/i18n.t
 has U3-s16 'Địa chỉ ví' src/components/account src/lib/i18n.ts
 has U3-s17 'Mặc định' src/components/account src/lib/i18n.ts
 has U3-title 'Tài khoản — Yaobet' 'src/app/(member)/tai-khoan/page.tsx'
-hasre U3-sidebar-clip 'polygon\(0[ _]0' src/components/account/MemberSidebar.tsx src/styles/areas/member.css
-has U3-page-bloom page-bloom 'src/app/(member)/layout.tsx' src/styles/areas/member.css
+has U3-sidebar-clip-v2 'min-[992px]:sticky min-[992px]:top-[calc(var(--home-header-sticky-h)+var(--space-4))]' src/components/account/MemberSidebar.tsx
+lacks U3-page-bloom-v2 'page-bloom|member-canvas' 'src/app/(member)/layout.tsx' src/styles/areas/member.css
 count U3-member-keyframes eq 2 '@keyframes (pulseDot|progressShimmer)\b' src/styles/areas/member.css
 absent U3-dead-account src/components/account/ProfileHeader.tsx src/components/account/QuickActions.tsx src/components/account/AccountMenu.tsx
 lacks U3-no-dead-exports '^export .*\b(ProfileHeader|QuickActions|AccountMenu|LogoutMenuItem)\b' src/components/account/index.ts

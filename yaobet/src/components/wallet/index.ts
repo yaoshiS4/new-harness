@@ -1,7 +1,7 @@
 /* ============================================================================
  * Yaobet — wallet feature components barrel (§wallet / §deposit).
  * The /vi-tien surface is a TABBED wallet — balance header + a
- * card-style tab strip switching FOUR single-purpose panels (one feature/view):
+ * flat underline tab strip switching FOUR single-purpose panels (one feature/view):
  * Nạp tiền (deposit, VN rails) · Rút tiền (withdraw) · Lịch sử (history, equal
  * win/loss salience) · Chuyển quỹ (product fund transfer).
  * ==========================================================================*/

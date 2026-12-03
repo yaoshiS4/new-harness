@@ -16,9 +16,9 @@
  * FTD HANDOFF: if the open carried resumeIntent.action === 'deposit',
  * a successful REGISTER shows exactly ONE "Đăng ký thành công" confirmation,
  * then the auth overlay dismisses and the resume-intent is replayed via
- * onResumeDeposit (AppShell presents the DepositSheet's first-deposit variant).
+ * onResumeDeposit (ShellChrome routes to the /vi-tien deposit tab).
  * Focus is NOT returned to the page behind on that handoff (skipReturnFocus) —
- * AppShell transfers focus into the deposit surface. Cancel (Esc/scrim/swipe)
+ * the deposit route takes focus. Cancel (Esc/scrim/swipe)
  * holds the intent (not consumed), returns focus to the trigger, opens no
  * deposit. A failed register keeps the sheet open and consumes no intent.
  *
@@ -38,7 +38,7 @@ import { AuthField } from "./AuthField";
 
 export interface AuthModalProps {
   /** replay a deposit resume-intent after a successful register (handoff).
-   *  AppShell supplies this; it presents the DepositSheet + moves focus in. */
+   *  ShellChrome supplies this; it routes to the /vi-tien deposit tab. */
   onResumeDeposit?: (opts: { isFirstDeposit: boolean }) => void;
 }
 
@@ -210,7 +210,7 @@ function AuthModalBody({ titleId, onClose, onHandoffClose, onResumeDeposit }: Bo
           </h2>
           <button
             type="button"
-            className="auth-modal-close-btn"
+            className="hp-icon-btn auth-modal-close-btn"
             aria-label="Đóng"
             onClick={onClose}
           >

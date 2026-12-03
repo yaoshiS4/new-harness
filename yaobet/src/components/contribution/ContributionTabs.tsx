@@ -66,7 +66,7 @@ export function ContributionTabs({
   ];
 
   return (
-    <div className="flex flex-col gap-space-5 min-w-[0]">
+    <div className="flex flex-col gap-home-row-gap min-w-[0]">
       <Tabs
         items={items}
         active={active}
@@ -79,7 +79,7 @@ export function ContributionTabs({
           role="tabpanel"
           id="panel-han-che"
           aria-labelledby="tab-han-che"
-          className="flex flex-col gap-space-5 min-w-[0]"
+          className="flex flex-col gap-home-section-gap min-w-[0]"
         >
           {restrictedPanel}
         </div>
@@ -88,7 +88,7 @@ export function ContributionTabs({
           role="tabpanel"
           id="panel-ty-le"
           aria-labelledby="tab-ty-le"
-          className="flex flex-col gap-space-5 min-w-[0]"
+          className="flex flex-col gap-home-section-gap min-w-[0]"
         >
           {ratePanel}
         </div>

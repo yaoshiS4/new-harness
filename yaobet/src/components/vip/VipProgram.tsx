@@ -12,6 +12,7 @@
 
 import { useState } from "react";
 import { useRequireAuth } from "@/lib/auth";
+import { Pill } from "@/ui";
 import {
   TIERS,
   CURRENT_USER,
@@ -46,92 +47,80 @@ export function VipProgram() {
   };
 
   return (
-    <div className="[background:var(--vip-page-bg)] text-vip-text-primary font-brand-font-body min-h-[100%] pt-space-5 px-gutter pb-space-8 flex flex-col gap-space-6 overflow-x-hidden">
-      <div className="w-full max-w-frame-w mx-auto flex flex-col gap-space-6 max-900:max-w-full">
-        {/* deferrable VI/EN toggle (a lang state is required) */}
-        <div className="self-end inline-flex gap-space-1 border border-vip-hairline rounded-pill p-space-1" role="group" aria-label="Language">
-          {(["vi", "en"] as const).map((l) => (
-            <button
-              key={l}
-              type="button"
-              className={
-                lang === l
-                  ? "min-h-tap-min py-[0] px-space-3 [border:0] rounded-pill [background:var(--vip-gold-mid)] text-vip-gold-ink font-weight-semi cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[transform:scale(1.05)] focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transform:none] motion-reduce:hover:[transform:none]"
-                  : "min-h-tap-min py-[0] px-space-3 [border:0] rounded-pill [background:transparent] text-vip-text-muted cursor-pointer [transition:transform_var(--dur-fast)_var(--ease-standard),background_var(--dur-fast)_var(--ease-standard),color_var(--dur-fast)_var(--ease-standard)] hover:[transform:scale(1.05)] hover:text-vip-gold-end focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:outline-offset-2 motion-reduce:[transform:none] motion-reduce:hover:[transform:none]"
-              }
-              aria-pressed={lang === l}
-              onClick={() => setLang(l)}
-            >
-              {l.toUpperCase()}
-            </button>
-          ))}
-        </div>
+    <div className="flex flex-col gap-home-section-gap min-w-[0] text-text-hi font-brand-font-body">
+      {/* deferrable VI/EN toggle (a lang state is required) */}
+      <div className="self-end inline-flex gap-space-2" role="group" aria-label="Language">
+        {(["vi", "en"] as const).map((l) => (
+          <Pill key={l} active={lang === l} onClick={() => setLang(l)}>
+            {l.toUpperCase()}
+          </Pill>
+        ))}
+      </div>
 
-        {/* hero — auth drives the variant, not a toggle */}
-        {allowed ? (
-          <VipHeroMember user={CURRENT_USER} tiers={TIERS} lang={lang} />
-        ) : (
-          <VipHeroGuest
-            lang={lang}
-            onRegister={() => promptAuth()}
-            onLogin={() => promptAuth()}
-          />
-        )}
+      {/* hero — auth drives the variant, not a toggle */}
+      {allowed ? (
+        <VipHeroMember user={CURRENT_USER} tiers={TIERS} lang={lang} />
+      ) : (
+        <VipHeroGuest
+          lang={lang}
+          onRegister={() => promptAuth()}
+          onLogin={() => promptAuth()}
+        />
+      )}
 
-        {/* tier deck (both variants) */}
-        <section className="flex flex-col gap-space-4">
-          <VipSectionHeading>{copy.allTiers}</VipSectionHeading>
-          <TierDeck
+      {/* tier deck (both variants) */}
+      <section className="hp-section" aria-labelledby="vip-allTiers">
+        <VipSectionHeading id="vip-allTiers">{copy.allTiers}</VipSectionHeading>
+        <TierDeck
+          tiers={TIERS}
+          selected={vipSel}
+          onSelect={onSelect}
+          currentTierIndex={allowed ? CUR : null}
+          lang={lang}
+        />
+      </section>
+
+      {/* privileges — comparison (member) vs matrix (guest) */}
+      {allowed ? (
+        <section className="hp-section" aria-labelledby="vip-tierSectionTitle">
+          <VipSectionHeading id="vip-tierSectionTitle">{copy.tierSectionTitle}</VipSectionHeading>
+          <PrivilegeComparison
             tiers={TIERS}
             selected={vipSel}
-            onSelect={onSelect}
-            currentTierIndex={allowed ? CUR : null}
+            currentTierIndex={CUR}
+            currentLevel={CUR_LEVEL}
             lang={lang}
           />
         </section>
-
-        {/* privileges — comparison (member) vs matrix (guest) */}
-        {allowed ? (
-          <section className="flex flex-col gap-space-4">
-            <VipSectionHeading>{copy.tierSectionTitle}</VipSectionHeading>
-            <PrivilegeComparison
-              tiers={TIERS}
-              selected={vipSel}
-              currentTierIndex={CUR}
-              currentLevel={CUR_LEVEL}
-              lang={lang}
-            />
-          </section>
-        ) : (
-          <section className="flex flex-col gap-space-4">
-            <VipSectionHeading>{copy.tierMatrixTitle}</VipSectionHeading>
-            <PrivilegeMatrix tiers={TIERS} selected={vipSel} lang={lang} />
-          </section>
-        )}
-
-        {/* level table — driven by the selected tier + level cursor */}
-        <section className="flex flex-col gap-space-4">
-          <VipSectionHeading>{copy.lvlSectionTitle}</VipSectionHeading>
-          <LevelTable
-            tier={TIERS[vipSel]}
-            selectedTierIndex={vipSel}
-            currentTierIndex={allowed ? CUR : null}
-            currentLevel={allowed ? CUR_LEVEL : null}
-            lang={lang}
-          />
-          {/* vipLvl is consumed by the fleshed-out table/comparison; referenced
-              here so the scaffold state is wired end-to-end. */}
-          <span hidden aria-hidden>
-            {vipLvl}
-          </span>
+      ) : (
+        <section className="hp-section" aria-labelledby="vip-tierMatrixTitle">
+          <VipSectionHeading id="vip-tierMatrixTitle">{copy.tierMatrixTitle}</VipSectionHeading>
+          <PrivilegeMatrix tiers={TIERS} selected={vipSel} lang={lang} />
         </section>
+      )}
 
-        {/* FAQ (both variants) */}
-        <section className="flex flex-col gap-space-4">
-          <VipSectionHeading>{copy.faqTitle}</VipSectionHeading>
-          <VipFaq items={FAQ_ITEMS} lang={lang} />
-        </section>
-      </div>
+      {/* level table — driven by the selected tier + level cursor */}
+      <section className="hp-section" aria-labelledby="vip-lvlSectionTitle">
+        <VipSectionHeading id="vip-lvlSectionTitle">{copy.lvlSectionTitle}</VipSectionHeading>
+        <LevelTable
+          tier={TIERS[vipSel]}
+          selectedTierIndex={vipSel}
+          currentTierIndex={allowed ? CUR : null}
+          currentLevel={allowed ? CUR_LEVEL : null}
+          lang={lang}
+        />
+        {/* vipLvl is consumed by the fleshed-out table/comparison; referenced
+            here so the scaffold state is wired end-to-end. */}
+        <span hidden aria-hidden>
+          {vipLvl}
+        </span>
+      </section>
+
+      {/* FAQ (both variants) */}
+      <section className="hp-section" aria-labelledby="vip-faqTitle">
+        <VipSectionHeading id="vip-faqTitle">{copy.faqTitle}</VipSectionHeading>
+        <VipFaq items={FAQ_ITEMS} lang={lang} />
+      </section>
     </div>
   );
 }

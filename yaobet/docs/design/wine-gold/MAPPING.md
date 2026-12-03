@@ -66,50 +66,50 @@ Durations, z-index and icon sizes have no Tailwind namespace: use the variable s
 
 ## 2. Colour
 
-Values: "now" is the current literal; "new" is the resolved Wine-Gold value. Ratios from `$S/wg-overlay-check.out`.
+Values: "now" is the current literal; "new" is the resolved value in the built CSS: Wine-Gold, or the home palette where the site default took it. Ratios on rows whose value moved to the home palette are WCAG 2 on the built CSS (the contrast.mjs formula); the other ratios are from `$S/wg-overlay-check.out`.
 
 | Current token (tokens.css) | Now | Maps to | New | Note |
 |---|---|---|---|---|
-| `--canvas` :35 | #0a0a0a | DS bg.page -> `--surface-canvas` | #1C1A17 | page |
-| `--shell` :36 | #050505 | DS bg.page -> `--surface-shell` | #1C1A17 | own slot so obsidian keeps #050505 |
-| `--surface` :37 | #141414 | DS surface.1 -> `--surface-base` | #26221D | |
-| `--surface-2` :38 | #1a1a1a | DS surface.2 -> `--surface-raised` | #2E2A24 | |
-| `--surface-3` :39 | #212121 | DS surface.3 -> `--surface-overlay` | #38332C | muted text needs `--fg-muted-raised` here |
-| `--tile` :40 | #171717 | DS game.caption.bg -> `--surface-tile` | #26221D | |
-| `--surface-hover` :41 | #262626 | DS action.ghost.hover.bg -> `--state-hover` | #38332C | |
-| `--surface-disabled` :42 | #303030 | DS button.disabled.bg -> `--surface-disabled` | #2E2A24 | |
-| `--scrim` :43 | rgba(0,0,0,.7) | DS overlay.scrim.modal -> `--surface-scrim` | rgba(28,26,23,.72) | |
-| `--win` :46 | #45c9a5 | DS feedback.win -> `--money-positive` | #4CC38F | L 0.425 |
-| `--loss` :47 | #f53f55 | OV feedback.loss -> `--money-negative` | #F2968E | OV primitive red.300 (D-DS5): L 0.426, 0.2% from win |
-| `--error` :48 | #e42946 | DS feedback.danger -> `--status-danger-fg` | #EF7B71 | validation, never an outcome |
-| `--green` :49 | #31bc69 | DS feedback.success -> `--status-success-fg` | #4CC38F | |
+| `--canvas` :35 | #0a0a0a | DS bg.page -> `--surface-canvas` | #0C0D10 | page |
+| `--shell` :36 | #050505 | DS bg.page -> `--surface-shell` | #0C0D10 | own slot so obsidian keeps #050505 |
+| `--surface` :37 | #141414 | DS surface.1 -> `--surface-base`; OV surface.1 | #15171B | |
+| `--surface-2` :38 | #1a1a1a | DS surface.2 -> `--surface-raised`; OV surface.2 | #1A1C21 | |
+| `--surface-3` :39 | #212121 | DS surface.3 -> `--surface-overlay`; OV surface.3 | #1C1F24 | muted text needs `--fg-muted-raised` here |
+| `--tile` :40 | #171717 | DS game.caption.bg -> `--surface-tile` | #15171B | |
+| `--surface-hover` :41 | #262626 | DS action.ghost.hover.bg -> `--state-hover` | #1C1F24 | |
+| `--surface-disabled` :42 | #303030 | DS button.disabled.bg -> `--surface-disabled` | #1A1C21 | |
+| `--scrim` :43 | rgba(0,0,0,.7) | DS overlay.scrim.modal -> `--surface-scrim` | rgba(12,13,16,.72) | |
+| `--win` :46 | #45c9a5 | DS feedback.win -> `--money-positive` | #4FBE94 | L 0.406 |
+| `--loss` :47 | #f53f55 | OV feedback.loss -> `--money-negative` | #F0937A | home-palette loss, not red.300: L 0.408, 0.4% from win |
+| `--error` :48 | #e42946 | DS feedback.danger -> `--status-danger-fg` | #E86C6E | validation, never an outcome |
+| `--green` :49 | #31bc69 | DS feedback.success -> `--status-success-fg` | #3FB58A | |
 | `--info` :50 | #018fff | DS feedback.info -> `--status-info-fg` | #6FA8E0 | |
 | `--caution` :51 | #f5a623 | DS feedback.warning -> `--status-warning-fg` | #F2894A | |
 | `--on-caution` :52 | #2a1a00 | retired: solid warning fills become fg on DS feedback.tint.warning | #3D2312 bg | warning on tint 5.84 |
-| `--focus-ring` :53 | #6ea8ff | DS focus.ring -> `--state-focus-ring` (+ `--state-focus-gap`) | #F4EFE6 | gap #1C1A17 |
-| `--text-hi` :60 | #f2f0e4 | DS text.primary -> `--fg-primary` | #F4EFE6 | |
-| `--text` :61 | #d6d3c7 | DS text.secondary -> `--fg-secondary` | #B8B0A3 | |
-| `--text-mid` :62 | #888888 | DS text.muted -> `--fg-muted` | #9A9387 | 4.11 on surface.3: use muted-raised there |
-| `--text-dim` :63 | #6f6f6f | DS text.muted -> `--fg-faint` (alias of `--fg-muted`) | #9A9387 | decorative step promoted to AA; slot kept for obsidian |
-| `--border` :71 | gold rgba .55 | DS card.border -> `--line-subtle` | #3A352E | 1.30 on card.bg; shadow + step carry the edge now |
-| `--tint` :72 | ivory rgba .05 | DS surface.2 -> `--state-tint` | #2E2A24 | alpha film becomes an opaque step |
-| `--header-bg` :135 | #0a0a0a | DS surface.wine.header -> `--surface-header` | #4A1424 | D-DS7; fg-primary 12.94, fg-accent 9.15 |
+| `--focus-ring` :53 | #6ea8ff | DS focus.ring -> `--state-focus-ring` (+ `--state-focus-gap`) | #F2EDE3 | gap = `--canvas` #0C0D10 |
+| `--text-hi` :60 | #f2f0e4 | DS text.primary -> `--fg-primary` | #F2EDE3 | |
+| `--text` :61 | #d6d3c7 | DS text.secondary -> `--fg-secondary` | #C9C3B8 | |
+| `--text-mid` :62 | #888888 | DS text.muted -> `--fg-muted` | #A8A296 | 6.51 on surface.3; muted copy there still uses muted-raised |
+| `--text-dim` :63 | #6f6f6f | DS text.muted -> `--fg-faint` (alias of `--fg-muted`) | #8F897E | decorative step promoted to AA; slot kept for obsidian |
+| `--border` :71 | gold rgba .55 | DS card.border -> `--line-subtle` | #2A2D33 | 1.30 on card.bg; shadow + step carry the edge now |
+| `--tint` :72 | ivory rgba .05 | DS surface.2 -> `--state-tint` | #1A1C21 | alpha film becomes an opaque step |
+| `--header-bg` :135 | #0a0a0a | DS bg.page -> `--surface-header` | rgba(12,13,16,.9) | D-DS26 (2026-11-10) replaces the wine header of D-DS7: the header sits on the page canvas |
 | `--page-bloom` :181 | composite | keep, re-key inner refs (`--brand-accent`, `--surface-canvas`); D-DS8 stops | composite | `rgba(10,10,10,0)` -> `transparent`; cool lift `rgba(30,61,89,.25)` -> `color-mix(in srgb, var(--wg-color-blue-900) 25%, transparent)` |
-| `--member-canvas` :186 | var(--canvas) | alias of `--surface-canvas` | #1C1A17 | |
+| `--member-canvas` :186 | var(--canvas) | alias of `--surface-canvas` | #0C0D10 | |
 | `--header-card-grad` :189 | composite | keep, re-key inner refs; D-DS8 stops | composite | `rgba(20,20,20,0)` -> `transparent` |
 | `--wallet-sheen-grad` :194 | composite | keep; D-DS8 ivory stops | composite | champagne `rgba(242,240,228,a)` -> `color-mix(in srgb, var(--wg-color-ivory-100) a, transparent)`, a = 5% / 1.2% |
 | `--card-sheen-grad` :197 | composite | keep; D-DS8 ivory stops | composite | same re-tint, a = 4% / 1% |
 | `--qr-surface` :204 | #ffffff | keep (no DS equivalent) | #ffffff | a QR must sit on white |
-| `--balance-text` :207 | var(--text-hi) | DS text.primary -> `--fg-primary` | #F4EFE6 | money is never gold (one exception: the right-rail jackpot, D-DS25) |
-| `--progress-track` :212 | white .12 | DS vip.track -> `--vip-track` | #3A0F1C | |
-| `--progress-fill` :213 | brand-accent | DS vip.fill -> `--vip-fill` | #E8C877 | thin gold line (BRAND.md §4) |
-| `--progress-fill-grad` :219 | 2-stop gradient | keep syntax, both stops `var(--vip-fill)` | #E8C877 | only `background-image:` site |
-| `--progress-dot` :220 | #ffffff | DS text.primary -> `--fg-primary` | #F4EFE6 | |
-| `--progress-tag-bg` :224 | var(--surface-3) | DS surface.3 -> `--surface-overlay` | #38332C | |
-| `--progress-tag-text` :225 | brand-accent | DS text.accent -> `--fg-accent` | #E8C877 | 7.72 on surface.3 |
-| `--progress-tag-border` :226 | accent 32% mix | DS border.hairline -> `--line-subtle` | #3A352E | decorative |
+| `--balance-text` :207 | var(--text-hi) | DS text.primary -> `--fg-primary` | #F2EDE3 | money is never gold (one exception: the right-rail jackpot, D-DS25) |
+| `--progress-track` :212 | white .12 | DS vip.track -> `--vip-track` | #1C1F24 | |
+| `--progress-fill` :213 | brand-accent | DS vip.fill -> `--vip-fill` | #E8D3A4 | thin gold line (BRAND.md §4) |
+| `--progress-fill-grad` :219 | 2-stop gradient | keep syntax, both stops `var(--vip-fill)` | #E8D3A4 | only `background-image:` site |
+| `--progress-dot` :220 | #ffffff | DS text.primary -> `--fg-primary` | #F2EDE3 | |
+| `--progress-tag-bg` :224 | var(--surface-3) | DS surface.3 -> `--surface-overlay` | #1C1F24 | |
+| `--progress-tag-text` :225 | brand-accent | DS text.accent -> `--fg-accent` | #E8D3A4 | 11.24 on surface.3 |
+| `--progress-tag-border` :226 | accent 32% mix | DS border.hairline -> `--line-subtle` | #2A2D33 | decorative |
 | `--status-locked-bg` :230 | green 12% mix | DS feedback.tint.success -> `--status-success-bg` | #16372B | |
-| `--status-locked-text` :231 | var(--green) | DS feedback.success -> `--status-success-fg` | #4CC38F | 5.89 on tint |
+| `--status-locked-text` :231 | var(--green) | DS feedback.success -> `--status-success-fg` | #3FB58A | 5.07 on tint |
 | `--gold-500` :241 | #d4af37 | DS primitive -> `--wg-color-gold-500` | #D4AF5A | |
 | `--gold-600` :242 | #b4952f | DS primitive -> `--wg-color-gold-600` | #C29A3A | |
 | `--gold-grad` :252 | #d4af37 | DS action.primary.fallback (flat); button uses `--accent-sheen` | #D4AF5A | |
@@ -119,15 +119,15 @@ Values: "now" is the current literal; "new" is the resolved Wine-Gold value. Rat
 | `--cta-grad` :263 | #1e3d59 | DS action.primary.bg.rest (D-DS7: `.ui-btn-primary` is the gold primary) | #D4AF5A | label `--fg-on-accent` 7.97; ui.css:200 ink and :203 hover mix move to `--fg-on-accent` / `--accent-primary-hover` |
 | `--cta-accent` :264 | #f53f55 | DS action.primary.bg.rest (D-DS7, Register) | #D4AF5A | `.ui-btn-danger` ink `--shell` on gold 8.33 |
 | `--blue-soft` :265 | #8fb4d6 | DS text.secondary -> `--fg-secondary` | #B8B0A3 | |
-| `--brand-accent` :282 | gold-500 | `--accent-primary` reads it; = DS action.primary.bg.rest | #D4AF5A | fills only |
-| `--brand-accent-fg` (new seam) | n/a | `--fg-accent` reads it; = DS text.accent | #E8C877 | DS splits fill (500) and text (300) |
-| `--brand-accent-2` :283 | gold-600 | `--accent-primary-press` | #C29A3A | |
-| `--brand-accent-grad` :284 | gold-grad | `--accent-sheen` | gold.400 -> sheen.end | primary button only |
-| `--brand-accent-hairline` :285 | gold-hairline | `--wg-color-gold-800` | #6A5521 | |
-| `--brand-on-accent` :286 | text-on-gold | `--fg-on-accent` | #3A0F1C | |
-| `--brand-cta` :287 | cta | `--fg-accent` | #E8C877 | |
-| `--brand-cta-grad` :288 | cta-grad | `--accent-primary` (D-DS7) | #D4AF5A | |
-| `--brand-cta-accent` :289 | cta-accent | `--accent-primary` (D-DS7) | #D4AF5A | fix: shell.css:1307 ink `--text-hi` -> `--fg-on-accent` (ivory on gold 1.82 -> wine.700 7.97) |
+| `--brand-accent` :282 | gold-500 | `--accent-primary` reads it; = DS action.primary.bg.rest | #D6B97C | fills, borders and some text (shell, home-panels); gold text is `--brand-accent-fg` |
+| `--brand-accent-fg` (new seam) | n/a | `--fg-accent` reads it; = DS text.accent | #E8D3A4 | the home palette splits fill (gold-500) and text (gold-300), as the DS does |
+| `--brand-accent-2` :283 | gold-600 | `--accent-primary-press` | #BBA16C | |
+| `--brand-accent-grad` :284 | gold-grad | `--accent-sheen` | #D6B97C | primary button only |
+| `--brand-accent-hairline` :285 | gold-hairline | `--wg-color-gold-800` | #6B5D3E | |
+| `--brand-on-accent` :286 | text-on-gold | `--fg-on-accent` | #14110A | |
+| `--brand-cta` :287 | cta | `--fg-accent` | #E8D3A4 | |
+| `--brand-cta-grad` :288 | cta-grad | `--accent-primary` (D-DS7) | #D6B97C | |
+| `--brand-cta-accent` :289 | cta-accent | `--accent-primary` (D-DS7) | #D6B97C | fix: shell.css:1307 ink `--text-hi` -> `--fg-on-accent` (ivory on gold 1.82 -> wine.700 7.97) |
 
 New component colour tokens from the overlay (no current token): `--card-bg`, `--button-secondary-text`, `--control-checked-mark`, `--input-text|label|helper|error-text`, `--tab-text-rest|active`, `--odds-up|down`, `--vip-bg`, `--vip-header-bg`, `--modal|toast|tooltip-border`, `--modal|toast|tooltip-meta`, `--feedback-bg-paused`; semantic `--status-paused-fg|bg`.
 
@@ -270,16 +270,16 @@ The repo has no 20px spacing token; the only off-scale steps are 40px (`--space-
 
 | Current token | Now | Maps to | New | Uses that change |
 |---|---|---|---|---|
-| `--radius-sm` :104 | 4px | OV radius.control | 4px | none |
-| `--radius-md` :105 | 8px | OV radius.surface | 8px | none |
-| `--radius-lg` :106 | 12px | OV radius.surface | 8px | ui.css 1, promo 1, home 1, collection 1, shell 3, tsx `rounded-lg` 16 |
-| `--radius-card` :107 | 16px | OV radius.surface | 8px | ui.css 7, shell 4, home 2, vertical 1, Card/Modal/Sheet.tsx 3, tsx `rounded-card` 21 |
+| `--radius-sm` :104 | 4px | home radius (D-S3) | 12px | every use: 4px -> 12px |
+| `--radius-md` :105 | 8px | home radius (D-S3) | 14px | every use: 8px -> 14px |
+| `--radius-lg` :106 | 12px | home radius (D-S3) | 18px | ui.css 1, promo 1, home 1, collection 1, shell 3, tsx `rounded-lg` 16 |
+| `--radius-card` :107 | 16px | home radius (D-S3) | 14px | ui.css 7, shell 4, home 2, vertical 1, Card/Modal/Sheet.tsx 3, tsx `rounded-card` 21 |
 | `--radius-pill` :108 | 9999px | OV radius.pill | 999px | none visible |
 | `--vip-radius-table` :343 | 14px | OV radius.surface | 8px | tsx `rounded-vip-radius-table` 2 |
 | `--vip-radius-control` :344 | 12px | OV radius.control | 4px | tsx `rounded-vip-radius-control` 4 |
 | `--vip-radius-gem` :345 | 8px | OV radius.surface | 8px | tsx `rounded-vip-radius-gem` 4 |
 
-Rule: controls (button, input, chip, tag) take 4px; anything that holds content (card, sheet, modal, tile, table) takes 8px. Sheets keep square bottom corners at the screen edge. Defect 12 visual change accepted: 12/16px -> 8px (D-DS8).
+Rule: the site radii follow the home scale (D-S3): `--radius-sm` 12px, `--radius-md` and `--radius-card` 14px, `--radius-lg` 18px. The DS 4px control and 8px surface radii remain only on the VIP tokens (`--vip-radius-control` 4px; `--vip-radius-table` and `--vip-radius-gem` 8px). Sheets keep square bottom corners at the screen edge. D-S3 supersedes the D-DS8 12/16px -> 8px change (defect 12).
 
 ## 7. Elevation
 
@@ -288,7 +288,7 @@ Rule: controls (button, input, chip, tag) take 4px; anything that holds content 
 | `--lift` :118 | none | DS elevation.level.1.shadow -> `--elevation-1-shadow` | 0 1px 2px rgba(12,10,8,.45) | cards; surface OV level.1.surface |
 | `--shadow-2` :122 | none | DS elevation.level.2.shadow -> `--elevation-2-shadow` | 0 4px 12px rgba(12,10,8,.5) | menus, QuickActionRail |
 | `--halo` :117 | none | DS elevation.level.3.shadow -> `--elevation-3-shadow` | 0 12px 32px rgba(12,10,8,.6) | modal, toast, hero |
-| `--glow-gold` :116 | none | retired: active state = `--line-strong` border | gold.300 line | DS has no glow |
+| `--glow-gold` :116 | none | retired: active state = `--line-strong` border | #E8D3A4 line | DS has no glow |
 | `--progress-dot-glow` :223 | none | retired | none | |
 
 Shadows return (the flat ban in tokens.css:110-115 ends). One shadow level per branch of the tree (L-01). Confirmed by D-DS8.
@@ -333,7 +333,7 @@ Breakpoints are not tokenised today; they are literal media queries. Keep all (n
 | 880 / 900 | 0 / 1 min, 19 max | 1 / 6 | keep |
 | 992 | 4 | 10 | keep |
 | 1024 (and 1023 max) | 4 min, 2 max | 11 | keep; TOKENS.md `--breakpoint-lg` |
-| 1240 / 1424 / 1600 | 1 / 5 / 2 | 0 | keep |
+| 1240 / 1424 / 1600 | 0 / 2 / 0 | 0 | keep 1424; retired 1240, 1600 with the old shell (D-S7) |
 
 | Current token | Now | Maps to | New | Note |
 |---|---|---|---|---|

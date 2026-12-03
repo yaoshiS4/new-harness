@@ -9,8 +9,10 @@ export const metadata = {
 
 export default function HelpCenterPage() {
   return (
-    <div className="stub-page">
-      <h1 className="stub-heading">Trung tâm trợ giúp</h1>
+    <div className="hp-section stub-page">
+      <div className="hp-head">
+        <h1 className="stub-heading">Trung tâm trợ giúp</h1>
+      </div>
       <p className="stub-body">Trung tâm trợ giúp sẽ sớm ra mắt.</p>
     </div>
   );

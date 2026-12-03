@@ -48,7 +48,7 @@ while IFS=$(printf '\t') read -r f label want; do
   awk -F'\t' -v f="$f" '$1 == f { found = 1 } END { exit !found }' "$TMPD/hits" || eq "hex $f" "$want" 0
 done < "$ALLOW"
 
-# themeColor equals the built page token and the DS page primitive.
+# themeColor equals the built page token and the home page primitive --hm-bg-page (D-S6).
 if in_scope src/app/layout.tsx; then
   tc=$(rg -o -N -m 1 'themeColor:\s*"[^"]*"' src/app/layout.tsx | sed -E 's/.*"([^"]*)"/\1/')
   nonempty hex-themecolor "$tc"

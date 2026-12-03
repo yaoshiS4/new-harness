@@ -100,11 +100,11 @@ export function isStale(sourcedAt: string, freshnessMs: number, now: number = Da
 }
 
 /* ----------------------------------------------------------------------------
- * RELATIVE TIME — shared plain-VN humanizer (notification bell + message
- * center). The source `at` is the server clock; this is a DISPLAY-only
+ * RELATIVE TIME — shared plain-VN humanizer (message center + the home live
+ * feeds). The source `at` is the server clock; this is a DISPLAY-only
  * humanization against the client clock, never a stored value. Units come from
  * the vi.notifications catalog (Vừa xong / N phút trước / N giờ trước / N ngày
- * trước) so the bell and the inbox read identically.
+ * trước) so the inbox and the live feeds read identically.
  * --------------------------------------------------------------------------*/
 
 /** Plain-VN relative time from an ISO instant against the client clock. */
@@ -119,9 +119,9 @@ export function relativeTime(iso: string, now: number = Date.now()): string {
 }
 
 /* The absolute `notificationTime()` formatter ("14:05 31/08") that used to sit
- * here belonged to the deleted /thong-bao feed row. The header bell — now the
- * only notification surface — shows the RELATIVE time the
- * owner approved ("18 phút trước") from relativeTime() above, so the absolute
+ * here belonged to the deleted /thong-bao feed row. The header bell now links
+ * to the message center (/tin-nhan), which shows the RELATIVE time the owner
+ * approved ("18 phút trước") from relativeTime() above, so the absolute
  * formatter had no caller left and is deleted with its surface. */
 
 /** Re-export the money type guard at the format boundary for convenience. */

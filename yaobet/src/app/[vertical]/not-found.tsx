@@ -1,9 +1,11 @@
 /* ============================================================================
  * Yaobet — [vertical] 404 (App Router not-found boundary). Triggered when the
  * route Server Component calls notFound() for an unknown slug. Renders INSIDE
- * the root layout, so the shared shell (Header + CategoryRail/Sheet +
- * BottomTabBar) is already mounted — this is only the content column.
+ * the root layout, so the shared chrome (HomeHeader, HomeFooter, HomeDock,
+ * HomeTabBar) is already mounted — this is only the content column.
  *
+ * Laid out as the home state block (sunken band, subtle hairline), with the
+ * shared gold button as its one action.
  * Honest, plain-VN copy + a route back to Home (where the category launcher
  * lists every real vertical). No fabricated "did you mean" suggestions.
  * ==========================================================================*/

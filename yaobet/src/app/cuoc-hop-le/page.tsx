@@ -68,7 +68,7 @@ export default async function ContributionRatePage({
   const restrictedStamp = formatStamp(restricted.effectiveAt);
 
   return (
-    <div className="[background:var(--canvas)] flex flex-col gap-space-5 min-w-[0] pb-[calc(var(--bottombar-h)+env(safe-area-inset-bottom)+var(--space-5))] min-[768px]:pb-space-6">
+    <div className="flex flex-col gap-home-section-gap min-w-[0]">
       <ContributionTabs
         initialTab={initialTab}
         ratePanel={
